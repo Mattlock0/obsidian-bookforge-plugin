@@ -145,3 +145,17 @@ Cut `1.0.0` only once the Longform-compatible frontmatter format is stable enoug
 25. **Built-in .docx: Word is strict about element ORDER, and the overwrite marker is the ZIP comment** — symptom: Word says the file has "unreadable content" though LibreOffice/pandoc open it; or a compile silently replaces a manuscript the writer edited in Word. Cause: OOXML containers (`w:pPr`, `w:rPr`, `w:sectPr`, `w:style`) have a fixed child sequence (`ind` before `jc`, `tabs` before `spacing`…); and ownership is recognized by the archive comment `inkswell:compile`, which Word drops on re-save. Fix: keep `tests/compile-docx.test.ts` "schema child order" green when touching `ooxml.ts` (add new children to its `SEQUENCES` table in schema order); never detect ownership any other way — a re-saved file must hit `OutputExistsError` so the panel asks and backs it up (`writeConflictBackupBinary`).
 26. **Companions are deferred views built by ItemView before your fields exist** — symptom: "Failed to create view of type inkswell-companion-…", or a companion that never refreshes while Obsidian is behind another window. Cause: `ItemView`'s constructor calls `getViewType()` before subclass fields/param properties are assigned, and `requestAnimationFrame` doesn't run in a hidden window. Fix: a companion's identity comes from the `companionId()` *method*; renders coalesce with `queueMicrotask`, not rAF; never cache a view reference (look up with `getLeavesOfType` + `instanceof`).
 27. **A detached CodeMirror editor reports no scroll and no focus** — symptom: coming back to Write (or any Write rebuild) lands at the top of the scene with the cursor at 0. Cause: the editor is rebuilt on every destination switch, and the host empties the page BEFORE `WritePanel.render` runs, so a place read at teardown is `scrollTop 0` / `hasFocus false`. Fix: the place is recorded while the editor is still attached (`flushForNavigation` when leaving, `notePlace` before an in-place rebuild; `rememberPlace` ignores a detached editor) and handed to `createSceneEditor({ restore })`, which builds the editor already there (no transaction, so no undo entry and no typewriter recenter). An explicit `cursor` or a pending highlight (the revision log, Search) wins over it. Test with the Obsidian window visible: CodeMirror measures in animation frames, which don't run in a hidden window.
+
+## Agent skills
+
+### Issue tracker
+
+For creating or fetching tickets in `Mattlock0/obsidian-bookforge-plugin`, see `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+For mapping triage roles to GitHub labels, see `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+For domain terminology and architecture decisions in this single-context repo, see `docs/agents/domain.md`.

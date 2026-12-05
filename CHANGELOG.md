@@ -10,6 +10,9 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+### Fixed
+- Revise and the Write revision sidebar now highlight the text inside each to-do marker, with surrounding prose in grey underneath when available.
+
 ## [1.26.3] - 2026-12-03
 
 A fix for writers who sync with iCloud or another service: Inkswell no longer replaces your writing history with an old backup when its data file is slow to arrive.

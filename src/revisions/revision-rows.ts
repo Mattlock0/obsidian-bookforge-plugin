@@ -47,7 +47,7 @@ export interface DecisionRowContext {
   markers?: MarkerSet;
 }
 
-/** One inline to-do marker: kind badge + line + excerpt; click jumps to it. */
+/** One inline to-do marker with its content and surrounding prose. */
 export function renderMarkerRow(
   parent: HTMLElement,
   path: string,
@@ -63,7 +63,11 @@ export function renderMarkerRow(
     text: markerLabel(markers, hit.kind),
   });
   row.createSpan({ cls: "inkswell-todos__line", text: t("todo.row.line", { line: hit.line }) });
-  row.createSpan({ cls: "inkswell-todos__text", text: hit.excerpt });
+  if (hit.content || hit.excerpt) {
+    const body = row.createDiv({ cls: "inkswell-todos__body" });
+    if (hit.content) body.createDiv({ cls: "inkswell-todos__text", text: hit.content });
+    if (hit.excerpt) body.createDiv({ cls: "inkswell-todos__context", text: hit.excerpt });
+  }
   row.onclick = () => onJump(path, hit.from, hit.to);
 }
 

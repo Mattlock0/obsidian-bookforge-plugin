@@ -102,20 +102,28 @@ describe("findGaps", () => {
     expect(hits.map((h) => h.line)).toEqual([2, 3]);
   });
 
-  it("captures the trimmed line as the excerpt", () => {
-    const [hit] = findGaps("  here is a [TODO] line  ");
-    expect(hit.excerpt).toBe("here is a [TODO] line");
+  it("captures marker content and surrounding prose separately", () => {
+    const [hit] = findGaps("  He left. [RESEARCH: verify the date: 1920]  ");
+    expect(hit.content).toBe("verify the date: 1920");
+    expect(hit.excerpt).toBe("He left.");
   });
 
   it("handles multiple tokens on one line", () => {
     const hits = findGaps("[TODO] and [NOTE: x] together");
     expect(hits.map((h) => h.line)).toEqual([1, 1]);
     expect(hits.map((h) => h.kind)).toEqual(["todo", "note"]);
+    expect(hits.map((h) => h.content)).toEqual(["", "x"]);
+    expect(hits.map((h) => h.excerpt)).toEqual(["and  together", "and  together"]);
   });
 
-  it("truncates a long excerpt", () => {
-    const long = `${"x".repeat(200)} [TODO]`;
+  it("leaves content and context empty for a blank marker alone on its line", () => {
+    expect(findGaps("  [TODO: ]  ")[0]).toMatchObject({ content: "", excerpt: "" });
+  });
+
+  it("truncates a long excerpt while retaining the marker content", () => {
+    const long = `${"x".repeat(200)} [TODO: fix this]`;
     const [hit] = findGaps(long);
+    expect(hit.content).toBe("fix this");
     expect(hit.excerpt.length).toBe(120);
     expect(hit.excerpt.endsWith("…")).toBe(true);
   });

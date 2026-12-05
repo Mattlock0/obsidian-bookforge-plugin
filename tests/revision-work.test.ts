@@ -21,7 +21,8 @@ const gap = (from: number): GapHit => ({
   to: from + 6,
   kind: "todo",
   line: 1,
-  excerpt: "[TODO: x]",
+  content: "",
+  excerpt: "",
 });
 
 const decision = (id: string, scene: string | null, status: "pending" | "applied" = "pending"): RevisionDecision => ({
@@ -112,7 +113,8 @@ const kindGap = (kind: string, from = 0): GapHit => ({
   to: from + 6,
   kind,
   line: 1,
-  excerpt: `[${kind.toUpperCase()}: x]`,
+  content: "",
+  excerpt: "",
 });
 
 const typed = (id: string, type?: RevisionType): RevisionDecision => ({

@@ -26,7 +26,8 @@ CLAUDE.md
 .playwright-mcp/
 
 # obsidian notes surfaced via junction (DKB owns these)
-docs/
+/docs/*
+!/docs/agents/
 
 # test artifacts
 coverage/

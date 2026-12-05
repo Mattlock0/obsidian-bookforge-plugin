@@ -923,8 +923,15 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
   font-family: var(--font-monospace);
   font-size: var(--font-ui-smaller);
 }
-.inkswell-todos__text {
+.inkswell-todos__body {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.inkswell-todos__text {
+  font-weight: var(--font-semibold);
+}
+.inkswell-todos__context {
   color: var(--text-muted);
 }
 

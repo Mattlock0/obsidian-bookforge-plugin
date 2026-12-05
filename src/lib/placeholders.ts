@@ -29,7 +29,7 @@
  * per-line protection simple; multi-line skips should use bullet lists.
  */
 
-import { ListOverride, applyOverride } from "./list-override";
+import { type ListOverride, applyOverride } from "./list-override";
 
 export type ShippedMarkerId = "todo" | "research" | "note" | "dialogue" | "scene";
 
@@ -247,7 +247,9 @@ export function findUnknownMarkers(text: string, set: MarkerSet = DEFAULT_MARKER
 export interface GapHit extends PlaceholderMatch {
   /** 1-based line number of the token. */
   line: number;
-  /** The token's line, trimmed (and truncated if long), for list display. */
+  /** The writer's text inside the marker. Empty for bare or blank markers. */
+  content: string;
+  /** The surrounding prose on the same line, trimmed and capped for display. */
   excerpt: string;
 }
 
@@ -264,6 +266,8 @@ export function findGaps(text: string, set: MarkerSet = DEFAULT_MARKERS): GapHit
   let idx = 0;
   let line = 1;
   let lineStart = 0;
+  let excerptLine = 0;
+  let excerpt = "";
   for (const m of matches) {
     while (idx < m.from) {
       if (text[idx] === "\n") {
@@ -272,11 +276,19 @@ export function findGaps(text: string, set: MarkerSet = DEFAULT_MARKERS): GapHit
       }
       idx++;
     }
-    let lineEnd = text.indexOf("\n", m.from);
-    if (lineEnd === -1) lineEnd = text.length;
-    const raw = text.slice(lineStart, lineEnd).trim();
-    const excerpt = raw.length > EXCERPT_MAX ? `${raw.slice(0, EXCERPT_MAX - 1)}…` : raw;
-    hits.push({ ...m, line, excerpt });
+    if (line !== excerptLine) {
+      const lineEnd = text.indexOf("\n", m.from);
+      const raw = stripPlaceholders(
+        text.slice(lineStart, lineEnd === -1 ? text.length : lineEnd),
+        set
+      ).trim();
+      excerpt = raw.length > EXCERPT_MAX ? `${raw.slice(0, EXCERPT_MAX - 1)}…` : raw;
+      excerptLine = line;
+    }
+    const marker = text.slice(m.from, m.to);
+    const colon = marker.indexOf(":");
+    const content = colon === -1 ? "" : marker.slice(colon + 1, -1).trim();
+    hits.push({ ...m, line, content, excerpt });
   }
   return hits;
 }
