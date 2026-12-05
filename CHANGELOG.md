@@ -10,6 +10,9 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+### Added
+- Add entries of the same type and scope in succession from the Codex panel. The buttons show their shortcuts: Create (Enter) and Create another (Ctrl+Enter).
+
 ### Changed
 - Inkswell hides a page’s sub-tab bar when only one sub-tab is enabled, such as Compile in Publish or Revision log in Revise.
 

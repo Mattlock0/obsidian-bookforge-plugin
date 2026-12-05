@@ -47,10 +47,10 @@ export abstract class FormModal extends Modal {
     this.wireInputs();
   }
 
-  protected async trySubmit(): Promise<void> {
+  protected async trySubmit(action: () => ReturnType<FormModal["submit"]> = () => this.submit()): Promise<void> {
     if (this.submitted) return; // idempotent — a double Enter/click can't re-run
     this.submitted = true;
-    const result = await this.submit();
+    const result = await action();
     if (result === false) {
       this.submitted = false; // stay open; let the user correct and retry
       return;

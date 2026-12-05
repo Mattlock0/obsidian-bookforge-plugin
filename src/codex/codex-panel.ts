@@ -21,6 +21,7 @@ import {
   promptText,
 } from "../scenes/scene-actions";
 import { linkedFiles } from "./linked-files";
+import { NewCodexEntryModal } from "./new-entry-modal";
 import { canvasesLinkingTo, nearMatch, noteLinks } from "./linked-files-io";
 import {
   BookAppearances,
@@ -235,34 +236,29 @@ export class CodexPanel {
     const projects = this.plugin.store.getProjects();
     const createScope = defaultScopeForProject(active, projects);
     newBtn.setAttribute("aria-label", describeCreateScope(createScope));
-    const create = async (def: CategoryDef) => {
-      const name = await promptText(this.app, {
-        title: t("codex.new.title", { type: categoryDisplayLabel(def) }),
-        value: "",
-        multiline: false,
-        cta: t("common.create"),
-      });
-      if (!name) return;
-      // The same pipeline Quick Codex (Write editor) uses — scope, folder
-      // (the story's, never a draft copy's), and template resolution live there.
-      const file = await tryFileOp(
-        () => createEntityForProject(this.app, this.plugin.settings, projects, active, def, name),
-        t("codex.new.failed", { type: categoryDisplayLabel(def) })
-      );
-      if (file) {
+    const openCreate = (def: CategoryDef) => {
+      const title = t("codex.new.title", { type: categoryDisplayLabel(def) });
+      new NewCodexEntryModal(this.app, title, async (name) => {
+        // Quick Codex uses the same pipeline for scope, folder, and template resolution.
+        const file = await tryFileOp(
+          () => createEntityForProject(this.app, this.plugin.settings, projects, active, def, name),
+          t("codex.new.failed", { type: categoryDisplayLabel(def) })
+        );
+        if (!file) return false;
         this.selectedPath = file.path;
         this.refreshPanes();
-      }
+        return true;
+      }).open();
     };
     newBtn.onclick = (e) => {
       const filtered = this.categories().find((c) => c.id === this.categoryFilter);
       if (filtered) {
-        void create(filtered);
+        openCreate(filtered);
         return;
       }
       const menu = new Menu();
       for (const c of this.categories()) {
-        menu.addItem((i) => i.setTitle(categoryDisplayLabel(c)).setIcon(c.icon).onClick(() => void create(c)));
+        menu.addItem((i) => i.setTitle(categoryDisplayLabel(c)).setIcon(c.icon).onClick(() => openCreate(c)));
       }
       menu.showAtMouseEvent(e);
     };

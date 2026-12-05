@@ -85,6 +85,8 @@ export const codex = {
   "codex.filter.newType": "New type…",
   "codex.new": "New",
   "codex.new.title": "New {type}",
+  "codex.new.create": "Create (Enter)",
+  "codex.new.createAnother": "Create another (Ctrl+Enter)",
   "codex.new.failed": "Couldn't create the {type}.",
   "codex.empty.typeInScope": "No {types} in scope. Create one, or switch to “All projects”.",
   "codex.empty.typeArchived": "No {types} outside archived books. Pick “Include archived” to see theirs.",
