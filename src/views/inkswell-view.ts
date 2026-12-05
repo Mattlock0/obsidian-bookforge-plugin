@@ -861,7 +861,7 @@ export class InkswellView extends ItemView {
       // Optional sub-tab bar — suppressed entirely on phones (the bottom bar / More
       // sheet drive navigation; sub-tabs would offer tabs that just redirect).
       const subtabs = dest ? enabledSubtabs(dest, this.plugin.settings.disabledFeatures) : [];
-      if (subtabs.length > 0 && !isPhone()) {
+      if (subtabs.length > 1 && !isPhone()) {
         const active = this.effectiveSubtab(this.mode);
         const bar = this.body.createDiv({ cls: "inkswell-subtabs" });
         for (const st of subtabs) {

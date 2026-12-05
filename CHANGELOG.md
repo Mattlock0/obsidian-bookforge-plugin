@@ -10,6 +10,9 @@ time the version bump renames that section to the new version and date.
 
 ## [Unreleased]
 
+### Changed
+- Inkswell hides a page’s sub-tab bar when only one sub-tab is enabled, such as Compile in Publish or Revision log in Revise.
+
 ### Fixed
 - Revise and the Write revision sidebar now highlight the text inside each to-do marker, with surrounding prose in grey underneath when available.
 
