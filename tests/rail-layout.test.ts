@@ -18,7 +18,7 @@ import {
 describe("rail layout", () => {
   it("defaults to the shipped grouping: pipeline above, Codex · Track below", () => {
     expect(defaultRailLayout()).toEqual({
-      upper: ["plan", "write", "revise", "publish"],
+      upper: ["plan", "revise", "publish"],
       lower: ["codex", "track"],
     });
     expect(isDefaultRailLayout(defaultRailLayout())).toBe(true);
@@ -38,30 +38,29 @@ describe("rail layout", () => {
       upper: ["plan", "write", "codex", "track", "home", "bogus", "write"],
       lower: ["revise"],
     });
-    // home/bogus/duplicate dropped; Publish (missing) appended to its default section.
-    expect(l).toEqual({ upper: ["plan", "write", "codex", "track", "publish"], lower: ["revise"] });
+    expect(l).toEqual({ upper: ["plan", "codex", "track", "publish"], lower: ["revise"] });
   });
 
-  it("#55's arrangement: Codex and Track up beside Write, Revise and Publish below", () => {
+  it("can move Codex and Track beside Plan, with Revise and Publish below", () => {
     let l = defaultRailLayout();
-    l = moveRailItem(l, "codex", "upper", 2);
-    l = moveRailItem(l, "track", "upper", 3);
-    expect(l).toEqual({ upper: ["plan", "write", "codex", "track", "revise", "publish"], lower: [] });
+    l = moveRailItem(l, "codex", "upper", 1);
+    l = moveRailItem(l, "track", "upper", 2);
+    expect(l).toEqual({ upper: ["plan", "codex", "track", "revise", "publish"], lower: [] });
     l = moveRailItem(l, "revise", "lower", 0);
     l = moveRailItem(l, "publish", "lower", 1);
-    expect(l).toEqual({ upper: ["plan", "write", "codex", "track"], lower: ["revise", "publish"] });
+    expect(l).toEqual({ upper: ["plan", "codex", "track"], lower: ["revise", "publish"] });
     expect(isDefaultRailLayout(l)).toBe(false);
   });
 
   it("nudges one step, crossing the divider both ways, and stops at the ends", () => {
     const def = defaultRailLayout();
-    expect(nudgeRailItem(def, "write", 1).upper).toEqual(["plan", "revise", "write", "publish"]);
+    expect(nudgeRailItem(def, "plan", 1).upper).toEqual(["revise", "plan", "publish"]);
     expect(nudgeRailItem(def, "publish", 1)).toEqual({
-      upper: ["plan", "write", "revise"],
+      upper: ["plan", "revise"],
       lower: ["publish", "codex", "track"],
     });
     expect(nudgeRailItem(def, "codex", -1)).toEqual({
-      upper: ["plan", "write", "revise", "publish", "codex"],
+      upper: ["plan", "revise", "publish", "codex"],
       lower: ["track"],
     });
     expect(nudgeRailItem(def, "plan", -1)).toEqual(def);
@@ -72,11 +71,10 @@ describe("rail layout", () => {
     const hiddenTrack = (id: InkswellMode) => id !== "track";
     expect(nudgeRailItem(defaultRailLayout(), "codex", 1, hiddenTrack)).toEqual(defaultRailLayout());
     const hiddenRevise = (id: InkswellMode) => id !== "revise";
-    expect(nudgeRailItem(defaultRailLayout(), "write", 1, hiddenRevise).upper).toEqual([
-      "plan",
+    expect(nudgeRailItem(defaultRailLayout(), "plan", 1, hiddenRevise).upper).toEqual([
       "revise",
       "publish",
-      "write",
+      "plan",
     ]);
   });
 });

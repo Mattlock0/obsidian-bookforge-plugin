@@ -195,7 +195,6 @@ export type InspectorFieldId =
   | "plotlines"
   | "targetWords"
   | "color"
-  | "custom"
   | "notes"
   | "inactive";
 
@@ -211,9 +210,6 @@ const INSPECTOR_FIELD_KEYS: readonly { id: InspectorFieldId; labelKey: MessageKe
   { id: "plotlines", labelKey: "scene.field.plotlines" },
   { id: "targetWords", labelKey: "scene.field.targetWords" },
   { id: "color", labelKey: "scene.field.color" },
-  // The writer's own fields (#52) as one movable block; their order within it
-  // comes from the scene template's `scene-fields`.
-  { id: "custom", labelKey: "scene.field.custom" },
   { id: "notes", labelKey: "scene.field.notes" },
   { id: "inactive", labelKey: "scene.field.inactive" },
 ];
@@ -245,7 +241,6 @@ export const INSPECTOR_FIELDS: readonly { id: InspectorFieldId; label: string }[
   { id: "plotlines", label: "Plotlines" }, // i18n-ignore: comparison data, not display
   { id: "targetWords", label: "Target words" }, // i18n-ignore: comparison data, not display
   { id: "color", label: "Color" }, // i18n-ignore: comparison data, not display
-  { id: "custom", label: "Your fields" }, // i18n-ignore: comparison data, not display
   { id: "notes", label: "Notes" }, // i18n-ignore: comparison data, not display
   { id: "inactive", label: "Archived" }, // i18n-ignore: comparison data, not display
 ];
@@ -267,8 +262,7 @@ export function inspectorFields(override?: ListOverride): InspectorFieldDef[] {
 /**
  * Merge a metadata patch into a scene file's frontmatter. Empty/false/undefined
  * values clear the key so cleared fields don't linger. `defaults` fill keys the
- * file doesn't already have (and the patch doesn't set) — so a scene template's
- * own frontmatter wins over a default like `status: idea`.
+ * file doesn't already have (and the patch doesn't set) including defaults such as `status: idea`.
  */
 /** List keys whose ONE-item form is written as a plain string (pre-1.18 readers, byte-identical). */
 const SINGLE_AS_STRING: ReadonlySet<string> = new Set(["location"]);

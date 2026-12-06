@@ -22,7 +22,7 @@ import { MessageKey, t, tp } from "../i18n";
 import { preserveFocus, tagField } from "../lib/focus-preserve";
 import { stripFrontmatter } from "../lib/frontmatter";
 import { tryFileOp } from "../lib/notify";
-import type { SceneHighlight } from "../views/write-panel";
+import type { SceneHighlight } from "../scenes/native-editor";
 import { SectionState } from "../views/panel-kit";
 import { linkTarget } from "../codex/codex";
 import { getCodexEntities } from "../codex/codex-store";
@@ -102,7 +102,7 @@ export class AuditPanel {
     private markWrite?: (path: string) => void,
     /** Open a scene in the Write editor (optionally flashing a range). Falls
      *  back to a plain markdown tab when the host doesn't wire it. */
-    private onOpenInWrite?: (path: string, highlight?: SceneHighlight) => void,
+    private onOpenSceneNote?: (path: string, highlight?: SceneHighlight) => void,
     /** The writer's Customize overrides (read at render time, never cached);
      *  a thunk so the panel stays plugin-free for tests. */
     private getListOverrides: () => ListOverrides = () => ({})
@@ -113,8 +113,8 @@ export class AuditPanel {
   }
 
   private jump(path: string, highlight?: SceneHighlight): void {
-    if (this.onOpenInWrite) {
-      this.onOpenInWrite(path, highlight);
+    if (this.onOpenSceneNote) {
+      this.onOpenSceneNote(path, highlight);
       return;
     }
     const file = this.app.vault.getAbstractFileByPath(path);

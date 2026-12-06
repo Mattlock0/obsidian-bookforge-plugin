@@ -1,5 +1,10 @@
 /** English UI strings — Plugin shell (main.ts): command names, ribbon, top-level notices. See ./index.ts for the rules. */
 export const app = {
+  "app.sceneNavigation.missing": "Could not open the scene note.",
+  "app.sceneNavigation.chapter": "Chapter navigation needs an assigned chapter at both ends.",
+  "app.sceneNavigation.boundary": "There is no destination in this direction.",
+  "app.command.previousScene": "Previous scene",
+  "app.command.nextScene": "Next scene",
   // --- Plugin load -----------------------------------------------------------
   "app.hoverSource": "Inkswell Write editor",
   "app.ribbon": "Inkswell projects",
@@ -27,6 +32,7 @@ export const app = {
   "app.command.openBoard": "Open board (Plan)",
   "app.command.openPlotGrid": "Open plot grid (Plan)",
   "app.command.openCodex": "Open codex",
+  "app.command.resumeManuscript": "Resume manuscript editing",
   "app.command.openWrite": "Open Write",
   "app.command.openStats": "Open writing stats (Track)",
   "app.command.openCompile": "Open compile (Publish)",

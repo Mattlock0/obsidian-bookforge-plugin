@@ -10,15 +10,13 @@ import { App, TFile } from "obsidian";
 import { featureEnabled } from "../features";
 import { t } from "../i18n";
 import { ProjectStore } from "../projects/project-store";
-import { RightPanel } from "../views/right-panel";
 import { openScene } from "./scene-actions";
 import { renderSceneAuditFields, renderSceneMetaFields } from "./scene-meta-form";
 import { inspectorFields, sceneStatuses } from "./scene-meta";
-import { sceneFieldExtras } from "./scene-template-io";
 import { sceneCheckpoints } from "../revisions/audit";
 import type InkswellPlugin from "../../main";
 
-export class SceneInspector implements RightPanel {
+export class SceneInspector {
   readonly id = "scene";
   /** Resolved per read: the catalog is picked in `onload`, after construction may happen. */
   get label(): string {
@@ -53,8 +51,6 @@ export class SceneInspector implements RightPanel {
       text: ctx.project.draft.title,
     });
 
-    // Opening the scene's note is now explicit (Home no longer auto-opens on
-    // click), and Write surfaces it here too — one consistent place.
     const open = container.createEl("button", {
       cls: "inkswell-inspector__open",
       text: t("scene.openInTab"),
@@ -74,7 +70,6 @@ export class SceneInspector implements RightPanel {
       sceneStatuses(this.plugin.settings.listOverrides["scene.status"]),
       inspectorFields(this.plugin.settings.listOverrides["scene.fields"]),
       {
-        ...sceneFieldExtras(this.app, this.plugin.settings),
         peekChip: (chip, entity, visible) =>
           attachChipPeek(chip, this.plugin, () => ({ entity, entities: visible })),
       }

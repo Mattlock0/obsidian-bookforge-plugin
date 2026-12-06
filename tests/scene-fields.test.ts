@@ -15,7 +15,6 @@ import {
   sceneFieldsFromSpec,
 } from "../src/scenes/scene-fields";
 import { inspectorFields, updateSceneList } from "../src/scenes/scene-meta";
-import { resolveSceneFields } from "../src/scenes/scene-template-io";
 import { FakeApp } from "./fakes/fake-app";
 
 const SETTINGS = { baseFolder: "Inkswell", codexFolder: "Codex", coLocateCodex: true };
@@ -93,60 +92,15 @@ describe("Customize helpers with scene rules", () => {
   });
 });
 
-describe("inspector layout", () => {
-  it("has a movable 'Your fields' block before Notes, hideable as a whole", () => {
-    const ids = inspectorFields().map((f) => f.id);
-    expect(ids.indexOf("custom")).toBe(ids.indexOf("notes") - 1);
-    expect(inspectorFields({ hidden: ["custom"] }).find((f) => f.id === "custom")?.hidden).toBe(true);
-  });
-});
-
-describe("scene template I/O", () => {
-  const TEMPLATE = "Inkswell/Templates/Scene.md";
-  let app: FakeApp;
-
-  beforeEach(() => {
-    app = new FakeApp({
-      [TEMPLATE]:
-        "---\nscene-fields:\n  crisis: textarea\n  antagonist: link:character\ncodex-fields:\n  - role\nmood: tense\n---\n# {{title}}\n",
-    });
-  });
-
-  it("resolveSceneFields reads the template's scene-fields", () => {
-    expect(resolveSceneFields(app.asApp(), SETTINGS).map((f) => f.key)).toEqual(["crisis", "antagonist"]);
-  });
-
-  it("a new scene never inherits scene-fields or codex-fields; other template keys carry over", async () => {
-    const file = await createSceneFile(app.asApp(), SETTINGS, {}, "Book/Scenes/New.md", "New");
-    const raw = app.vault.raw(file.path);
-    expect(raw).not.toContain(SCENE_FIELDS_KEY);
-    expect(raw).not.toContain(FIELDS_KEY);
-    expect(raw).toContain("mood: tense");
-    expect(raw).toContain("# New");
-  });
-});
-
-describe("createSceneFile with moved prose (Split scene, #54)", () => {
-  it("uses the given prose instead of the template body, keeping template properties", async () => {
-    const app = new FakeApp({
-      "Inkswell/Templates/Scene.md":
-        "---\nmood: tense\nscene-fields:\n  crisis: textarea\n---\n# {{title}}\nTemplate body.\n",
-    });
-    const file = await createSceneFile(
-      app.asApp(),
-      SETTINGS,
-      {},
-      "Book/Scenes/Split.md",
-      "Split",
-      { chapter: "One" },
-      "She ran.\n"
-    );
-    const raw = app.vault.raw(file.path);
-    expect(raw).toContain("mood: tense");
-    expect(raw).toContain("chapter: One");
-    expect(raw).toContain("She ran.");
-    expect(raw).not.toContain("Template body.");
-    expect(raw).not.toContain("scene-fields");
+describe("scene creation", () => {
+  it("creates a blank scene with its assigned metadata and leaves old templates alone", async () => {
+    const template = "Inkswell/Templates/Scene.md";
+    const content = "---\nmood: tense\n---\nTemplate body.\n";
+    const app = new FakeApp({ [template]: content });
+    const file = await createSceneFile(app.asApp(), {}, "Book/Scenes/New.md", { chapter: "One" });
+    expect(app.vault.raw(file.path)).toContain("chapter: One");
+    expect(app.vault.raw(file.path)).not.toContain("Template body.");
+    expect(app.vault.raw(template)).toBe(content);
   });
 });
 

@@ -24,11 +24,9 @@ import { MessageKey, PSEUDO_LOCALE, t } from "../i18n";
 import { LOCALE_INFO, LOCALES } from "../i18n/locales";
 
 export interface InkswellSettings {
+  sceneNavigationNewTab: boolean;
   /** Default output format offered in the compile dialog. */
   defaultCompileFormat: OutputFormat;
-  /** Where a scene clicked in a sidebar companion opens: Inkswell's Write, or
-   *  a regular Obsidian tab. Ctrl/Cmd-click always opens a new tab. */
-  companionSceneTarget: "write" | "tab";
   /** Settings → Interface language: "auto" follows Obsidian (reviewed catalogs only), else a locale code. */
   interfaceLanguage: string;
   /** Show word counts in the explorer. */
@@ -143,18 +141,6 @@ export interface InkswellSettings {
    * Beats panel shows a missing-template notice with all notes editable.
    */
   customBeatTemplates: BeatTemplateDef[];
-  /** Write editor: typing `--` gives an en dash, a third `-` an em dash. Off by default. */
-  smartDashes: boolean;
-  /** Write editor: straight quotes/apostrophes typed become curly. Off by default. */
-  smartQuotes: boolean;
-  /** Write editor: `...` typed becomes an ellipsis. Off by default. */
-  smartEllipsis: boolean;
-  /** Write editor: keep the caret line vertically centered while typing. Off by default. */
-  typewriterMode: boolean;
-  /** Write editor: book-style paragraph indents and centered headings (CSS only). Off by default. */
-  manuscriptTypography: boolean;
-  /** Write editor: gutter tag where the scene's running count passes each multiple of N. 0 = off. */
-  milestoneWords: number;
   /**
    * Ignore Obsidian's "this is a phone" classification and use the full
    * (tablet/desktop) layout — for tablets Obsidian misdetects (#41). Only
@@ -178,7 +164,7 @@ export interface InkswellSettings {
 
 export const DEFAULT_SETTINGS: InkswellSettings = {
   defaultCompileFormat: "md",
-  companionSceneTarget: "write",
+  sceneNavigationNewTab: false,
   interfaceLanguage: "auto",
   authorName: "",
   authorContact: "",
@@ -215,12 +201,6 @@ export const DEFAULT_SETTINGS: InkswellSettings = {
   customCategories: [],
   categoryOverrides: {},
   customBeatTemplates: [],
-  smartDashes: false,
-  smartQuotes: false,
-  smartEllipsis: false,
-  typewriterMode: false,
-  manuscriptTypography: false,
-  milestoneWords: 0,
   forceTabletLayout: false,
   listOverrides: {},
 };
@@ -248,64 +228,6 @@ const LAYOUT_TOGGLE = {
   descKey: "settings.forceTablet.desc",
 } as const satisfies { nameKey: MessageKey; descKey: MessageKey };
 
-/** Milestone spacing: 0 = off; anything else at least 100 words (a tag per few words is noise). */
-function normalizeMilestoneWords(raw: unknown): number {
-  const n = clampInt(
-    typeof raw === "number" || typeof raw === "string" ? `${raw}` : "",
-    0,
-    10000,
-    0
-  );
-  return n > 0 && n < 100 ? 100 : n;
-}
-
-/** The boolean Write-editor preferences (all default off). */
-type WriteEditorToggleKey =
-  | "smartDashes"
-  | "smartQuotes"
-  | "smartEllipsis"
-  | "typewriterMode"
-  | "manuscriptTypography";
-
-/**
- * Settings-tab copy for the Write-editor toggles — one table feeding BOTH the
- * declarative definitions and the imperative fallback, so the two renderers
- * can't drift (gotcha #12). Every toggle saves then calls
- * `plugin.applyEditorPrefs()`, which pushes the change onto a live editor
- * without rebuilding it.
- */
-const WRITE_EDITOR_TOGGLES: {
-  key: WriteEditorToggleKey;
-  nameKey: MessageKey;
-  descKey: MessageKey;
-}[] = [
-  {
-    key: "typewriterMode",
-    nameKey: "settings.typewriterMode.name",
-    descKey: "settings.typewriterMode.desc",
-  },
-  {
-    key: "manuscriptTypography",
-    nameKey: "settings.manuscriptTypography.name",
-    descKey: "settings.manuscriptTypography.desc",
-  },
-  {
-    key: "smartDashes",
-    nameKey: "settings.smartDashes.name",
-    descKey: "settings.smartDashes.desc",
-  },
-  {
-    key: "smartQuotes",
-    nameKey: "settings.smartQuotes.name",
-    descKey: "settings.smartQuotes.desc",
-  },
-  {
-    key: "smartEllipsis",
-    nameKey: "settings.smartEllipsis.name",
-    descKey: "settings.smartEllipsis.desc",
-  },
-];
-
 /** Settings-tab copy for the goal category toggles (keys; resolved at render). */
 const CATEGORY_LABELS: Record<WordCategory, { nameKey: MessageKey; descKey: MessageKey }> = {
   scene: { nameKey: "settings.counts.scene.name", descKey: "settings.counts.scene.desc" },
@@ -320,7 +242,6 @@ const CATEGORY_LABELS: Record<WordCategory, { nameKey: MessageKey; descKey: Mess
 const NUMERIC_BOUNDS: Partial<
   Record<keyof InkswellSettings, { lo: number; hi: number; fallback: number }>
 > = {
-  sceneHeadingLevel: { lo: 1, hi: 6, fallback: 1 },
   dailyWordGoal: { lo: 0, hi: 100000, fallback: 500 },
   weeklyWordGoal: { lo: 0, hi: 1000000, fallback: 3500 },
   monthlyWordGoal: { lo: 0, hi: 10000000, fallback: 15000 },
@@ -329,7 +250,6 @@ const NUMERIC_BOUNDS: Partial<
   defaultSprintMinutes: { lo: 1, hi: 600, fallback: 15 },
   defaultSprintWordGoal: { lo: 0, hi: 100000, fallback: 0 },
   streakThreshold: { lo: 1, hi: 100000, fallback: 1 },
-  milestoneWords: { lo: 0, hi: 10000, fallback: 0 },
 };
 
 export class InkswellSettingTab extends PluginSettingTab {
@@ -389,19 +309,9 @@ export class InkswellSettingTab extends PluginSettingTab {
         },
       },
       {
-        name: t("settings.companionSceneTarget.name"),
-        desc: t("settings.companionSceneTarget.desc"),
-        control: {
-          type: "dropdown",
-          key: "companionSceneTarget",
-          options: companionTargetOptions(),
-          defaultValue: "write",
-        },
-      },
-      {
-        name: t("settings.showWordCounts.name"),
-        desc: t("settings.showWordCounts.desc"),
-        control: { type: "toggle", key: "showWordCounts", defaultValue: true },
+        name: t("settings.sceneNavigationNewTab.name"),
+        desc: t("settings.sceneNavigationNewTab.desc"),
+        control: { type: "toggle", key: "sceneNavigationNewTab", defaultValue: false },
       },
       {
         name: t(HIDE_ARCHIVED_ROW.nameKey),
@@ -412,11 +322,6 @@ export class InkswellSettingTab extends PluginSettingTab {
         name: t("settings.syncHistory.name"),
         desc: t("settings.syncHistory.desc"),
         control: { type: "toggle", key: "syncWritingHistory", defaultValue: false },
-      },
-      {
-        name: t("settings.sceneHeadingLevel.name"),
-        desc: t("settings.sceneHeadingLevel.desc"),
-        control: { type: "slider", key: "sceneHeadingLevel", min: 1, max: 6, step: 1 },
       },
     ];
 
@@ -435,18 +340,6 @@ export class InkswellSettingTab extends PluginSettingTab {
             desc: t("settings.authorContact.desc"),
             control: { type: "textarea", key: "authorContact", defaultValue: "", rows: 4 },
           },
-        ],
-      },
-      {
-        type: "group",
-        heading: t("settings.writeEditor.heading"),
-        items: [
-          ...WRITE_EDITOR_TOGGLES.map((o) => ({
-            name: t(o.nameKey),
-            desc: t(o.descKey),
-            control: { type: "toggle" as const, key: o.key, defaultValue: false },
-          })),
-          numberDef(t("settings.milestoneWords.name"), t("settings.milestoneWords.desc"), "milestoneWords"),
         ],
       },
       {
@@ -568,19 +461,12 @@ export class InkswellSettingTab extends PluginSettingTab {
       this.plugin.refreshView();
       return;
     }
-    const editorToggle = WRITE_EDITOR_TOGGLES.find((o) => o.key === key);
-    if (editorToggle) {
-      s[editorToggle.key] = !!value;
-      await this.plugin.saveSettings();
-      this.plugin.applyEditorPrefs();
-      return;
-    }
     switch (key) {
       case "defaultCompileFormat":
         s.defaultCompileFormat = value as OutputFormat;
         break;
-      case "companionSceneTarget":
-        s.companionSceneTarget = value === "tab" ? "tab" : "write";
+      case "sceneNavigationNewTab":
+        s.sceneNavigationNewTab = !!value;
         break;
       case "interfaceLanguage":
         s.interfaceLanguage = normalizeInterfaceLanguage(value);
@@ -592,9 +478,6 @@ export class InkswellSettingTab extends PluginSettingTab {
         break;
       case "authorContact":
         s.authorContact = typeof value === "string" ? value : "";
-        break;
-      case "showWordCounts":
-        s.showWordCounts = !!value;
         break;
       case "hideArchivedInSeries":
         s.hideArchivedInSeries = !!value;
@@ -617,9 +500,6 @@ export class InkswellSettingTab extends PluginSettingTab {
       case "showHelpHints":
         s.showHelpHints = !!value;
         break;
-      case "milestoneWords":
-        s.milestoneWords = normalizeMilestoneWords(value);
-        break;
       default: {
         const bounds = NUMERIC_BOUNDS[key as keyof InkswellSettings];
         if (!bounds) return; // unknown key — never write blind
@@ -635,12 +515,11 @@ export class InkswellSettingTab extends PluginSettingTab {
       }
     }
     await this.plugin.saveSettings();
-    if (key === "showWordCounts" || key === "showHelpHints" || key === "hideArchivedInSeries") {
+    if (key === "showHelpHints" || key === "hideArchivedInSeries") {
       this.plugin.refreshExplorer();
     }
     if (key === "syncWritingHistory") this.plugin.logSync.setEnabled(s.syncWritingHistory);
     if (key === "dailyWordGoal") this.plugin.refreshStatus();
-    if (key === "milestoneWords") this.plugin.applyEditorPrefs();
   }
 
   /** The "Manuscript" section (imperative fallback). Same rows as the
@@ -666,34 +545,6 @@ export class InkswellSettingTab extends PluginSettingTab {
           await this.plugin.saveSettings();
         });
       });
-  }
-
-  /** The "Write editor" section (imperative fallback): editor toggles.
-   *  Same table as the declarative group — keep them in lockstep. */
-  private renderWriteEditor(containerEl: HTMLElement): void {
-    new Setting(containerEl).setName(t("settings.writeEditor.heading")).setHeading();
-    for (const o of WRITE_EDITOR_TOGGLES) {
-      new Setting(containerEl)
-        .setName(t(o.nameKey))
-        .setDesc(t(o.descKey))
-        .addToggle((c) =>
-          c.setValue(this.plugin.settings[o.key]).onChange(async (v) => {
-            this.plugin.settings[o.key] = v;
-            await this.plugin.saveSettings();
-            this.plugin.applyEditorPrefs();
-          })
-        );
-    }
-    new Setting(containerEl)
-      .setName(t("settings.milestoneWords.name"))
-      .setDesc(t("settings.milestoneWords.desc"))
-      .addText((c) =>
-        c.setValue(`${this.plugin.settings.milestoneWords}`).onChange(async (v) => {
-          this.plugin.settings.milestoneWords = normalizeMilestoneWords(v);
-          await this.plugin.saveSettings();
-          this.plugin.applyEditorPrefs();
-        })
-      );
   }
 
   /**
@@ -760,28 +611,12 @@ export class InkswellSettingTab extends PluginSettingTab {
       );
 
     new Setting(containerEl)
-      .setName(t("settings.companionSceneTarget.name"))
-      .setDesc(t("settings.companionSceneTarget.desc"))
-      .addDropdown((d) =>
-        d
-          .addOptions(companionTargetOptions())
-          .setValue(this.plugin.settings.companionSceneTarget)
-          .onChange(async (v) => {
-            this.plugin.settings.companionSceneTarget = v === "tab" ? "tab" : "write";
-            await this.plugin.saveSettings();
-          })
-      );
-
-    new Setting(containerEl)
-      .setName(t("settings.showWordCounts.name"))
-      .setDesc(t("settings.showWordCounts.desc"))
-      .addToggle((t) =>
-        t.setValue(this.plugin.settings.showWordCounts).onChange(async (v) => {
-          this.plugin.settings.showWordCounts = v;
-          await this.plugin.saveSettings();
-          this.plugin.refreshExplorer();
-        })
-      );
+      .setName(t("settings.sceneNavigationNewTab.name"))
+      .setDesc(t("settings.sceneNavigationNewTab.desc"))
+      .addToggle((toggle) => toggle.setValue(this.plugin.settings.sceneNavigationNewTab).onChange(async (value) => {
+        this.plugin.settings.sceneNavigationNewTab = value;
+        await this.plugin.saveSettings();
+      }));
 
     new Setting(containerEl)
       .setName(t(HIDE_ARCHIVED_ROW.nameKey))
@@ -794,21 +629,7 @@ export class InkswellSettingTab extends PluginSettingTab {
         })
       );
 
-    new Setting(containerEl)
-      .setName(t("settings.sceneHeadingLevel.name"))
-      .setDesc(t("settings.sceneHeadingLevel.desc"))
-      .addSlider((s) =>
-        s
-          .setLimits(1, 6, 1)
-          .setValue(this.plugin.settings.sceneHeadingLevel)
-          .onChange(async (v) => {
-            this.plugin.settings.sceneHeadingLevel = v;
-            await this.plugin.saveSettings();
-          })
-      );
-
     this.renderManuscript(containerEl);
-    this.renderWriteEditor(containerEl);
 
     new Setting(containerEl).setName(t("settings.goals.heading")).setHeading();
 
@@ -1077,11 +898,4 @@ function languageOptions(): Record<string, string> {
     out[code] = info.reviewed ? info.name : t("settings.interfaceLanguage.draft", { name: info.name });
   }
   return out;
-}
-
-function companionTargetOptions(): Record<string, string> {
-  return {
-    write: t("settings.companionSceneTarget.write"),
-    tab: t("settings.companionSceneTarget.tab"),
-  };
 }

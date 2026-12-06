@@ -35,17 +35,15 @@ import { SceneTodos, scanProjectTodos } from "./todos-scan";
 import type InkswellPlugin from "../../main";
 
 /** Highlight target handed to the Write panel: a token's offsets in the body. */
-export interface TodoHighlight {
-  from: number;
-  to: number;
-}
+import type { SceneHighlight } from "../scenes/native-editor";
+export type TodoHighlight = SceneHighlight;
 
 export class RevisionWorkPanel {
   private app: App;
   private plugin: InkswellPlugin;
   private store: ProjectStore;
   private active: ActiveProject;
-  private onOpenInWrite: (path: string, highlight?: TodoHighlight) => void;
+  private onOpenSceneNote: (path: string, highlight?: TodoHighlight) => void;
 
   private filter: WorkFilter = { facet: "all" };
   private showApplied = false;
@@ -61,13 +59,13 @@ export class RevisionWorkPanel {
     app: App,
     plugin: InkswellPlugin,
     store: ProjectStore,
-    onOpenInWrite: (path: string, highlight?: TodoHighlight) => void
+    onOpenSceneNote: (path: string, highlight?: TodoHighlight) => void
   ) {
     this.app = app;
     this.plugin = plugin;
     this.store = store;
     this.active = plugin.activeProject;
-    this.onOpenInWrite = onOpenInWrite;
+    this.onOpenSceneNote = onOpenSceneNote;
   }
 
   /** Focus a specific project (used when opened from a command on an active file). */
@@ -246,13 +244,13 @@ export class RevisionWorkPanel {
       if (g.path) {
         const path = g.path;
         header.addClass("is-link");
-        header.setAttribute("aria-label", t("revise.work.openInWrite", { title: g.title }));
+        header.setAttribute("aria-label", t("revise.work.openSceneNote", { title: g.title }));
         title.addClass("inkswell-revision__scenelink");
-        header.onclick = () => this.onOpenInWrite(path);
+        header.onclick = () => this.onOpenSceneNote(path);
         openSceneOnModClick(header, this.app, path);
       }
-      renderRevisionGroupItems(list, project, g, ctx, (path, from, to) =>
-        this.onOpenInWrite(path, { from, to })
+      renderRevisionGroupItems(list, project, g, ctx, (path, from, to, verify) =>
+        this.onOpenSceneNote(path, { from, to, verify })
       );
     }
   }

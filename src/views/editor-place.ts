@@ -1,15 +1,4 @@
-/**
- * Where the writer was in each scene (pure: no CodeMirror or Obsidian import).
- *
- * Write rebuilds its editor whenever you leave for another destination, switch
- * scenes, or a refresh can't be absorbed in place. Without this the rebuilt
- * editor opened at the top with the cursor at 0, so a trip to the Codex cost
- * you your place (#77). The Write panel records a place as it retires an
- * editor and hands it to the next editor built for the same scene.
- *
- * In memory only: it lasts as long as the Inkswell tab, like an editor tab's
- * own scroll position.
- */
+/** Bounded, in-memory cursor and scroll positions for scene navigation. */
 
 export interface EditorPlace<S> {
   anchor: number;

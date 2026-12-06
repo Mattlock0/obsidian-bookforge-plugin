@@ -28,7 +28,7 @@ const PRIORITY_LABEL: Record<RevisionPriority, MessageKey> = {
 };
 
 /** Jump into the Write editor at a marker's body offsets. */
-export type MarkerJump = (path: string, from: number, to: number) => void;
+export type MarkerJump = (path: string, from: number, to: number, verify?: string) => void;
 
 export interface DecisionRowContext {
   app: App;
@@ -76,7 +76,8 @@ export function renderDecisionRow(
   parent: HTMLElement,
   project: Project,
   d: RevisionDecision,
-  ctx: DecisionRowContext
+  ctx: DecisionRowContext,
+  jumpToPassage?: () => void
 ): void {
   const row = parent.createDiv({ cls: "inkswell-revision__row" });
   if (d.status === "applied") row.addClass("is-applied");
@@ -111,6 +112,10 @@ export function renderDecisionRow(
     });
   }
 
+  if (jumpToPassage) {
+    const jump = row.createEl("button", { text: t("revision.row.jump") });
+    jump.onclick = jumpToPassage;
+  }
   attachRowMenu(row, row, () => {
     const menu = new Menu();
     menu.addItem((i) => i.setTitle(t("revision.row.menuEdit")).setIcon("pencil").onClick(openEdit));
@@ -135,6 +140,12 @@ export function renderRevisionGroupItems(
   ctx: DecisionRowContext,
   onJump: MarkerJump
 ): void {
-  for (const d of g.decisions) renderDecisionRow(box, project, d, ctx);
+  const path = g.path;
+  for (const decision of g.decisions) {
+    renderDecisionRow(box, project, decision, ctx, path ? () => {
+      const passage = decision.passage;
+      onJump(path, passage?.from ?? 0, passage?.to ?? 0, passage?.verify);
+    } : undefined);
+  }
   if (g.path) for (const hit of g.todos) renderMarkerRow(box, g.path, hit, onJump, ctx.markers);
 }

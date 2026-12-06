@@ -11,7 +11,7 @@ import type InkswellPlugin from "../../main";
 import { t, tp } from "../i18n";
 import { ChapterNode, SceneRef, buildOutline } from "../outliner/outline";
 import { Project } from "../projects/types";
-import { addSceneMenuItems } from "../scenes/scene-actions";
+import { addSceneMenuItems, sceneNoteLink } from "../scenes/scene-actions";
 import { readSceneMeta, statusLabel } from "../scenes/scene-meta";
 import { CompanionView } from "./companion-view";
 import { CompanionId } from "./registry";
@@ -77,11 +77,12 @@ export class ScenesCompanionView extends CompanionView {
     const row = host.createDiv({ cls: "inkswell-companion__scenerow" });
     if (s.indent > 0) row.addClass(`is-indent-${Math.min(s.indent, 3)}`);
     if (s.path && s.path === current) row.addClass("is-current");
-    row.createSpan({ cls: "inkswell-companion__scenetitle", text: s.title });
     if (!(file instanceof TFile)) {
+      row.createSpan({ cls: "inkswell-companion__scenetitle", text: s.title });
       row.addClass("is-missing");
       return;
     }
+    sceneNoteLink(row, this.app, file.path, s.title, "inkswell-companion__scenetitle");
     const meta = readSceneMeta(this.app, file);
     if (meta.status) {
       row.createSpan({
@@ -89,15 +90,6 @@ export class ScenesCompanionView extends CompanionView {
         text: statusLabel(meta.status, this.plugin.settings.listOverrides["scene.status"]),
       });
     }
-    row.setAttribute("role", "link");
-    row.tabIndex = 0;
-    row.onclick = (e) => this.openScene(file, e.ctrlKey || e.metaKey);
-    row.onauxclick = (e) => {
-      if (e.button === 1) this.openScene(file, true);
-    };
-    row.onkeydown = (e) => {
-      if (e.key === "Enter") this.openScene(file, e.ctrlKey || e.metaKey);
-    };
     row.addEventListener("contextmenu", (e) => {
       e.preventDefault();
       const menu = new Menu();

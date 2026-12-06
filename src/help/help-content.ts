@@ -77,14 +77,11 @@ export const HINTS: Record<string, HintEntry> = {
   write: {
     titleKey: "help.write.title",
     body: (el) => {
-      p(el, "help.write.columns");
-      p(el, "help.write.room");
-      p(el, "help.write.stream");
-      p(el, "help.write.markers");
+      p(el, "help.drafting.editor");
+      p(el, "help.drafting.markers");
       examples(el, ["[TODO: ]", "[RESEARCH: ]", "[NOTE: ]", "[DIALOGUE: ]", "[SCENE: ]"]);
       p(el, "help.write.markerPicker");
-      p(el, "help.write.peek");
-      p(el, "help.write.companions");
+      p(el, "help.drafting.companions");
       p(el, "help.write.customMarkers");
     },
   },

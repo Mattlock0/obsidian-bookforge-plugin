@@ -61,6 +61,7 @@ export async function createDraft(
   for (const folder of plan.folders) await ensureFolderDeep(app, folder);
 
   const newIndex = await tryFileOp(async () => {
+    const createdAt = Date.now();
     // Copy the index note first: this brings its `inkswell` planning block and body
     // with it. persistDraft then overwrites only the `longform` block for the copy.
     // (read+create rather than Vault.copy, which needs Obsidian 1.8.7 > our floor.)
@@ -68,7 +69,7 @@ export async function createDraft(
     await persistDraft(app, index, plan.newDraft);
     // The copy inherited the source's `inkswell` block (byte copy above), so overwrite
     // draftCreated with *now* — otherwise the new draft would carry the source's stamp.
-    await persistDraftCreated(app, index, new Date().toISOString());
+    await persistDraftCreated(app, index, new Date(createdAt).toISOString());
 
     // Copy each scene file (prose + scene frontmatter preserved verbatim).
     for (const c of plan.sceneCopies) {
@@ -83,10 +84,10 @@ export async function createDraft(
         draftTitle: plan.renameOriginalTo,
         titleInFrontmatter: true,
       });
-      // Backfill the original's creation stamp only if it never had one — never
-      // clobber a real earlier value. Absent stays absent (pre-existing/unknown).
+      // The original must stay earlier than the copy, including on synced files.
       if (!source.inkswell?.draftCreated) {
-        await persistDraftCreated(app, sourceIndex, new Date().toISOString());
+        const originalCreated = Math.min(sourceIndex.stat.ctime, createdAt - 1);
+        await persistDraftCreated(app, sourceIndex, new Date(originalCreated).toISOString());
       }
     }
     return index;

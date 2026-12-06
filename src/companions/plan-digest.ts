@@ -4,8 +4,6 @@
  * assigned to those scenes, the logline and theme, then the planning note
  * itself, rendered read-only. "Open note" edits it.
  *
- * One renderer, two homes (see reference.ts): the Plan sidebar companion and
- * the Plan panel in Write's side column.
  */
 
 import { Component, MarkdownRenderer, TFile } from "obsidian";
@@ -15,7 +13,7 @@ import { beatBlurb, beatName } from "../outliner/beat-templates";
 import { resolveTemplate, synthesizeBeats } from "../outliner/custom-templates";
 import { findPlanningNote } from "../plan/planning-note";
 import { Project } from "../projects/types";
-import { openFileInTab } from "../scenes/scene-actions";
+import { openFileInTab, sceneNoteLink } from "../scenes/scene-actions";
 import { readSceneMeta } from "../scenes/scene-meta";
 import { beatsForScenes, chapterOf } from "./context";
 import { ReferenceHost, Sections, renderReferenceEmpty } from "./reference";
@@ -58,7 +56,7 @@ export class PlanDigest {
       ? chapterOf(
           scenes.map((s, i) => ({ title: s.title, chapter: metas[i]?.chapter })),
           project.inkswell?.chapters,
-          scene.basename
+          scenes.find((entry) => entry.file?.path === scene.path)?.title ?? scene.basename
         )
       : null;
 
@@ -76,17 +74,12 @@ export class PlanDigest {
           const synopsis = metas[idx]?.synopsis?.trim();
           const row = host.createDiv({ cls: "inkswell-companion__scene" });
           if (i === chapter.current) row.addClass("is-current");
-          const name = row.createDiv({ cls: "inkswell-companion__scenename", text: title });
+          if (file) sceneNoteLink(row, app, file.path, title, "inkswell-companion__scenename");
+          else row.createDiv({ cls: "inkswell-companion__scenename", text: title });
           row.createDiv({
             cls: synopsis ? "inkswell-companion__synopsis" : "inkswell-companion__synopsis is-empty",
             text: synopsis || t("companion.plan.noSynopsis"),
           });
-          if (file && i !== chapter.current) {
-            name.addClass("is-link");
-            name.setAttribute("role", "link");
-            name.tabIndex = 0;
-            name.onclick = (e) => this.host.openScene(file, e.ctrlKey || e.metaKey);
-          }
         });
       });
 

@@ -29,12 +29,13 @@ export class RevisionModal extends Modal {
   constructor(
     app: App,
     project: Project,
-    sceneTitle: string | null,
+    private originalScene: string | null,
     initialText = "",
     existing: RevisionDecision | null = null,
     /** Called with the index path just before saving — lets the opening surface
      *  mark the write as its own (selfWrites) so the host softens the notify. */
-    private markWrite?: (path: string) => void
+    private markWrite?: (path: string) => void,
+    private passage?: RevisionDecision["passage"]
   ) {
     super(app);
     this.project = project;
@@ -47,7 +48,7 @@ export class RevisionModal extends Modal {
       this.type = existing.type ?? "continuity";
       this.priority = existing.priority ?? "";
     } else {
-      this.sceneTitle = sceneTitle;
+      this.sceneTitle = originalScene;
       this.text = initialText.trim();
     }
   }
@@ -126,6 +127,10 @@ export class RevisionModal extends Modal {
       type: this.type,
       priority: this.priority || undefined,
     };
+    if (this.sceneTitle === (this.existing ? this.existing.scene : this.originalScene)) {
+      const passage = this.existing?.passage ?? this.passage;
+      if (passage) decision.passage = passage;
+    }
     this.markWrite?.(this.project.vaultPath);
     // Upsert by id against the CURRENT stored list — this modal can sit open
     // for a long time, so its construction-time snapshot must never be written.

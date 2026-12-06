@@ -1,5 +1,7 @@
 /** English UI strings — Settings tab, Customize destination, shared list editors (src/settings, src/customize, src/lib, src/features.ts). See ./index.ts for the rules. */
 export const settings = {
+  "settings.sceneNavigationNewTab.desc": "Open the destination in a new tab when navigating to the previous or next scene or chapter.",
+  "settings.sceneNavigationNewTab.name": "Open navigation commands in a new tab",
   // --- Settings tab ------------------------------------------------------------
   "settings.customize.name": "Customize Inkswell",
   "settings.customize.desc":

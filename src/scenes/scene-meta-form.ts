@@ -9,10 +9,7 @@ import { MessageKey, t } from "../i18n";
 import { tryFileOp } from "../lib/notify";
 import { tagField } from "../lib/focus-preserve";
 import { autosizeTextarea } from "../lib/form-fields";
-import { readProfile, writeProfile } from "../codex/codex-profile";
-import type { ProfileField } from "../codex/profile-schema";
 import type { CodexEntity } from "../codex/types";
-import { renderProfileFieldControl } from "../codex/profile-field-controls";
 import { linkTarget, toLink } from "../codex/codex";
 import { featureEnabled } from "../features";
 import { getCodexEntities } from "../codex/codex-store";
@@ -134,10 +131,7 @@ export function renderSceneMetaFields(
   statuses: readonly StatusDef[] = sceneStatuses(),
   /** Effective field layout (`inspectorFields(override)`); shipped by default. */
   fields: readonly InspectorFieldDef[] = inspectorFields(),
-  /** The writer's own fields (#52) and a codex-type labeller for their link pickers. */
   extra: {
-    customFields?: readonly ProfileField[];
-    typeLabel?: (id: string) => string;
     /** Give a Characters / Location chip the Codex peek (the Scene inspector does). */
     peekChip?: (chip: HTMLElement, entity: CodexEntity, visible: readonly CodexEntity[]) => void;
   } = {}
@@ -387,41 +381,6 @@ export function renderSceneMetaFields(
           : t("scene.form.inactiveRenamed", { label }),
     });
   });
-
-  // The writer's own fields (#52): rendered with the codex field controls,
-  // stored as plain frontmatter keys. Lists/links apply as deltas against the
-  // file's current value (gotcha 10); every write is marked as our own.
-  render.custom = () => {
-    const custom = extra.customFields ?? [];
-    if (custom.length === 0) return;
-    const profile = readProfile(app, file, [...custom]);
-    for (const cf of custom) {
-      field(container, cf.label, (control) =>
-        renderProfileFieldControl(control, {
-          app,
-          field: cf,
-          value: profile[cf.key],
-          candidates: () => entities.map((e) => ({ name: e.name, category: e.category })),
-          typeLabel: extra.typeLabel ?? ((id) => id),
-          tagPrefix: "scene:x",
-          saveValue: (value) => {
-            markWrite?.(file.path);
-            void tryFileOp(
-              () => writeProfile(app, file, [cf], { [cf.key]: value }),
-              t("scene.form.saveFailed")
-            );
-          },
-          updateList: (transform) => {
-            markWrite?.(file.path);
-            void tryFileOp(
-              () => updateSceneList(app, file, cf.key, transform),
-              t("scene.form.saveFailed")
-            );
-          },
-        })
-      );
-    }
-  };
 
   for (const f of fields) if (!f.hidden) render[f.id](f.label);
 }

@@ -150,10 +150,10 @@ describe("CurrentScene", () => {
 });
 
 describe("companion registry", () => {
-  it("has five companions with unique ids and view types", () => {
-    expect(COMPANIONS).toHaveLength(5);
-    expect(new Set(COMPANIONS.map((c) => c.id)).size).toBe(5);
-    expect(new Set(COMPANIONS.map((c) => c.viewType)).size).toBe(5);
+  it("has six companions with unique ids and view types", () => {
+    expect(COMPANIONS).toHaveLength(6);
+    expect(new Set(COMPANIONS.map((c) => c.id)).size).toBe(6);
+    expect(new Set(COMPANIONS.map((c) => c.viewType)).size).toBe(6);
   });
 
   it("hides a companion whose feature is off, everywhere", () => {
@@ -162,8 +162,8 @@ describe("companion registry", () => {
     expect(companionForDestination("track", [])?.id).toBe("track");
   });
 
-  it("maps rail destinations to their companion; Write has none", () => {
+  it("maps rail destinations to their primary companion", () => {
     expect(companionForDestination("home", [])?.id).toBe("scenes");
-    expect(companionForDestination("write", [])).toBeNull();
+    expect(companionForDestination("plan", [])?.id).toBe("plan");
   });
 });

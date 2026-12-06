@@ -1,23 +1,4 @@
-/**
- * Pure bold / italic / strikethrough toggle for the manuscript editor — no
- * CodeMirror or Obsidian imports, so it's unit-testable in plain Node (like
- * `markdown-syntax.ts`). The CM adapter (`views/scene-editor.ts`,
- * `formatSelection`) runs this once per selection range via `changeByRange`.
- *
- * Semantics follow Obsidian's own toggles:
- *   - empty selection inside/touching a word → the whole word is wrapped/unwrapped
- *   - empty selection at whitespace → an empty marker pair with the cursor between
- *   - cursor between an empty pair (`**|**`) → the pair is removed
- *   - a selection already wrapped (markers just outside, or included in the
- *     selection) → unwrapped; otherwise wrapped, selection kept on the content
- *   - italic on `**bold**` gives `***bold***` (and back): presence is decided by
- *     the length of the marker run on each side, not by a literal match
- *
- * `_`/`__` markers are recognized for UNWRAPPING only; wrapping always emits
- * `*`/`**`/`~~` — what the Live-Preview scanner and Obsidian produce. A
- * multi-line selection is wrapped as-is (the per-line scanner won't style it,
- * but the markdown is valid and it round-trips).
- */
+/** Pure text and selection transforms for bold, italic, and strikethrough. */
 
 export type MarkKind = "bold" | "italic" | "strike";
 

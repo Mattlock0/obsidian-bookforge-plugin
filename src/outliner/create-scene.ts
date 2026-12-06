@@ -12,14 +12,9 @@ import { updateScenes } from "../projects/index-writer";
 import { ProjectStore } from "../projects/project-store";
 import { Project, isMultiScene } from "../projects/types";
 import { SceneMeta, defaultNewSceneStatus, writeSceneMeta } from "../scenes/scene-meta";
-import { sceneTemplateCandidates } from "../scenes/scene-template";
-import { SCENE_FIELDS_KEY } from "../scenes/scene-fields";
-import { FIELDS_KEY } from "../codex/profile-schema";
 import { StructureGroup } from "./structure";
 import { FolderSettings, sanitizeSegment } from "../settings/folders";
 import type { ListOverrideSettings } from "../settings/overridable-lists";
-import { applyTemplateVars } from "../lib/template";
-import { splitFrontmatter } from "../lib/frontmatter";
 import { tryFileOp } from "../lib/notify";
 
 export interface CreateSceneOptions {
@@ -32,62 +27,22 @@ export interface CreateSceneOptions {
   meta?: Partial<SceneMeta>;
   /** Indent for the new entry when not derived from afterTitle. */
   indent?: number;
-  /** Prose for the new scene instead of the template's body (Split scene). */
-  body?: string;
   /** Id of an EMPTY chapter this scene opens: written as that chapter's
    *  `firstScene` in the same index transaction, so the scene can't fold into a
    *  same-named chapter just before it (#58). */
   anchorChapter?: string;
 }
 
-/**
- * Resolve the template note new scenes scaffold from — the project's
- * `sceneTemplate` first, else the vault-wide `Templates/Scene.md` — or null
- * (→ the default empty scaffold). Mirrors resolveCodexTemplate.
- */
-export function resolveSceneTemplate(
-  app: App,
-  settings: FolderSettings,
-  draft: { sceneTemplate?: string | null }
-): TFile | null {
-  for (const path of sceneTemplateCandidates(settings, draft.sceneTemplate)) {
-    const f = app.vault.getAbstractFileByPath(normalizePath(path));
-    if (f instanceof TFile) return f;
-  }
-  return null;
-}
-
-/**
- * Create one scene file, scaffolded from the resolved template note when one
- * exists (`{{title}}` substituted), then merge `patch` into its frontmatter.
- * `status: idea` applies only when neither the template nor the patch set one.
- */
+/** Create a scene with the metadata supplied by the caller. */
 export async function createSceneFile(
   app: App,
-  settings: FolderSettings & Partial<ListOverrideSettings>,
-  draft: { sceneTemplate?: string | null },
+  settings: Partial<ListOverrideSettings>,
   path: string,
-  title: string,
-  patch: Partial<SceneMeta> = {},
-  /** Prose for the new scene in place of the template's body (Split scene,
-   *  #54). The template's frontmatter still applies. */
-  prose?: string
+  patch: Partial<SceneMeta> = {}
 ): Promise<TFile> {
-  const template = resolveSceneTemplate(app, settings, draft);
-  const scaffold = template
-    ? applyTemplateVars(await app.vault.cachedRead(template), { title })
-    : "";
-  const body = prose === undefined ? scaffold : splitFrontmatter(scaffold).frontmatter + prose;
-  const file = await app.vault.create(path, body);
-  // The app never writes a status the writer hid (Customize → Scene statuses):
-  // with `idea` hidden, a new scene simply starts without one.
-  const defaultStatus = defaultNewSceneStatus(settings.listOverrides?.["scene.status"]);
-  // The template's field definitions are template-only — never copy them into
-  // a scene (a custom codex type labelled "Scene" shares this note too).
-  await writeSceneMeta(app, file, patch, defaultStatus ? { status: defaultStatus } : {}, [
-    SCENE_FIELDS_KEY,
-    FIELDS_KEY,
-  ]);
+  const file = await app.vault.create(path, "");
+  const status = defaultNewSceneStatus(settings.listOverrides?.["scene.status"]);
+  await writeSceneMeta(app, file, patch, status ? { status } : {});
   return file;
 }
 
@@ -110,7 +65,7 @@ function anchorChapter(
 export async function createScene(
   app: App,
   store: ProjectStore,
-  settings: FolderSettings,
+  settings: FolderSettings & Partial<ListOverrideSettings>,
   project: Project,
   opts: CreateSceneOptions
 ): Promise<TFile | null> {
@@ -138,7 +93,7 @@ export async function createScene(
   }
 
   return tryFileOp(async () => {
-    const file = await createSceneFile(app, settings, draft, path, title, opts.meta ?? {}, opts.body);
+    const file = await createSceneFile(app, settings, path, opts.meta);
 
     await updateScenes(
       app,
@@ -186,7 +141,7 @@ class NewSceneModal extends Modal {
   constructor(
     app: App,
     private store: ProjectStore,
-    private settings: FolderSettings,
+    private settings: FolderSettings & Partial<ListOverrideSettings>,
     private project: Project,
     private opts: NewSceneOptions
   ) {
@@ -256,7 +211,7 @@ class NewSceneModal extends Modal {
 export function promptNewScene(
   app: App,
   store: ProjectStore,
-  settings: FolderSettings,
+  settings: FolderSettings & Partial<ListOverrideSettings>,
   project: Project,
   opts?: NewSceneOptions
 ): void {

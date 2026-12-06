@@ -25,7 +25,7 @@ Mirrors Longform's `Draft` shape. Inkswell reads and writes these so projects ro
 | `longform.sceneFolder` | string | Folder (relative to index) holding scene files (`scenes` format) |
 | `longform.scenes` | nested string array | Ordered scene list; nested arrays encode indent/nesting |
 | `longform.ignoredFiles` | string[] | Files in the scene folder to ignore |
-| `longform.sceneTemplate` | string \| null | Vault path of a template note applied to new scenes (`.md` optional). Resolution: this path first, else the vault-wide `<baseFolder>/Templates/Scene.md`, else the default empty scaffold. The note's frontmatter+body are copied (`{{title}}` substituted); Inkswell-seeded fields (e.g. a beat's synopsis) win over the template, and `status: idea` applies only when neither sets a status. Set via frontmatter; no picker UI yet. |
+| `longform.sceneTemplate` | string \| null | Legacy Longform template path. Retained for compatibility; Inkswell creates scenes without applying the template. |
 
 **Multiple drafts (non-normative).** Drafts of one story are separate index notes
 that share the same `longform.title` and are distinguished by `draftTitle`; the
@@ -56,7 +56,7 @@ Flat top-level keys on each scene file. Field names match StoryLine where they o
 | `plotlines` | string[] | Plotlines this scene advances — plain titles matching `inkswell.plotlines` entries (like `act`/`chapter` strings, NOT wikilinks) |
 | `targetWords` | number | Per-scene word-count target |
 | `notes` | string (multiline) | Free-form working notes shown in the Scene Inspector (since 1.19) — e.g. an outline to draft against. Only a string is read or written; a non-text `notes` value from another tool is left untouched and the field is shown disabled. |
-| *writer-defined* | per its kind | **Your own scene fields** (since 1.20, #52): any key listed in the vault-wide scene template note's `scene-fields` (Customize → Scene inspector fields → Your fields). Same format as a codex template's `codex-fields`: an ordered map of `key → type hint` or `{type, label}`, with kinds `text` · `textarea` · `number` · `date` (since 1.21, #59) · `list` · `links[:type][:labeled]` · `link[:type]` (no `image`). Values use the codex encoding (links as `"[[Name]]"` strings/lists). Shown only in the Scene Inspector; Board, Grid, compile and the story bible ignore them. Removing a definition never deletes stored values. Reserved (never a custom key): every key above, the `rev*` audit keys, `scene-fields`, `codex-fields`, `codex*`, `aliases`, `tags`, `cssclasses`. `scene-fields` itself lives only on the template note and is stripped from new scenes. Source: `src/scenes/scene-fields.ts`. |
+| *writer-defined* | any | Legacy custom scene fields remain in scene notes and can be edited in Obsidian Properties. Inkswell no longer reads field definitions from scene templates. |
 
 ### Scene note — `rev*` revision-audit keys
 
@@ -120,7 +120,8 @@ These arrays are the **authoritative structure** (edited in Plan → **Outline**
 Ordered `[{id, title, color?}]` (edited in Plan → **Grid**). Array order = column order. Like acts/chapters, membership is by **title**: a scene joins a plotline via its `plotlines` string array, and the grid's cells derive entirely from scene data. `id` is a stable string minted at creation so `color` survives a rename (renaming a plotline rewrites every member scene's tag). Scene tags with no matching entry render as orphan "ghost" columns — adoptable, never silently dropped.
 
 ### `inkswell.revisions` — invisible-revision decision log
-Array of `{id, text, scene: string|null, status, created, type?, priority?}`.
+Array of `{id, text, scene: string|null, status, created, type?, priority?, passage?}`.
+- `passage`: optional `{from, to, verify}` with UTF-16 offsets in the LF-normalized scene body and the quoted selection used to locate it after edits.
 - `status`: `pending` · `applied`
 - `type`: `continuity` (default if absent) · `plot-hole` · `rewrite` · `character` · `research` · `new-scene` — `research` and `new-scene` are **legacy as of 1.8**: still read, displayed, filtered, and preserved on edit, but no longer offered when logging a new decision (that work is directed to `[RESEARCH: ]` / `[SCENE: ]` prose markers)
 - `priority`: `low` · `med` · `high` — **legacy as of 1.8**: still read, displayed as a badge, and preserved on edit, but no longer offered when logging a decision (a rank never changes behavior in a prose-order revision pass)

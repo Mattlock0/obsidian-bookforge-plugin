@@ -17,7 +17,7 @@ import { ProjectStore } from "../projects/project-store";
 import { Project } from "../projects/types";
 import { tryFileOp } from "../lib/notify";
 import { tagScroller } from "../lib/scroll-preserve";
-import { addSceneMenuItems, openSceneOnModClick } from "../scenes/scene-actions";
+import { addSceneMenuItems, openSceneOnModClick, sceneNoteLink } from "../scenes/scene-actions";
 import { promptNewScene } from "./create-scene";
 import { EditSceneModal } from "../scenes/edit-scene-modal";
 import { readSceneMeta, sceneStatuses, statusLabel, writeSceneMeta } from "../scenes/scene-meta";
@@ -171,7 +171,7 @@ export class BoardPanel {
     card.draggable = true;
     if (it.color) card.style.borderLeft = `3px solid ${it.color}`;
     const head = card.createDiv({ cls: "inkswell-board__cardhead" });
-    head.createDiv({ cls: "inkswell-board__cardtitle", text: it.title });
+    sceneNoteLink(head, this.app, it.path, it.title, "inkswell-board__cardtitle");
     // Status badge on every card EXCEPT when grouping by status (where the column
     // already conveys it). Lets you read each scene's status while grouped by act,
     // chapter, or POV.
@@ -191,8 +191,6 @@ export class BoardPanel {
     card.addEventListener("dragend", () => card.removeClass("is-dragging"));
     card.onclick = () => {
       const file = this.app.vault.getAbstractFileByPath(it.path);
-      // Click opens the scene's metadata window (not a random editor tab) — the
-      // modal carries "Open in tab" / "Open in Write" for explicit navigation.
       if (file instanceof TFile) new EditSceneModal(this.app, file, project, this.plugin).open();
     };
     openSceneOnModClick(card, this.app, it.path);

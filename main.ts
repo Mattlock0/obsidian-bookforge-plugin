@@ -29,9 +29,13 @@ import {
   recoveryMayWrite,
 } from "./src/lib/recovery-merge";
 import { RestoreSettingsModal } from "./src/settings/restore-settings-modal";
+import { splitFrontmatter } from "./src/lib/frontmatter";
 import { MarkKind } from "./src/lib/inline-format";
 import { PHONE_BODY_CLASS, isPhone, setForceTabletLayout } from "./src/lib/platform";
 import { countWords } from "./src/lib/wordcount";
+import { PromptModal, PromptModalResult } from "./src/ideation/prompt-modal";
+import { writingPrompts } from "./src/ideation/prompts";
+import { readSceneMeta } from "./src/scenes/scene-meta";
 import { markerSet } from "./src/lib/placeholders";
 import { openScene, promptText } from "./src/scenes/scene-actions";
 import { tryFileOp } from "./src/lib/notify";
@@ -92,17 +96,21 @@ import { WritingTracker } from "./src/tracking/writing-tracker";
 import { StatusBar } from "./src/views/status-bar";
 import { CodexLookupModal } from "./src/codex/lookup-modal";
 import { Peek, entitiesForScene } from "./src/codex/peek";
+import { SceneInfoCompanionView } from "./src/companions/scene-info-companion";
 import { CodexCompanionView } from "./src/companions/codex-companion";
 import { CompanionView } from "./src/companions/companion-view";
 import { CompanionPickerModal, openCompanion } from "./src/companions/open";
 import { PlanCompanionView } from "./src/companions/plan-companion";
-import { COMPANIONS, CompanionId } from "./src/companions/registry";
+import { COMPANIONS, CompanionId, companionById } from "./src/companions/registry";
 import { ScenesCompanionView } from "./src/companions/scenes-companion";
 import { TodosCompanionView } from "./src/companions/todos-companion";
 import { TrackCompanionView } from "./src/companions/track-companion";
 import { CurrentScene } from "./src/scenes/current-scene";
-import { SIDE_PANELS } from "./src/views/right-panel";
-import type { SceneHighlight } from "./src/views/write-panel";
+import { MarkerPicker, SceneHighlight, ScenePlaces, navigateScene, openSceneNote, toggleMark } from "./src/scenes/native-editor";
+import { EditorPlaces } from "./src/views/editor-place";
+import { quickCodexFromEditor } from "./src/scenes/native-quick-codex";
+import { wikilinkAt } from "./src/lib/wikilinks";
+import { mentionAt } from "./src/codex/codex";
 import {
   InkswellMode,
   InkswellView,
@@ -136,7 +144,7 @@ function readSettings(stored: Partial<InkswellSettings> | undefined): InkswellSe
   if (!["md", "html", "docx", "pandoc"].includes(settings.defaultCompileFormat)) {
     settings.defaultCompileFormat = "md";
   }
-  if (settings.companionSceneTarget !== "tab") settings.companionSceneTarget = "write";
+  settings.sceneNavigationNewTab = settings.sceneNavigationNewTab === true;
   settings.interfaceLanguage = normalizeInterfaceLanguage(settings.interfaceLanguage);
   return settings;
 }
@@ -258,9 +266,7 @@ export default class InkswellPlugin extends Plugin {
     this.register(this.activeProject.subscribe(() => void this.persist()));
 
     // Quit-time flush: Obsidian awaits these tasks before the window closes, so
-    // the Write editor's unsaved prose, an in-flight sprint, the tracker's
-    // debounced log save, and the data.json chain all land instead of being
-    // abandoned mid-write. (View onClose isn't reliably awaited on quit.)
+    // an in-flight sprint and the tracker's pending writes can finish before shutdown.
     this.registerEvent(
       this.app.workspace.on("quit", (tasks) => {
         tasks.add(() => this.flushAllPending());
@@ -271,18 +277,12 @@ export default class InkswellPlugin extends Plugin {
       VIEW_TYPE_INKSWELL,
       (leaf) => new InkswellView(leaf, this, this.store, this.stats, this.tracker)
     );
-    // Wikilinks in the Write editor emit `hover-link` so the Page Preview core
-    // plugin can show its popover (Mod-hover by default, like source mode).
-    this.registerHoverLinkSource("inkswell-write", {
-      display: t("app.hoverSource"),
-      defaultMod: true,
-    });
-
     // Sidebar companions: one view type each, read-only views beside your
     // writing (never a scene editor — AGENTS.md "Single host view").
     this.peek = new Peek(this.app, this);
     this.register(() => this.peek.close());
     const companionViews: Record<CompanionId, (leaf: WorkspaceLeaf) => CompanionView> = {
+      "scene-info": (leaf) => new SceneInfoCompanionView(leaf, this),
       codex: (leaf) => new CodexCompanionView(leaf, this),
       plan: (leaf) => new PlanCompanionView(leaf, this),
       scenes: (leaf) => new ScenesCompanionView(leaf, this),
@@ -426,7 +426,7 @@ export default class InkswellPlugin extends Plugin {
         if (!project || !isMultiScene(project.draft)) return false;
         if (!checking) {
           promptNewScene(this.app, this.store, this.settings, project, {
-            onCreated: (file) => this.openSceneInWrite(file.path),
+            onCreated: (file) => this.openManuscriptScene(file.path),
           });
         }
         return true;
@@ -467,8 +467,12 @@ export default class InkswellPlugin extends Plugin {
     });
     this.addCommand({
       id: "open-write",
-      name: t("app.command.openWrite"),
-      callback: () => this.openWrite(),
+      name: t("app.command.resumeManuscript"),
+      callback: () => {
+        const path = this.currentScene.get();
+        if (path) this.openManuscriptScene(path);
+        else void this.openInkswell("plan");
+      },
     });
     this.addCommand({
       id: "open-stats",
@@ -508,166 +512,59 @@ export default class InkswellPlugin extends Plugin {
         },
       });
     }
-    this.addCommand({
-      id: "look-up-in-codex",
-      name: t("peek.lookUp"),
-      callback: () => this.lookUpInCodex(),
-    });
-    // Write's side column: hide/show it, or bring one panel up beside the
-    // editor (also opens Write). No default hotkeys, per house rule.
-    this.addCommand({
-      id: "toggle-write-side-panel",
-      name: t("write.side.command.toggle"),
-      checkCallback: (checking) => {
-        const view = this.inkswellView();
-        if (!view || !view.canToggleSidePanel()) return false;
-        if (!checking) view.toggleSidePanel();
-        return true;
-      },
-    });
-    const layoutCommands: { id: string; name: string; run: (v: InkswellView) => void }[] = [
-      { id: "toggle-write-scene-list", name: t("write.nav.command"), run: (v) => v.toggleSceneList() },
-      { id: "toggle-write-focus", name: t("write.focus.command"), run: (v) => v.toggleFocus() },
+    this.addManuscriptCommand("look-up-in-codex", t("peek.lookUp"), (view, file) => this.lookUpInCodex(view, file));
+    const companionCommands: { id: string; companion: CompanionId }[] = [
+      { id: "toggle-write-scene-list", companion: "scenes" },
+      { id: "toggle-write-side-panel", companion: "plan" },
+      { id: "write-side-panel-scene", companion: "scene-info" },
+      { id: "write-side-panel-codex", companion: "codex" },
+      { id: "write-side-panel-plan", companion: "plan" },
+      { id: "write-side-panel-revision", companion: "todos" },
     ];
-    for (const { id, name, run } of layoutCommands) {
-      this.addCommand({
-        id,
-        name,
-        checkCallback: (checking) => {
-          const view = this.inkswellView();
-          if (!view || !view.isWriting()) return false;
-          if (!checking) run(view);
-          return true;
-        },
+    for (const { id, companion } of companionCommands) {
+      this.addCommand({ id, name: t("companion.command.open", { name: t(companionById(companion).labelKey) }),
+        callback: () => void this.openCompanion(companion) });
+    }
+    const places: ScenePlaces = new EditorPlaces();
+    let navigating = false;
+    const navigation = [
+      { id: "previous-scene", name: t("app.command.previousScene"), unit: "scene", direction: -1 },
+      { id: "next-scene", name: t("app.command.nextScene"), unit: "scene", direction: 1 },
+      { id: "stream-previous-chapter", name: t("app.command.previousChapter"), unit: "chapter", direction: -1 },
+      { id: "stream-next-chapter", name: t("app.command.nextChapter"), unit: "chapter", direction: 1 },
+    ] as const;
+    for (const { id, name, unit, direction } of navigation) {
+      this.addManuscriptCommand(id, name, (view) => {
+        if (navigating) return;
+        navigating = true;
+        void navigateScene(this, view, unit, direction, places)
+          .catch(() => new Notice(t("app.sceneNavigation.missing")))
+          .finally(() => { navigating = false; });
       });
     }
-    for (const panel of SIDE_PANELS) {
-      this.addCommand({
-        id: `write-side-panel-${panel.id}`,
-        name: t("write.side.command.show", { name: t(panel.nameKey) }),
-        checkCallback: (checking) => {
-          if (isPhone()) return false; // no side column on phones
-          if (checking) return true;
-          // Already in Inkswell: act in place, so the editor keeps the caret.
-          // Otherwise open (or reveal) Inkswell on Write first.
-          const view = this.app.workspace.getActiveViewOfType(InkswellView);
-          if (view) view.showSidePanel(panel.id);
-          else void this.openInkswell("write", (v) => v.showSidePanel(panel.id));
-          return true;
-        },
-      });
-    }
-    this.addCommand({
-      id: "insert-todo",
-      name: t("app.command.insertTodo"),
-      checkCallback: (checking) => {
-        const view = this.inkswellView();
-        if (!view || !view.canInsertTodo()) return false;
-        if (!checking) view.insertTodo();
-        return true;
-      },
-    });
-    // Formatting toggles for Inkswell's own Write editor. Obsidian's
-    // editor:toggle-bold/italic need a MarkdownView and never reach it; Mod-b /
-    // Mod-i are bound inside the editor, and these commands exist so the actions
-    // are in the palette and rebindable under Settings → Hotkeys (no defaults —
-    // they'd collide with the core editor's).
+    this.addManuscriptCommand("insert-todo", t("app.command.insertTodo"), (view) => new MarkerPicker(this, view).open());
     const formatCommands: { id: string; name: string; kind: MarkKind }[] = [
       { id: "toggle-bold", name: t("app.command.toggleBold"), kind: "bold" },
       { id: "toggle-italic", name: t("app.command.toggleItalic"), kind: "italic" },
       { id: "toggle-strikethrough", name: t("app.command.toggleStrikethrough"), kind: "strike" },
     ];
     for (const { id, name, kind } of formatCommands) {
-      this.addCommand({
-        id,
-        name,
-        checkCallback: (checking) => {
-          const view = this.inkswellView();
-          if (!view || !view.canFormat()) return false;
-          if (!checking) view.format(kind);
-          return true;
-        },
-      });
+      this.addManuscriptCommand(id, name, (view) => toggleMark(view.editor, kind));
     }
-    this.addCommand({
-      id: "split-scene",
-      name: t("app.command.splitScene"),
-      checkCallback: (checking) => {
-        const view = this.inkswellView();
-        if (!view || !view.canFormat()) return false;
-        if (!checking) view.splitScene("cursor");
-        return true;
-      },
+    this.addManuscriptCommand("open-link-at-cursor", t("app.command.openLink"), (view, file) => {
+      const cursor = view.editor.getCursor();
+      const link = wikilinkAt(view.editor.getLine(cursor.line), cursor.ch);
+      if (link) void this.app.workspace.openLinkText(link.linktext, file.path, "tab");
     });
-    // Write → Stream: the toggle (also opens Write), and chapter jumps while it's showing.
-    this.addCommand({
-      id: "toggle-scene-stream",
-      name: t("app.command.toggleStream"),
-      checkCallback: (checking) => {
-        const view = this.inkswellView();
-        if (!view || !view.canToggleStream()) return false;
-        if (!checking) view.toggleStream();
-        return true;
-      },
-    });
-    const chapterCommands: { id: string; name: string; run: (v: InkswellView) => void }[] = [
-      { id: "stream-jump-to-chapter", name: t("app.command.jumpToChapter"), run: (v) => v.promptJumpToChapter() },
-      { id: "stream-next-chapter", name: t("app.command.nextChapter"), run: (v) => v.jumpChapter(1) },
-      { id: "stream-previous-chapter", name: t("app.command.previousChapter"), run: (v) => v.jumpChapter(-1) },
-    ];
-    for (const { id, name, run } of chapterCommands) {
-      this.addCommand({
-        id,
-        name,
-        checkCallback: (checking) => {
-          const view = this.inkswellView();
-          if (!view || !view.isStreaming()) return false;
-          if (!checking) run(view);
-          return true;
-        },
-      });
-    }
-    this.addCommand({
-      id: "move-selection-to-new-scene",
-      name: t("app.command.moveSelection"),
-      checkCallback: (checking) => {
-        const view = this.inkswellView();
-        if (!view || !view.canFormat()) return false;
-        if (!checking) view.splitScene("selection");
-        return true;
-      },
-    });
-    this.addCommand({
-      id: "quick-codex",
-      name: t("app.command.quickCodex"),
-      checkCallback: (checking) => {
-        const view = this.inkswellView();
-        if (!view || !view.canFormat()) return false;
-        if (!checking) view.quickCodex();
-        return true;
-      },
-    });
-    this.addCommand({
-      id: "open-link-at-cursor",
-      name: t("app.command.openLink"),
-      checkCallback: (checking) => {
-        const view = this.inkswellView();
-        if (!view || !view.canFormat()) return false;
-        if (!checking) view.openLinkAtCursor();
-        return true;
-      },
-    });
-    // Flips the persisted setting (so it's meaningful without an open editor)
-    // and pushes it onto a live editor. No default hotkey, per house rule.
-    this.addCommand({
-      id: "toggle-typewriter",
-      name: t("app.command.toggleTypewriter"),
-      callback: () => {
-        this.settings.typewriterMode = !this.settings.typewriterMode;
-        void this.saveSettings();
-        this.applyEditorPrefs();
-        new Notice(this.settings.typewriterMode ? t("app.typewriterOn") : t("app.typewriterOff"));
-      },
+    this.addManuscriptCommand("quick-codex", t("app.command.quickCodex"), (view) => quickCodexFromEditor(this, view));
+    let prompt: PromptModalResult = { text: "", phase: "draft", category: null };
+    this.addManuscriptCommand("writing-prompt", t("write.prompt.button"), (_view, file) => {
+      if (!featureEnabled(this.settings.disabledFeatures, "prompts")) return;
+      new PromptModal(
+        this.app, { ...prompt, pov: readSceneMeta(this.app, file).pov ?? null },
+        (chosen) => { prompt = chosen; new Notice(chosen.text); },
+        writingPrompts(this.settings.listOverrides.prompts)
+      ).open();
     });
     // Sprints belong to the "tracking" feature: hidden with it. End/cancel stay
     // reachable while a sprint is actually running so one can't get stranded.
@@ -710,30 +607,18 @@ export default class InkswellPlugin extends Plugin {
           ).open()
         ),
     });
-    this.addCommand({
-      id: "log-revision",
-      name: t("app.command.logRevision"),
-      // Works from both writing surfaces: Inkswell's own Write editor (which an
-      // `editorCallback` never reaches) and a scene open in a regular tab.
-      checkCallback: (checking) => {
-        const view = this.app.workspace.getActiveViewOfType(InkswellView);
-        if (view?.canFormat()) {
-          if (!checking) view.logDecision();
-          return true;
-        }
-        const md = this.app.workspace.getActiveViewOfType(MarkdownView);
-        const file = md?.file;
-        if (!md || !file) return false;
-        if (checking) return true;
-        const project = this.projectForPath(file.path);
-        if (!project) {
-          new Notice(t("app.notInProject"));
-          return true;
-        }
-        const scene = project.scenes.find((s) => s.path === file.path)?.title ?? null;
-        new RevisionModal(this.app, project, scene, md.editor.getSelection()).open();
-        return true;
-      },
+    this.addManuscriptCommand("log-revision", t("app.command.logRevision"), (view, file) => {
+      const context = this.store.findSceneByPath(file.path);
+      if (!context) return;
+      const selection = view.editor.getSelection();
+      const frontmatter = splitFrontmatter(view.editor.getValue()).frontmatter.length;
+      const from = view.editor.posToOffset(view.editor.getCursor("from")) - frontmatter;
+      const to = view.editor.posToOffset(view.editor.getCursor("to")) - frontmatter;
+      const passage = from >= 0 ? { from, to, verify: selection } : undefined;
+      new RevisionModal(
+        this.app, context.project, context.scene.title, selection, null,
+        (path) => this.selfWrites.mark(path), passage
+      ).open();
     });
     // The one way to the revision log (Revise → Revision log): what's left to
     // revise, focused on the active file's project when there is one.
@@ -963,7 +848,6 @@ export default class InkswellPlugin extends Plugin {
     }
     Object.assign(this.settings, incoming);
     this.applyFormFactor();
-    this.applyEditorPrefs();
     this.logSync.setEnabled(this.settings.syncWritingHistory);
     this.statusBar?.render();
     this.refreshView();
@@ -1132,22 +1016,19 @@ export default class InkswellPlugin extends Plugin {
     await this.persist();
   }
 
-  /**
-   * Drain every pending write before the app closes: Write-editor sessions
-   * across all Inkswell leaves, the in-flight sprint (recorded, silently), the
-   * tracker's debounced log save, and finally the data.json persist chain.
-   * Registered as a workspace "quit" task so Obsidian awaits it.
-   */
+  /** Flush native editors before bulk actions read scene bodies from disk. */
+  async saveOpenScenes(paths: string[]): Promise<void> {
+    const targets = new Set(paths);
+    const saves: Promise<void>[] = [];
+    this.app.workspace.iterateAllLeaves(({ view }) => {
+      if (view instanceof MarkdownView && view.file && targets.has(view.file.path)) saves.push(view.save());
+    });
+    await Promise.all(saves);
+  }
+
+  /** Finish pending writing history and sprint writes before application quit. */
   async flushAllPending(): Promise<void> {
-    const flushes: Promise<unknown>[] = [];
-    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_INKSWELL)) {
-      if (leaf.view instanceof InkswellView) {
-        flushes.push(leaf.view.flushWrites().catch(() => {}));
-      }
-    }
-    if (this.sprints.isActive()) this.sprints.finish({ silent: true });
     this.tracker.flushPendingSave();
-    await Promise.all(flushes);
     await this.persist(); // snapshots final state AND drains the chain
     await this.logSync.flush(); // …and the device log note mirrors that final state
   }
@@ -1176,21 +1057,39 @@ export default class InkswellPlugin extends Plugin {
     }
   }
 
-  /**
-   * Keep `currentScene` on the scene being written when it's open in a normal
-   * Obsidian tab (Write sets it itself), and follow renames and deletes. A
-   * non-scene note leaves it alone, so companions keep showing the last scene.
-   */
   private trackCurrentScene(): void {
-    const follow = (file: TFile | null) => {
-      if (file && this.store.findSceneByPath(file.path)) this.currentScene.set(file.path);
+    const workspace = this.app.workspace;
+    let mainLeaf: WorkspaceLeaf | null = null;
+    const refresh = () => {
+      const path = mainLeaf?.view instanceof MarkdownView ? mainLeaf.view.file?.path : null;
+      this.currentScene.set(path && this.store.findSceneByPath(path) ? path : null);
     };
-    this.registerEvent(this.app.workspace.on("file-open", (file) => follow(file)));
-    this.registerEvent(
-      this.app.vault.on("rename", (file, oldPath) => this.currentScene.renamed(oldPath, file.path))
-    );
+    const follow = (leaf: WorkspaceLeaf | null) => {
+      if (leaf && (leaf.getRoot() === workspace.leftSplit || leaf.getRoot() === workspace.rightSplit)) return;
+      mainLeaf = leaf;
+      refresh();
+    };
+    this.registerEvent(workspace.on("active-leaf-change", follow));
+    this.registerEvent(workspace.on("file-open", refresh));
+    this.register(this.store.subscribe(refresh));
+    follow(workspace.getMostRecentLeaf(workspace.rootSplit));
+    this.registerEvent(this.app.vault.on("rename", (file, oldPath) => this.currentScene.renamed(oldPath, file.path)));
     this.registerEvent(this.app.vault.on("delete", (file) => this.currentScene.deleted(file.path)));
-    follow(this.app.workspace.getActiveFile());
+  }
+
+  private addManuscriptCommand(id: string, name: string, run: (view: MarkdownView, file: TFile) => void): void {
+    this.addCommand({
+      id, name,
+      editorCheckCallback: (checking, editor, context) => {
+        const view = this.app.workspace.getActiveViewOfType(MarkdownView);
+        if (!view?.file || view.editor !== editor || view.file.path !== context.file?.path ||
+            !this.store.findSceneByPath(view.file.path)) return false;
+        const root = view.leaf.getRoot();
+        if (root === this.app.workspace.leftSplit || root === this.app.workspace.rightSplit) return false;
+        if (!checking) run(view, view.file);
+        return true;
+      },
+    });
   }
 
   /** Show a sidebar companion (opening it in its default sidebar if needed). */
@@ -1198,26 +1097,17 @@ export default class InkswellPlugin extends Plugin {
     return openCompanion(this, id);
   }
 
-  /**
-   * Look up in Codex: the entry named under Write's cursor, else a search over
-   * the book's Codex; the card opens as a peek you dismiss with Esc.
-   */
-  lookUpInCodex(): void {
-    const view = this.inkswellView();
-    if (view?.lookUpAtCursor()) return;
-    const entities = entitiesForScene(this, this.currentScene.get());
-    new CodexLookupModal(this.app, this, entities, (entity) => {
-      const rect = this.inkswellView()?.cursorRect() ?? centeredRect();
-      this.peek.show(entity, rect, { entities, sticky: true });
-    }).open();
-  }
-
-  /** Apply changed Write-editor preferences to any live editor — no rebuild, so
-   *  the writer's undo history and scroll position survive a Settings toggle. */
-  applyEditorPrefs(): void {
-    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_INKSWELL)) {
-      if (leaf.view instanceof InkswellView) leaf.view.applyEditorPrefs();
-    }
+  private lookUpInCodex(view: MarkdownView, file: TFile): void {
+    const entities = entitiesForScene(this, file.path);
+    const cursor = view.editor.getCursor();
+    const line = view.editor.getLine(cursor.line);
+    const link = wikilinkAt(line, cursor.ch);
+    const destination = link && this.app.metadataCache.getFirstLinkpathDest(link.linktext.split(/[|#]/)[0], file.path);
+    const entity = entities.find((item) => item.path === (destination || null)?.path) ?? mentionAt(line, cursor.ch, entities)?.entity;
+    const show = (item: (typeof entities)[number]) =>
+      this.peek.show(item, centeredRect(), { entities, sticky: true });
+    if (entity) show(entity);
+    else new CodexLookupModal(this.app, this, entities, show).open();
   }
 
   /**
@@ -1303,10 +1193,6 @@ export default class InkswellPlugin extends Plugin {
 
   openCodex(): Promise<void> {
     return this.openInkswell("codex");
-  }
-
-  openWrite(): Promise<void> {
-    return this.openInkswell("write");
   }
 
   openStats(): Promise<void> {
@@ -1492,8 +1378,8 @@ export default class InkswellPlugin extends Plugin {
   }
 
   /** Reveal the Inkswell tab, switch to Write, and open the given scene there. */
-  openSceneInWrite(path: string, highlight?: SceneHighlight): void {
-    void this.openInkswell("write", (view) => view.openSceneInWrite(path, highlight));
+  openManuscriptScene(path: string, highlight?: SceneHighlight): void {
+    void openSceneNote(this.app, path, highlight).catch(() => new Notice(t("app.sceneNavigation.missing")));
   }
 
   /** Reveal the Inkswell tab and show a codex entry in the Codex panel. */

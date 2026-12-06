@@ -1,5 +1,6 @@
 /** English UI strings — Revise destination: revision log, audit, checklists, to-dos (src/revisions). See ./index.ts for the rules. */
 export const revise = {
+  "revision.row.jump": "Go to passage",
   // --- Revise → Audit ---------------------------------------------------------
   "audit.noProjects": "No multi-scene projects.",
   "audit.summary.story": "Story {done}/{total}",
@@ -217,6 +218,7 @@ export const revise = {
   "revise.work.chip": "{label} ({count})",
   "revise.work.empty": "Nothing to revise yet. Drop a {todo} marker while drafting, or log a decision to act on later.",
   "revise.work.noMatch": "Nothing matches this filter.",
+  "revise.work.openSceneNote": 'Open "{title}" in a tab',
   "revise.work.openInWrite": 'Open "{title}" in Write',
 
   // --- Customize → Revision checklists ---------------------------------------

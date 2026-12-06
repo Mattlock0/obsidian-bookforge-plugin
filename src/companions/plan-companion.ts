@@ -1,10 +1,13 @@
 /**
- * Plan companion (sidebar): the shared plan digest (plan-digest.ts) in a
- * sidebar leaf. The same body is the Plan panel in Write's side column.
+ * Plan companion with project Next up and context for the current scene.
  */
 
-import { WorkspaceLeaf } from "obsidian";
+import { TFile, WorkspaceLeaf } from "obsidian";
 import type InkswellPlugin from "../../main";
+import { updateNextUp } from "../projects/index-writer";
+import { tryFileOp } from "../lib/notify";
+import { tagField } from "../lib/focus-preserve";
+import { t } from "../i18n";
 import { Project } from "../projects/types";
 import { CompanionView } from "./companion-view";
 import { PlanDigest } from "./plan-digest";
@@ -42,6 +45,22 @@ export class PlanCompanionView extends CompanionView {
   }
 
   protected renderBody(body: HTMLElement, project: Project): void {
-    this.digest.render(body, project, this.sceneFile(project));
+    const label = body.createEl("label", { cls: "inkswell-companion__nextup" });
+    label.createSpan({ text: t("write.nextUp.label") });
+    const input = label.createEl("input", { type: "text" });
+    tagField(input, "plan:next-up");
+    input.value = project.inkswell?.nextUp ?? this.plugin.tracker.getNextUp();
+    input.placeholder = t("write.nextUp.placeholder");
+    input.onchange = () => {
+      const index = this.app.vault.getAbstractFileByPath(project.vaultPath);
+      if (!(index instanceof TFile)) return;
+      const text = input.value;
+      void tryFileOp(async () => {
+        await updateNextUp(this.app, index, text);
+        if (this.plugin.tracker.getNextUp()) this.plugin.tracker.setNextUp("");
+      }, t("write.nextUp.saveFailed"));
+    };
+    const digest = body.createDiv();
+    this.digest.render(digest, project, this.sceneFile(project));
   }
 }

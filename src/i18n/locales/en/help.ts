@@ -13,6 +13,9 @@ export const help = {
   "help.write.room": "Make room for the page: the buttons at either end of the toolbar hide the scene list and the right column, and you can drag the line beside the column to resize it. Focus (the arrows button) hides everything but the editor and the toolbar; press it again to bring it all back. Fold the “Next up” note away with the arrow at its end. Right-click in the text for formatting, Codex look-up, splitting a scene and logging a revision decision.",
   "help.write.stream": "Switch Scene to Stream (top of Write, not on phones) to see the whole book as one page, in order. Click anywhere to edit that scene right there; the arrow keys carry on into the next scene. Jump between chapters from the menu at the top or the chapter names on the left, and narrow the page to one chapter, POV, plotline, character or status. Each scene still saves to its own note.",
   "help.write.markers": "Don't stop to research or perfect a hard bit. Drop a bracketed marker and keep moving — they're highlighted in the editor and swept up later in Revise → Revision log. The keyword is case-insensitive and the “: text” is optional.",
+  "help.drafting.editor": "Open a scene from Plan or the Scenes sidebar and draft in Obsidian’s Markdown editor. Use the previous or next scene and chapter commands to move through your draft.",
+  "help.drafting.markers": "Drop a bracketed marker to flag work for later. Revise → Revision log collects the markers and jumps to their passages.",
+  "help.drafting.companions": "Scenes, Plan, Scene Info, Codex, and Revision log follow the focused manuscript. Open them from the command palette. Run Look up in Codex to check a name under the cursor.",
   "help.write.markerPicker": "Run “Insert a to-do marker…” for a picker that drops one at the cursor.",
   "help.write.peek": "Check a detail without leaving the page: hold Ctrl (Cmd on a Mac) and point at a character's or place's name in the text to see its Codex card. Hover or tap a name in the Scene column for the same card, or run “Look up in Codex” (also in the right-click menu). Esc closes it and your cursor stays where it was.",
   "help.write.companions": "Keep things beside you while you write: right-click Codex, Plan, Track or Home on the left rail and choose “Open in sidebar”, or run “Open a companion in the sidebar…”. Companions follow the scene you're writing: Codex lists who and what is in it, Plan shows this chapter's scenes, synopses and beats plus your planning note, Scenes is the whole outline, and Revision log lists what's left in this scene. Drag them anywhere; Obsidian remembers. Clicking a scene there opens it in Write, or in a regular tab if you choose that in Settings.",
@@ -55,10 +58,10 @@ export const help = {
   // --- Topic: plan/outline ---
   "help.outline.title": "How the outline works",
   "help.outline.tree": "The Tree view of Structure: organise your book as acts holding chapters holding scenes. Drag a scene into a chapter (or a chapter into an act), and drop above or below a row to reorder. This tree is the source of truth — arranging it also sets the manuscript's reading order, so each chapter's scenes stay together. Right-click a scene (or tap ⋯) to rename it, edit its details or synopsis, or move it to another chapter. The Board and Grid views (top of the tab) show the same scenes a different way.",
-  "help.outline.order": "Structure comes last in Plan on purpose. The usual flow is to sketch your Beats first, spin scenes off those beats, and draft them in Write — structure can wait. Once you have real scenes, come back here to group them into acts and chapters.",
+  "help.outline.order": "Structure comes last in Plan on purpose. The usual flow is to sketch your Beats first, spin scenes off those beats, and draft them in the Markdown editor — structure can wait. Once you have real scenes, come back here to group them into acts and chapters.",
   "help.outline.tip.nesting": "Nesting is optional — a scene can sit outside any chapter and a chapter outside any act (the “Chapters with no act” / “Unassigned scenes” buckets).",
   "help.outline.tip.targets": "Give a chapter a word target to track its progress; the same targets show on Track.",
-  "help.outline.tip.open": "Click a scene to open it in Write; use the ⋯ menu (or right-click) to rename, move, or delete.",
+  "help.outline.tip.open": "Click a scene to open its note; use the ⋯ menu (or right-click) to rename, move, or delete.",
 
   // --- Topic: codex ---
   "help.codex.title": "How the codex works",
@@ -67,7 +70,7 @@ export const help = {
   "help.codex.scope.global": "Global (default) — available in every project.",
   "help.codex.scope.project": "Project — set codex-project on the note; only that book sees it. Under Scope, click Change…, choose Books and tick the books to share an entry between some books of a series without making it series-wide.",
   "help.codex.scope.series": "Series — set codex-series; shared across the books in a series.",
-  "help.codex.pins": "Pin your main cast: right-click an entry (or tap ⋯) and choose Pin in this book. Pinned entries list first in their group, with a pin mark, and come first when you type [[ in Write. Pins belong to the open book, so a series character can be pinned in one book and not the next. The search box also matches a character's Role and a place's or item's Type: type “antag” to find your antagonists.",
+  "help.codex.pins": "Pin your main cast: right-click an entry (or tap ⋯) and choose Pin in this book. Pinned entries list first in their group, with a pin mark. Pins belong to the open book, so a series character can be pinned in one book and not the next. The search box also matches a character's Role and a place's or item's Type: type “antag” to find your antagonists.",
   "help.codex.appearsIn": "Each entry's “Appears in” list updates itself: it shows every scene whose text mentions the entry by name or alias, plus any scene that links it in its metadata (Characters, Location, POV), for every category — so a new entry finds its scenes with no tagging step. Filled chips are linked scenes (the writer put the entry there); outlined chips are text-only mentions (someone talks about them). The per-book line counts both, plus POV scenes.",
   "help.codex.places": "Places nest: set a location's Inside to a world or to another location, and the Locations list shows them as a tree (World › Region › City). On a world or a location, “New place inside…” creates one already in place, sharing its scope.",
   "help.codex.links": "Links lead somewhere: click a name in a link field (Relationships, Allies…) to open that entry, or the arrow beside a single pick such as Owner. Ctrl/Cmd-click opens the note in a new tab instead. “Linked files” lists what the entry's note links to outside the Codex (a mood-board canvas, a PDF, a research note), plus any canvas that holds the entry's card. Add a link such as [[Moodboard.canvas]] to the note's text or to a property; a link to a canvas or PDF needs its extension.",
@@ -81,18 +84,18 @@ export const help = {
   "help.audit.tier.scene": "Scene — a 14-point pass per scene (saved on each scene's frontmatter).",
   "help.audit.tier.prose": "Prose — 32 line-level checks, grouped.",
   "help.audit.customize": "Rename, reorder, hide, or add checks in Customize → Revision checklists.",
-  "help.audit.opening": "The per-scene pass classifies each opening (Action / Dialogue / Thought / Reflection) automatically — override it if the guess is wrong. Click a scene to expand and edit its checklist inline, or jump to it in Write.",
+  "help.audit.opening": "The per-scene pass classifies each opening (Action / Dialogue / Thought / Reflection) automatically — override it if the guess is wrong. Click a scene to expand and edit its checklist inline, or jump to its note.",
 
   // --- Topic: revise/todos ---
   "help.todos.title": "How the revision log works",
   "help.todos.intro": "Everything left to revise, in one scene-grouped list: the bracketed markers you dropped while drafting, and the revision decisions you logged along the way. Use the chips to filter by marker kind or decision type.",
-  "help.todos.jump": "Click a marker to jump straight to that spot in Write — it flashes so you can resolve it fast; edit the prose to remove it and the list updates on the next scan.",
+  "help.todos.jump": "Click a marker to jump straight to its passage in the scene note; edit the prose to remove it and the list updates on the next scan.",
   "help.todos.decisions": "Decisions are the story-level rulings (“from now on, the brother is dead”): log one with “Log a decision”, give it a type, and anchor it to a scene or the whole project. Tick it applied once you've made the change; click its text to edit it. Prefer a [RESEARCH: ] or [SCENE: ] marker for research questions and missing scenes — it marks the exact spot in the prose.",
 
   // --- Topic: search ---
   "help.search.title": "How search works",
   "help.search.scope": "Full-text search across your scenes' prose and their synopses. Pick a scope — this draft, the whole story, the series, or the whole vault — and narrow with the metadata filters (status, POV, chapter, plotline, character).",
-  "help.search.results": "Results group by scene. Click a hit to jump straight to it in Write, where it flashes so you can find it fast. A synopsis hit opens the scene without a flash (the synopsis isn't part of the editable body). Set only a filter, with no query, to list every scene that matches — a quick structured finder.",
+  "help.search.results": "Results group by scene. Click a hit to jump straight to it in the scene note. A synopsis hit opens the scene without a flash (the synopsis isn't part of the editable body). Set only a filter, with no query, to list every scene that matches — a quick structured finder.",
   "help.search.matching": "Matching is literal (not a wildcard or regex), with optional Match case and Whole word toggles; archived scenes are included only when you tick “Include archived”.",
 
   // --- Topic: publish/compile ---
@@ -128,7 +131,7 @@ export const help = {
 
   // --- Help index section: write ---
   "help.section.write.phase": "Write",
-  "help.section.write.summary": "The focused manuscript editor and to-do markers.",
+  "help.section.write.summary": "Drafting in Obsidian with scene commands and companions.",
 
   // --- Help index section: codex ---
   "help.section.codex.phase": "Codex",
@@ -166,7 +169,7 @@ export const help = {
   "help.section.data.phase": "Your data & backups",
   "help.section.data.summary": "Where everything is stored, and how to recover it.",
   "help.data.storage": "Everything Inkswell stores is plain text. Scene prose is ordinary notes in your project's scene folder. Plan data — beats, outline structure, goals, the revision log, audit checklists, compile and publishing settings — lives in the frontmatter of your PROJECT INDEX NOTE: the note named after your project, next to your scenes. Codex entries are ordinary notes with a codex key. Plugin settings, writing history, sprints, and the ideas inbox live in the plugin's data.json.",
-  "help.data.history": "Writing history counts the words you type in Obsidian — in its editors and in the Write panel. A file that changes outside Obsidian, or that arrives from another device via sync, only resets that file's starting point; those words are never logged as written on this device.",
+  "help.data.history": "Writing history counts the words you type in the Obsidian editor. A file that changes outside Obsidian, or that arrives from another device via sync, only resets that file's starting point; those words are never logged as written on this device.",
   "help.data.sync": "To see every device's history together, turn on “Sync writing history across devices” in Settings. Each device then keeps one small, machine-written log note (an inkswell-log key in its frontmatter) under your base folder's “Writing log” folder, and Track merges them. Rename a device via that note's device property; if a device is gone, delete its note.",
   "help.data.recoveryHeading": "If something goes wrong",
   "help.data.fileRecovery": "Obsidian's File Recovery (Settings → File Recovery → View) keeps periodic snapshots of every note that changes, including ones Inkswell writes. Its search matches FILE NAMES: for plan data, search for your project's name and open the index note's snapshots; for prose, search the scene's name.",
@@ -190,7 +193,7 @@ export const help = {
   "welcome.phase.plan.name": "Plan",
   "welcome.phase.plan.blurb": "Overview, beat sheet, and story structure.",
   "welcome.phase.write.name": "Write",
-  "welcome.phase.write.blurb": "Focused editor with to-do markers.",
+  "welcome.phase.write.blurb": "Draft in Obsidian with scene navigation and to-do markers.",
   "welcome.phase.revise.name": "Revise",
   "welcome.phase.revise.blurb": "Audit, decision log, and sweeps.",
   "welcome.phase.publish.name": "Publish",

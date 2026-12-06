@@ -26,8 +26,7 @@ export type FeatureId =
   | "checklist"
   | "launch"
   | "prompts"
-  | "tracking"
-  | "stream";
+  | "tracking";
 
 /** Grouping id for the Customize → Features section (an id, not display text). */
 export type FeatureGroup = "Planning" | "Revision" | "Publishing" | "Writing";
@@ -66,7 +65,6 @@ export const OPTIONAL_FEATURES: FeatureDef[] = [
   { id: "checklist", labelKey: "feature.checklist.label", group: "Publishing", descKey: "feature.checklist.desc" },
   { id: "launch", labelKey: "feature.launch.label", group: "Publishing", descKey: "feature.launch.desc" },
   { id: "prompts", labelKey: "feature.prompts.label", group: "Writing", descKey: "feature.prompts.desc" },
-  { id: "stream", labelKey: "feature.stream.label", group: "Writing", descKey: "feature.stream.desc" },
   { id: "tracking", labelKey: "feature.tracking.label", group: "Writing", descKey: "feature.tracking.desc" },
 ];
 

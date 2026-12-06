@@ -122,11 +122,21 @@ export class ProjectStore extends Component {
   findSceneByPath(
     path: string
   ): { project: Project; scene: ResolvedScene } | null {
-    for (const p of this.projects) {
-      const scene = p.scenes.find((s) => s.path === path);
-      if (scene) return { project: p, scene };
+    let latest: { project: Project; scene: ResolvedScene } | null = null;
+    let latestCreated = -Infinity;
+    for (const project of this.projects) {
+      const scene = project.scenes.find((entry) => entry.path === path);
+      if (!scene) continue;
+      const index = this.app.vault.getAbstractFileByPath(project.vaultPath);
+      const stamped = Date.parse(project.inkswell?.draftCreated ?? "");
+      const created = Number.isFinite(stamped) ? stamped : index instanceof TFile ? index.stat.ctime : 0;
+      if (!latest || created > latestCreated ||
+          (created === latestCreated && project.vaultPath < latest.project.vaultPath)) {
+        latest = { project, scene };
+        latestCreated = created;
+      }
     }
-    return null;
+    return latest;
   }
 
   /** Subscribe to project-list changes. Returns an unsubscribe function. */

@@ -19,7 +19,6 @@ import {
   scopeContextForProject,
 } from "./codex-scope";
 import { starterCodexTemplate, codexTemplatesReadme } from "./codex-template";
-import { SCENE_TEMPLATE_BASENAME, starterSceneTemplate } from "../scenes/scene-template";
 import { applyTemplateVars } from "../lib/template";
 import { baseDraftFor, representativeDrafts } from "../projects/stories";
 import { Project } from "../projects/types";
@@ -501,7 +500,6 @@ export async function generateCodexTemplates(
     if (resolveCodexTemplate(app, settings, cat)) continue; // this type already has a template
     await write(cat.label, starterCodexTemplate(cat));
   }
-  await write(SCENE_TEMPLATE_BASENAME, starterSceneTemplate());
   await write("_Inkswell Templates", codexTemplatesReadme(categories));
   return created;
 }

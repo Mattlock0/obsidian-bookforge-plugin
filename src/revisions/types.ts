@@ -94,6 +94,8 @@ export interface RevisionDecision {
   type?: RevisionType;
   /** Priority (optional). */
   priority?: RevisionPriority;
+  /** Passage in the scene body, captured independently of the editable decision text. */
+  passage?: { from: number; to: number; verify: string };
 }
 
 /** Generate a reasonably unique id for a new decision. */

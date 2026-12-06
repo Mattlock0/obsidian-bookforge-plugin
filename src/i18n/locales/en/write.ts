@@ -1,5 +1,6 @@
 /** English UI strings — Write destination and the host shell (src/views except explorer/ and publish/; stream; phone). See ./index.ts for the rules. */
 export const write = {
+  "search.replace.saveFailed": "Could not save the open scenes before replacing text.",
   // --- Write: the side panel (right column) --------------------------------------
   "write.side.show": "Show the side panel",
   "write.side.hide": "Hide the side panel",

@@ -7,13 +7,19 @@ import {
   phoneBarDestinations,
   phoneMoreDestinations,
   phoneTabForMode,
+  restoredDestination,
 } from "../src/views/nav-model";
 
 describe("nav model", () => {
-  it("keeps the phone bar slots in order: Write, Scenes(Home), Codex", () => {
+  it("restores Write and older workspaces to the full Plan view", () => {
+    expect(restoredDestination("write")).toBe("plan");
+    expect(restoredDestination(undefined)).toBe("plan");
+    expect(restoredDestination("revise")).toBe("revise");
+  });
+  it("keeps the phone bar slots in order: Scenes (Home), Codex", () => {
     const bar = phoneBarDestinations();
-    expect(bar.map((d) => d.id)).toEqual(["write", "home", "codex"]);
-    expect(bar[1].phone?.label).toBe("Scenes");
+    expect(bar.map((d) => d.id)).toEqual(["home", "codex"]);
+    expect(bar[0].phone?.label).toBe("Scenes");
   });
 
   it("splits the More sheet into usable rows then redirected ones", () => {
@@ -25,7 +31,6 @@ describe("nav model", () => {
   });
 
   it("highlights the owning bar tab, falling back to More", () => {
-    expect(phoneTabForMode("write")).toBe("write");
     expect(phoneTabForMode("home")).toBe("home");
     expect(phoneTabForMode("codex")).toBe("codex");
     expect(phoneTabForMode("track")).toBe("more");
@@ -103,7 +108,7 @@ describe("nav model", () => {
   it("groups the rail: Home / pipeline / insight / tools", () => {
     const byGroup = (g: string) => DESTINATIONS.filter((d) => d.group === g).map((d) => d.id);
     expect(byGroup("hub")).toEqual(["home"]);
-    expect(byGroup("pipeline")).toEqual(["plan", "write", "revise", "publish"]);
+    expect(byGroup("pipeline")).toEqual(["plan", "revise", "publish"]);
     expect(byGroup("insight")).toEqual(["codex", "track"]);
     expect(byGroup("tools")).toEqual(["search", "customize", "help"]);
   });

@@ -1,10 +1,4 @@
-/**
- * The scene you're writing, shared across the plugin (pure controller, no
- * Obsidian import — unit-testable). Write sets it when it loads a scene; the
- * plugin sets it when a normal markdown tab shows a scene file. Sidebar
- * companions follow it. Notifies only on a real change, so typing never
- * produces traffic. In-memory only: it's where you are, not a preference.
- */
+/** Focused manuscript scene. Sidebar focus retains the current path. */
 
 type Listener = (path: string | null) => void;
 

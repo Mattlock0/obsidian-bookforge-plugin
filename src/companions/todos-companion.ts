@@ -1,9 +1,3 @@
-/**
- * Revision log companion (sidebar): what's left to fix in the scene you're writing —
- * its draft markers and logged decisions — using the same panel as Write's
- * Revision column. Clicking a marker jumps to it in Write.
- */
-
 import { WorkspaceLeaf } from "obsidian";
 import type InkswellPlugin from "../../main";
 import { markerSet } from "../lib/placeholders";
@@ -19,10 +13,7 @@ export class TodosCompanionView extends CompanionView {
     super(leaf, plugin);
     this.panel = new RevisionSidebar(
       this.app,
-      plugin.store,
-      plugin.activeProject,
-      (path, from, to) =>
-        plugin.openSceneInWrite(path, from != null && to != null ? { from, to } : undefined),
+      (path, highlight) => plugin.openManuscriptScene(path, highlight),
       () => markerSet(plugin.settings.listOverrides.markers)
     );
   }
@@ -46,6 +37,6 @@ export class TodosCompanionView extends CompanionView {
   }
 
   protected renderBody(body: HTMLElement, project: Project): void {
-    this.panel.render(body.createDiv({ cls: "inkswell-companion__todos" }), this.sceneFile(project));
+    this.panel.render(body.createDiv({ cls: "inkswell-companion__todos" }), this.sceneFile(project), project);
   }
 }

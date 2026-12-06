@@ -1,5 +1,6 @@
 /** English UI strings — Sidebar companions and their shared bodies (src/companions). See ./index.ts for the rules. */
 export const companions = {
+  "companion.sceneInfo.name": "Scene info",
   // --- Sidebar companions ---------------------------------------------------------
   "companion.codex.name": "Codex",
   "companion.plan.name": "Plan",

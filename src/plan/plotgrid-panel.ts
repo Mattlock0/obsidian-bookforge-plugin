@@ -40,7 +40,7 @@ import { updatePlotlines } from "../projects/index-writer";
 import { ProjectStore } from "../projects/project-store";
 import { Project, isMultiScene } from "../projects/types";
 import { EditSceneModal } from "../scenes/edit-scene-modal";
-import { addSceneMenuItems, confirmDelete, openSceneOnModClick, promptText } from "../scenes/scene-actions";
+import { addSceneMenuItems, confirmDelete, openSceneOnModClick, promptText, sceneNoteLink } from "../scenes/scene-actions";
 import { SceneMeta, readSceneMeta, statusLabel, writeSceneMeta } from "../scenes/scene-meta";
 import { COLORS } from "../scenes/scene-meta-form";
 import { EmptyStateAction, renderEmptyState, renderEmptyStateAction } from "../views/panel-kit";
@@ -379,12 +379,8 @@ export class PlotGridPanel {
     if (row.kind === "planned") label.addClass("is-planned");
     if (isSceneRow) {
       const scene = row.scenes[0];
-      const name = label.createSpan({ text: row.label });
-      if (scene?.path) {
-        name.addClass("is-link");
-        name.onclick = () => this.plugin.openSceneInWrite(scene.path!);
-        openSceneOnModClick(name, this.app, scene.path);
-      }
+      if (scene?.path) sceneNoteLink(label, this.app, scene.path, row.label, "is-link");
+      else label.createSpan({ text: row.label });
     } else {
       const chev = label.createSpan({ cls: "inkswell-plotgrid__chev" });
       setIcon(chev, isExpanded ? "chevron-down" : "chevron-right");
@@ -436,12 +432,8 @@ export class PlotGridPanel {
     if (isExpanded && !compact) {
       for (const scene of row.scenes) {
         const sub = table.createDiv({ cls: "inkswell-plotgrid__rowlabel is-scene" });
-        const name = sub.createSpan({ text: scene.title });
-        if (scene.path) {
-          name.addClass("is-link");
-          name.onclick = () => this.plugin.openSceneInWrite(scene.path!);
-          openSceneOnModClick(name, this.app, scene.path);
-        }
+        if (scene.path) sceneNoteLink(sub, this.app, scene.path, scene.title, "is-link");
+        else sub.createSpan({ text: scene.title });
         if (scene.status) {
           sub.createSpan({
             cls: `inkswell-status inkswell-status--${scene.status}`,

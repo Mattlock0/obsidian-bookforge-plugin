@@ -29,7 +29,6 @@ export class CustomizePanel {
     "codex-types:display",
     "codex-types:fields",
     "codex-types:starter",
-    "scene-template:body",
   ]);
 
   constructor(
