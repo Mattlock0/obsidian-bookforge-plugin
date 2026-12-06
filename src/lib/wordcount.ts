@@ -94,7 +94,7 @@ function blank(s: string): string {
  * link display text stays at its original offset — so word tokens found in the
  * result index the ORIGINAL text. Token counts match `countWords` exactly (the
  * reconciliation test in tests/wordcount.test.ts proves it); this is what lets
- * the Write editor place milestone markers where the count actually crosses.
+ * preserve offsets into the original prose.
  */
 export function maskMarkdown(text: string, options: WordCountOptions = {}): string {
   let out = text;

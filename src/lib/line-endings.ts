@@ -1,11 +1,4 @@
-/**
- * Line endings, for the one place they matter: the Write editor. CodeMirror
- * normalizes every line break to "\n", so a scene saved with Windows endings
- * ("\r\n") never equals its editor text byte-for-byte. Compared raw, merely
- * opening such a scene and clicking away rewrote the file — a change the
- * writer never made, which a sync service then treats as a real edit (#64).
- * Pure; tested in tests/line-endings.test.ts.
- */
+/** Line-ending conversion for comparing note text and matching editor offsets. */
 
 export type Eol = "\n" | "\r\n";
 

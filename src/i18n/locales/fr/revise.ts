@@ -63,8 +63,6 @@ export const revise: Catalog = {
   "audit.style.needEntry": "Ajoutez d’abord au moins une entrée de style.",
   "audit.style.scanning": "Analyse…",
   "audit.style.none": "Aucun écart de style trouvé.",
-  "audit.style.open": "Ouvrir « {title} » dans Écrire",
-  "audit.style.goLine": "Aller à la ligne {line} dans Écrire",
   "audit.style.saveFailed": "Impossible d’enregistrer la feuille de style.",
   "audit.style.group": "{title} ({count})",
 
@@ -214,12 +212,9 @@ export const revise: Catalog = {
 
   // --- Revise → Revision log panel (src/revisions/work-panel.ts) ------------
   "revise.work.noProjects": "Aucun projet trouvé.",
-  "revise.work.intro":
-    "Tout ce qui reste à réviser — marqueurs dans le texte ({todo}, {research}…) et décisions consignées, regroupés par scène. Cliquez sur un marqueur pour y aller dans Écrire ; cochez une décision une fois appliquée.",
   "revise.work.chip": "{label} ({count})",
   "revise.work.empty": "Rien à réviser pour l’instant. Glissez un marqueur {todo} pendant la rédaction, ou consignez une décision à appliquer plus tard.",
   "revise.work.noMatch": "Rien ne correspond à ce filtre.",
-  "revise.work.openInWrite": "Ouvrir « {title} » dans Écrire",
 
   // --- Customize → Revision checklists ---------------------------------------
   "customize.revision.defaults": "Histoire {story} · Chapitre {chapter} · Scène {scene} · Style {prose} (par défaut)",

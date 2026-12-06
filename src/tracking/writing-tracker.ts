@@ -1,18 +1,4 @@
-/**
- * Tracks how many words are written over time.
- *
- * Words are attributed from TYPING — `editor-change` for Obsidian's own
- * editors, `noteLiveContent` for the Write panel — as the *net* delta against a
- * per-file baseline, logged to today's entry. Disk events (`modify`/`create`)
- * only move the baseline: a `modify` may be Obsidian Sync delivering another
- * device's words, or an external tool's edit, and neither was written HERE
- * (#44 — synced text used to be logged as local words, doubling it and
- * breaking streaks). The trade-off, deliberate: an edit made outside Obsidian
- * on this device is no longer counted either. Baselines persist across
- * sessions (in data.json) so counting survives restarts. Other features
- * (goals, sprints, stats) read the log or subscribe to deltas; this is the
- * single place word-change is measured.
- */
+/** Writing history from Obsidian editor changes. Disk events update baselines without attributing words. */
 
 import { App, Component, Debouncer, TAbstractFile, TFile, debounce } from "obsidian";
 import { countWords } from "../lib/wordcount";
@@ -84,8 +70,7 @@ export class WritingTracker extends Component {
   onload(): void {
     // Disk events only MOVE the baseline (see the header): a `modify` may be
     // Obsidian Sync landing another device's words, or an external editor —
-    // never attributed here. The Write panel's own save arrives with the count
-    // the live path already recorded, so it's a no-op.
+    // never attributed here.
     this.registerEvent(
       this.app.vault.on("modify", (file) => this.handleFile(file))
     );
@@ -97,9 +82,7 @@ export class WritingTracker extends Component {
     this.registerEvent(
       this.app.vault.on("create", (file) => this.handleFile(file))
     );
-    // Typing in Obsidian's own editors (the in-plugin Write panel reports
-    // separately via noteLiveContent) — the ONLY paths that attribute words.
-    // Funnels through the same baseline, so the later disk save is a no-op.
+    // Attribute live editor changes against the same per-file baseline.
     this.registerEvent(
       this.app.workspace.on("editor-change", (editor, info) => {
         const file = info.file;
@@ -170,32 +153,6 @@ export class WritingTracker extends Component {
     this.log.nextUp = text.trim() || undefined;
     this.persist();
     for (const fn of this.changeListeners) fn();
-  }
-
-  /**
-   * Live word count from the active editor buffer, before it's saved to disk.
-   * The in-plugin Write editor defers saves to blur/switch, so disk `modify`
-   * events (and thus the live sprint tally) would otherwise only fire when you
-   * click away. This funnels editor edits through the SAME per-file baseline as
-   * {@link handleFile}, so a live edit and its later disk save can't
-   * double-count: by save time the baseline already equals the count, so the
-   * disk pass is a no-op. `text` should match what gets written (frontmatter +
-   * body) so the category-aware count reconciles with the disk pass.
-   */
-  noteLiveContent(path: string, text: string): void {
-    this.applyText(path, text);
-  }
-
-  /**
-   * Move a file's baseline to `text`'s count WITHOUT attributing words — for an
-   * edit that relocates prose rather than writing or deleting it (Split scene,
-   * #54: the moved text leaves this scene and arrives in a new file, whose
-   * creation is baseline-only too). Without it the removal reads as typing and
-   * today's count drops by every word moved.
-   */
-  noteMovedContent(path: string, text: string): void {
-    const count = this.countFor(text, this.classify(path));
-    if (noteBaseline(this.log, path, count)) this.save();
   }
 
   /** Disk event: move the file's baseline to its current count, attribute nothing. */

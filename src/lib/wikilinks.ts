@@ -1,15 +1,4 @@
-/**
- * Pure wikilink scanner for the Write editor (no Obsidian imports — unit-tested).
- * Finds `[[Target]]`, `[[Target|alias]]`, `[[Target#Heading]]`, `[[Target#^block]]`
- * and combinations in a single line of text, reporting where the link sits and
- * which slice of it is the visible content (the alias when present, else the
- * written `Target#Heading`). Embeds (`![[…]]`) are skipped: the editor renders
- * them as plain text and the compile step handles them.
- *
- * The compile flatten-links step (compile/steps.ts) keeps its own regex on
- * purpose — it decides what the READER sees; this one decides what the WRITER
- * sees and clicks.
- */
+/** Pure scanner for Obsidian wikilinks. */
 
 export interface WikilinkMatch {
   /** Offsets of the whole `[[…]]` in the scanned text. */

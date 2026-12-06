@@ -30,7 +30,6 @@ import {
 } from "./src/lib/recovery-merge";
 import { RestoreSettingsModal } from "./src/settings/restore-settings-modal";
 import { splitFrontmatter } from "./src/lib/frontmatter";
-import { MarkKind } from "./src/lib/inline-format";
 import { PHONE_BODY_CLASS, isPhone, setForceTabletLayout } from "./src/lib/platform";
 import { countWords } from "./src/lib/wordcount";
 import { PromptModal, PromptModalResult } from "./src/ideation/prompt-modal";
@@ -101,12 +100,12 @@ import { CodexCompanionView } from "./src/companions/codex-companion";
 import { CompanionView } from "./src/companions/companion-view";
 import { CompanionPickerModal, openCompanion } from "./src/companions/open";
 import { PlanCompanionView } from "./src/companions/plan-companion";
-import { COMPANIONS, CompanionId, companionById } from "./src/companions/registry";
+import { COMPANIONS, CompanionId } from "./src/companions/registry";
 import { ScenesCompanionView } from "./src/companions/scenes-companion";
 import { TodosCompanionView } from "./src/companions/todos-companion";
 import { TrackCompanionView } from "./src/companions/track-companion";
 import { CurrentScene } from "./src/scenes/current-scene";
-import { MarkerPicker, SceneHighlight, ScenePlaces, navigateScene, openSceneNote, toggleMark } from "./src/scenes/native-editor";
+import { MarkerPicker, SceneHighlight, ScenePlaces, navigateScene, openSceneNote } from "./src/scenes/native-editor";
 import { EditorPlaces } from "./src/views/editor-place";
 import { quickCodexFromEditor } from "./src/scenes/native-quick-codex";
 import { wikilinkAt } from "./src/lib/wikilinks";
@@ -157,7 +156,7 @@ export default class InkswellPlugin extends Plugin {
   /** The scene being written (Write, or a scene open in a normal tab); the
    *  sidebar companions follow it. */
   currentScene: CurrentScene = new CurrentScene();
-  /** The one Codex peek (Ctrl/Cmd-hover in Write, chips, Look up in Codex). */
+  /** Codex cards opened from chips and the lookup command. */
   peek!: Peek;
   /** Paths the plugin's own inline forms just wrote — lets the view soften the
    *  store notify those writes produce instead of rebuilding the focused field. */
@@ -466,15 +465,6 @@ export default class InkswellPlugin extends Plugin {
       callback: () => this.openCodex(),
     });
     this.addCommand({
-      id: "open-write",
-      name: t("app.command.resumeManuscript"),
-      callback: () => {
-        const path = this.currentScene.get();
-        if (path) this.openManuscriptScene(path);
-        else void this.openInkswell("plan");
-      },
-    });
-    this.addCommand({
       id: "open-stats",
       name: t("app.command.openStats"),
       checkCallback: (checking) =>
@@ -513,25 +503,13 @@ export default class InkswellPlugin extends Plugin {
       });
     }
     this.addManuscriptCommand("look-up-in-codex", t("peek.lookUp"), (view, file) => this.lookUpInCodex(view, file));
-    const companionCommands: { id: string; companion: CompanionId }[] = [
-      { id: "toggle-write-scene-list", companion: "scenes" },
-      { id: "toggle-write-side-panel", companion: "plan" },
-      { id: "write-side-panel-scene", companion: "scene-info" },
-      { id: "write-side-panel-codex", companion: "codex" },
-      { id: "write-side-panel-plan", companion: "plan" },
-      { id: "write-side-panel-revision", companion: "todos" },
-    ];
-    for (const { id, companion } of companionCommands) {
-      this.addCommand({ id, name: t("companion.command.open", { name: t(companionById(companion).labelKey) }),
-        callback: () => void this.openCompanion(companion) });
-    }
     const places: ScenePlaces = new EditorPlaces();
     let navigating = false;
     const navigation = [
       { id: "previous-scene", name: t("app.command.previousScene"), unit: "scene", direction: -1 },
       { id: "next-scene", name: t("app.command.nextScene"), unit: "scene", direction: 1 },
-      { id: "stream-previous-chapter", name: t("app.command.previousChapter"), unit: "chapter", direction: -1 },
-      { id: "stream-next-chapter", name: t("app.command.nextChapter"), unit: "chapter", direction: 1 },
+      { id: "previous-chapter", name: t("app.command.previousChapter"), unit: "chapter", direction: -1 },
+      { id: "next-chapter", name: t("app.command.nextChapter"), unit: "chapter", direction: 1 },
     ] as const;
     for (const { id, name, unit, direction } of navigation) {
       this.addManuscriptCommand(id, name, (view) => {
@@ -543,19 +521,6 @@ export default class InkswellPlugin extends Plugin {
       });
     }
     this.addManuscriptCommand("insert-todo", t("app.command.insertTodo"), (view) => new MarkerPicker(this, view).open());
-    const formatCommands: { id: string; name: string; kind: MarkKind }[] = [
-      { id: "toggle-bold", name: t("app.command.toggleBold"), kind: "bold" },
-      { id: "toggle-italic", name: t("app.command.toggleItalic"), kind: "italic" },
-      { id: "toggle-strikethrough", name: t("app.command.toggleStrikethrough"), kind: "strike" },
-    ];
-    for (const { id, name, kind } of formatCommands) {
-      this.addManuscriptCommand(id, name, (view) => toggleMark(view.editor, kind));
-    }
-    this.addManuscriptCommand("open-link-at-cursor", t("app.command.openLink"), (view, file) => {
-      const cursor = view.editor.getCursor();
-      const link = wikilinkAt(view.editor.getLine(cursor.line), cursor.ch);
-      if (link) void this.app.workspace.openLinkText(link.linktext, file.path, "tab");
-    });
     this.addManuscriptCommand("quick-codex", t("app.command.quickCodex"), (view) => quickCodexFromEditor(this, view));
     let prompt: PromptModalResult = { text: "", phase: "draft", category: null };
     this.addManuscriptCommand("writing-prompt", t("write.prompt.button"), (_view, file) => {

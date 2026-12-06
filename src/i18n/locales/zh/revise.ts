@@ -63,8 +63,6 @@ export const revise: Catalog = {
   "audit.style.needEntry": "请先添加至少一条体例。",
   "audit.style.scanning": "正在扫描…",
   "audit.style.none": "没有发现不符合体例之处。",
-  "audit.style.open": "在写作中打开“{title}”",
-  "audit.style.goLine": "在写作中跳转到第 {line} 行",
   "audit.style.saveFailed": "无法保存体例表。",
   "audit.style.group": "{title}（{count}）",
 
@@ -214,12 +212,9 @@ export const revise: Catalog = {
 
   // --- Revise → Revision log panel (src/revisions/work-panel.ts) ------------
   "revise.work.noProjects": "未找到项目。",
-  "revise.work.intro":
-    "所有待修订的内容：行内标记（{todo}、{research} 等）和已记录的决定，按场景分组。点击标记可在写作中跳转到它所在的位置；落实某个决定后勾选它。",
   "revise.work.chip": "{label}（{count}）",
   "revise.work.empty": "还没有需要修订的内容。起草时放一个 {todo} 标记，或记录一个之后要处理的决定。",
   "revise.work.noMatch": "没有符合此筛选条件的内容。",
-  "revise.work.openInWrite": "在写作中打开“{title}”",
 
   // --- Customize → Revision checklists ---------------------------------------
   "customize.revision.defaults": "故事 {story} · 章节 {chapter} · 场景 {scene} · 文字 {prose}（默认）",

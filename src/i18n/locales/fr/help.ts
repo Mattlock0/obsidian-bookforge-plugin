@@ -4,13 +4,7 @@ import type { Catalog } from "../types";
 export const help: Catalog = {
   // --- Topic: write ---
   "help.write.title": "Comment fonctionnent la rédaction et les marqueurs de tâche",
-  "help.write.columns": "Écrire est un éditeur sans distraction : choisissez une scène à gauche, rédigez au centre, et gardez ce dont vous avez besoin dans la colonne de droite. Cette colonne a quatre onglets — Scène (les détails de la scène en cours), Codex (qui et quoi y figure), Planifier (les scènes de ce chapitre, ses temps forts et votre note de planification) et Journal de révision (les marqueurs de tâche en suspens et les décisions de révision consignées pour ce projet, la scène en cours d’abord — cliquez sur un marqueur pour y aller). Les modifications sont enregistrées quand le champ perd le focus et quand vous changez de scène — jamais au milieu d’une frappe.",
-  "help.write.room": "Faites de la place à la page : les boutons aux deux extrémités de la barre d’outils masquent la liste des scènes et la colonne de droite, et vous pouvez faire glisser le trait à côté de la colonne pour la redimensionner. Le mode concentration (le bouton aux flèches) masque tout sauf l’éditeur et la barre d’outils ; appuyez de nouveau pour tout faire revenir. Repliez la note « À suivre » avec la flèche à son extrémité. Faites un clic droit dans le texte pour la mise en forme, la recherche dans le codex, la scission d’une scène et la consignation d’une décision de révision.",
-  "help.write.stream": "Passez de Scène à Fil (en haut d’Écrire, pas sur téléphone) pour voir tout le livre sur une seule page, dans l’ordre. Cliquez n’importe où pour modifier cette scène sur place ; les touches fléchées continuent dans la scène suivante. Passez d’un chapitre à l’autre avec le menu du haut ou les noms de chapitres à gauche, et restreignez la page à un chapitre, un PDV, une intrigue, un personnage ou un statut. Chaque scène reste enregistrée dans sa propre note.",
-  "help.write.markers": "Ne vous arrêtez pas pour faire une recherche ou peaufiner un passage difficile. Glissez un marqueur entre crochets et continuez — les marqueurs sont surlignés dans l’éditeur et rassemblés plus tard dans Réviser → Journal de révision. Le mot-clé n’est pas sensible à la casse et le « : texte » est facultatif.",
   "help.write.markerPicker": "Lancez « Insérer un marqueur de tâche… » pour ouvrir un sélecteur qui en place un au curseur.",
-  "help.write.peek": "Vérifiez un détail sans quitter la page : maintenez Ctrl (Cmd sur Mac) et pointez le nom d’un personnage ou d’un lieu dans le texte pour voir sa fiche du codex. Survolez ou touchez un nom dans la colonne Scène pour obtenir la même fiche, ou lancez « Chercher dans le codex » (aussi dans le menu du clic droit). Échap la ferme et votre curseur reste où il était.",
-  "help.write.companions": "Gardez des outils à portée de main pendant que vous écrivez : faites un clic droit sur Codex, Planifier, Suivi ou Accueil dans la barre de gauche et choisissez « Ouvrir dans la barre latérale », ou lancez « Ouvrir un compagnon dans la barre latérale… ». Les compagnons suivent la scène que vous écrivez : Codex liste qui et quoi y figure, Planifier montre les scènes, synopsis et temps forts du chapitre ainsi que votre note de planification, Scènes affiche tout le plan, et Journal de révision liste ce qui reste à faire dans cette scène. Placez-les où vous voulez ; Obsidian s’en souvient. Cliquer sur une scène dans un compagnon l’ouvre dans Écrire, ou dans un onglet ordinaire si vous l’avez choisi dans les paramètres.",
   "help.write.customMarkers": "Vous voulez votre propre mot, comme [CHECK: ] ou [TK: ] ? Ajoutez-le dans Personnaliser → Marqueurs de tâche, où vous pouvez aussi masquer les marqueurs intégrés.",
 
   // --- Topic: track/sync ---
@@ -31,7 +25,6 @@ export const help: Catalog = {
   "help.beats.custom": "Vous pouvez aussi ajouter vos propres structures dans Personnaliser → Modèles de temps forts — elles apparaissent dans la liste à côté des modèles intégrés.",
   "help.beats.perBeat": "Chaque temps fort comporte son objectif, une note de planification, une scène liée facultative et une case « terminé » ; la barre du haut indique combien sont terminés. Changez de modèle quand vous voulez — chacun garde ses propres notes et liens, rien n’est donc perdu si vous revenez en arrière.",
   "help.beats.tip.inline": "Tapez directement dans la note de planification d’un temps fort — elle est intégrée, pas dans un fichier à part.",
-  "help.beats.tip.link": "Liez un temps fort à la scène qui le réalise pour que Planifier et Écrire restent synchronisés.",
   "help.beats.tip.scaffold": "Créer la structure génère en une fois des ébauches de scènes pour tous les temps forts non liés.",
 
   // --- Topic: plan/board ---
@@ -50,10 +43,8 @@ export const help: Catalog = {
   // --- Topic: plan/outline ---
   "help.outline.title": "Comment fonctionne le plan",
   "help.outline.tree": "La vue Arbre de Structure : organisez votre livre en actes contenant des chapitres contenant des scènes. Faites glisser une scène dans un chapitre (ou un chapitre dans un acte), et déposez au-dessus ou au-dessous d’une ligne pour réordonner. Cet arbre fait foi — l’organiser fixe aussi l’ordre de lecture du manuscrit, pour que les scènes de chaque chapitre restent ensemble. Faites un clic droit sur une scène (ou touchez ⋯) pour la renommer, modifier ses détails ou son synopsis, ou la déplacer vers un autre chapitre. Les vues Tableau et Grille (en haut de l’onglet) montrent les mêmes scènes autrement.",
-  "help.outline.order": "Structure vient en dernier dans Planifier, et c’est voulu. La démarche habituelle consiste à esquisser d’abord vos temps forts, à en tirer des scènes, puis à les rédiger dans Écrire — la structure peut attendre. Une fois que vous avez de vraies scènes, revenez ici pour les regrouper en actes et en chapitres.",
   "help.outline.tip.nesting": "L’imbrication est facultative — une scène peut rester hors de tout chapitre et un chapitre hors de tout acte (les groupes « Chapitres sans acte » / « Scènes non attribuées »).",
   "help.outline.tip.targets": "Donnez un objectif de mots à un chapitre pour suivre sa progression ; les mêmes objectifs apparaissent dans Suivi.",
-  "help.outline.tip.open": "Cliquez sur une scène pour l’ouvrir dans Écrire ; utilisez le menu ⋯ (ou un clic droit) pour renommer, déplacer ou supprimer.",
 
   // --- Topic: codex ---
   "help.codex.title": "Comment fonctionne le codex",
@@ -62,7 +53,6 @@ export const help: Catalog = {
   "help.codex.scope.global": "Globale (par défaut) — disponible dans tous les projets.",
   "help.codex.scope.project": "Projet — définissez codex-project sur la note ; seul ce livre la voit. Sous Portée, cliquez sur Changer…, choisissez Livres et cochez les livres pour partager une fiche entre certains livres d’une série sans l’étendre à toute la série.",
   "help.codex.scope.series": "Série — définissez codex-series ; partagée entre les livres d’une série.",
-  "help.codex.pins": "Épinglez vos personnages principaux : faites un clic droit sur une fiche (ou touchez ⋯) et choisissez Épingler dans ce livre. Les fiches épinglées apparaissent en tête de leur groupe, avec une punaise, et viennent en premier quand vous tapez [[ dans Écrire. Les épingles appartiennent au livre ouvert : un personnage de série peut donc être épinglé dans un livre et pas dans le suivant. Le champ de recherche trouve aussi le Rôle d’un personnage et le Type d’un lieu ou d’un objet : tapez « antag » pour trouver vos antagonistes.",
   "help.codex.appearsIn": "La liste « Apparaît dans » de chaque fiche se met à jour toute seule : elle montre chaque scène dont le texte mentionne la fiche par son nom ou un alias, ainsi que toute scène qui la lie dans ses métadonnées (Personnages, Lieu, PDV), pour toutes les catégories — une nouvelle fiche trouve donc ses scènes sans étape d’étiquetage. Les pastilles pleines sont des scènes liées (l’auteur y a placé la fiche) ; les pastilles en contour sont de simples mentions dans le texte (quelqu’un en parle). La ligne de chaque livre compte les deux, plus les scènes en PDV.",
   "help.codex.places": "Les lieux s’imbriquent : renseignez le champ Situé dans d’un lieu avec un monde ou un autre lieu, et la liste des lieux les affiche en arbre (Monde › Région › Ville). Sur un monde ou un lieu, « Nouveau lieu à l’intérieur… » en crée un déjà placé, qui partage sa portée.",
   "help.codex.links": "Les liens mènent quelque part : cliquez sur un nom dans un champ de liens (Relations, Alliés…) pour ouvrir cette fiche, ou sur la flèche à côté d’un choix unique comme Propriétaire. Ctrl/Cmd-clic ouvre plutôt la note dans un nouvel onglet. « Fichiers liés » liste ce vers quoi la note de la fiche pointe hors du codex (un canevas de planche d’ambiance, un PDF, une note de recherche), ainsi que tout canevas qui contient la carte de la fiche. Ajoutez un lien comme [[Moodboard.canvas]] dans le texte de la note ou dans une propriété ; un lien vers un canevas ou un PDF doit inclure l’extension.",
@@ -76,18 +66,15 @@ export const help: Catalog = {
   "help.audit.tier.scene": "Scène — une passe en 14 points par scène (enregistrée dans le frontmatter de chaque scène).",
   "help.audit.tier.prose": "Style — 32 vérifications au niveau de la phrase, regroupées.",
   "help.audit.customize": "Renommez, réordonnez, masquez ou ajoutez des vérifications dans Personnaliser → Listes de révision.",
-  "help.audit.opening": "La passe par scène classe automatiquement chaque ouverture (Action / Dialogue / Pensée / Réflexion) — corrigez-la si l’estimation est fausse. Cliquez sur une scène pour la déplier et modifier sa liste sur place, ou pour y aller dans Écrire.",
 
   // --- Topic: revise/todos ---
   "help.todos.title": "Comment fonctionne le journal de révision",
   "help.todos.intro": "Tout ce qui reste à réviser, dans une seule liste groupée par scène : les marqueurs entre crochets glissés pendant la rédaction, et les décisions de révision consignées en chemin. Utilisez les pastilles pour filtrer par type de marqueur ou de décision.",
-  "help.todos.jump": "Cliquez sur un marqueur pour aller directement à cet endroit dans Écrire — il clignote pour que vous le traitiez vite ; modifiez le texte pour le retirer et la liste se met à jour à l’analyse suivante.",
   "help.todos.decisions": "Les décisions sont les choix au niveau de l’histoire (« à partir de maintenant, le frère est mort ») : consignez-en une avec « Consigner une décision », donnez-lui un type et rattachez-la à une scène ou à tout le projet. Cochez-la comme appliquée une fois le changement fait ; cliquez sur son texte pour la modifier. Préférez un marqueur [RESEARCH: ] ou [SCENE: ] pour les questions de recherche et les scènes manquantes — il signale l’endroit exact dans le texte.",
 
   // --- Topic: search ---
   "help.search.title": "Comment fonctionne la recherche",
   "help.search.scope": "Recherche plein texte dans le texte de vos scènes et dans leurs synopsis. Choisissez une portée — cette version, toute l’histoire, la série ou tout le coffre — et affinez avec les filtres de métadonnées (statut, PDV, chapitre, intrigue, personnage).",
-  "help.search.results": "Les résultats sont groupés par scène. Cliquez sur un résultat pour y aller directement dans Écrire, où il clignote pour que vous le repériez vite. Un résultat dans un synopsis ouvre la scène sans clignotement (le synopsis ne fait pas partie du corps modifiable). Définissez seulement un filtre, sans requête, pour lister toutes les scènes correspondantes — un moyen rapide de trier vos scènes.",
   "help.search.matching": "La correspondance est littérale (pas de joker ni d’expression régulière), avec les options Respecter la casse et Mot entier ; les scènes archivées ne sont incluses que si vous cochez « Inclure les archivés ».",
 
   // --- Topic: publish/compile ---
@@ -123,7 +110,6 @@ export const help: Catalog = {
 
   // --- Help index section: write ---
   "help.section.write.phase": "Écrire",
-  "help.section.write.summary": "L’éditeur de manuscrit sans distraction et les marqueurs de tâche.",
 
   // --- Help index section: codex ---
   "help.section.codex.phase": "Codex",
@@ -161,7 +147,6 @@ export const help: Catalog = {
   "help.section.data.phase": "Vos données et sauvegardes",
   "help.section.data.summary": "Où tout est stocké, et comment le récupérer.",
   "help.data.storage": "Tout ce qu’Inkswell enregistre est du texte brut. Le texte des scènes est fait de notes ordinaires dans le dossier des scènes de votre projet. Les données de planification — temps forts, structure du plan, objectifs, journal de révision, listes de l’audit, réglages de compilation et de publication — se trouvent dans le frontmatter de la NOTE D’INDEX DU PROJET : la note qui porte le nom de votre projet, à côté de vos scènes. Les fiches du codex sont des notes ordinaires avec une clé codex. Les paramètres de l’extension, l’historique d’écriture, les sprints et la boîte à idées se trouvent dans le data.json de l’extension.",
-  "help.data.history": "L’historique d’écriture compte les mots que vous tapez dans Obsidian — dans ses éditeurs et dans le panneau Écrire. Un fichier modifié hors d’Obsidian, ou arrivé d’un autre appareil par synchronisation, ne fait que réinitialiser le point de départ de ce fichier ; ces mots ne sont jamais comptés comme écrits sur cet appareil.",
   "help.data.sync": "Pour voir ensemble l’historique de tous vos appareils, activez « Synchroniser l’historique d’écriture entre appareils » dans les paramètres. Chaque appareil tient alors une petite note de journal écrite automatiquement (avec une clé inkswell-log dans son frontmatter) dans le dossier « Writing log » de votre dossier de base, et Suivi les fusionne. Renommez un appareil via la propriété device de cette note ; si un appareil n’existe plus, supprimez sa note.",
   "help.data.recoveryHeading": "En cas de problème",
   "help.data.fileRecovery": "La Récupération de fichiers d’Obsidian (Paramètres → Récupération de fichiers → Afficher) conserve des instantanés réguliers de chaque note modifiée, y compris celles qu’écrit Inkswell. Sa recherche porte sur les NOMS DE FICHIERS : pour les données de planification, cherchez le nom de votre projet et ouvrez les instantanés de la note d’index ; pour le texte, cherchez le nom de la scène.",
@@ -185,7 +170,6 @@ export const help: Catalog = {
   "welcome.phase.plan.name": "Planifier",
   "welcome.phase.plan.blurb": "Vue d’ensemble, grille des temps forts et structure de l’histoire.",
   "welcome.phase.write.name": "Écrire",
-  "welcome.phase.write.blurb": "Éditeur sans distraction, avec marqueurs de tâche.",
   "welcome.phase.revise.name": "Réviser",
   "welcome.phase.revise.blurb": "Audit, journal des décisions et passes de relecture.",
   "welcome.phase.publish.name": "Publier",

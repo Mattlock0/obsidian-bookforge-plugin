@@ -214,7 +214,7 @@ export async function editSynopsis(
 /**
  * Rename a scene (prompt → file rename + index/beat title rewrite). Returns the
  * new vault path on success, or null if cancelled / unchanged / name-taken — so
- * a caller keyed on the scene's path (e.g. the Write editor) can re-point itself.
+ * a caller keyed on the scene's path can re-point itself.
  */
 export async function renameScene(
   app: App,

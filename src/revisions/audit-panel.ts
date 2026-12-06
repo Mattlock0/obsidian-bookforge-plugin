@@ -100,7 +100,7 @@ export class AuditPanel {
     store: ProjectStore,
     active: ActiveProject,
     private markWrite?: (path: string) => void,
-    /** Open a scene in the Write editor (optionally flashing a range). Falls
+    /** Open a scene note (optionally selecting a passage). Falls
      *  back to a plain markdown tab when the host doesn't wire it. */
     private onOpenSceneNote?: (path: string, highlight?: SceneHighlight) => void,
     /** The writer's Customize overrides (read at render time, never cached);
@@ -795,7 +795,7 @@ export class AuditPanel {
       if (!scene.path) continue;
       const file = this.app.vault.getAbstractFileByPath(scene.path);
       if (!(file instanceof TFile)) continue;
-      // Body offsets (frontmatter stripped) so hits address the Write editor's doc.
+      // Body offsets (frontmatter stripped) for passage selection in the scene note.
       const hits = scanDeviations(stripFrontmatter(await this.app.vault.cachedRead(file)), entries);
       if (hits.length) {
         groups.push({ title: scene.title, file, hits });
@@ -817,7 +817,7 @@ export class AuditPanel {
       for (const h of g.hits) {
         const r = results.createDiv({ cls: "inkswell-todos__row" });
         r.setAttribute("aria-label", t("audit.style.goLine", { line: h.line }));
-        // `verify` lets the Write panel re-locate the word if the body shifted
+        // `verify` lets the editor adapter relocate the word if the body shifted
         // since the scan (same contract as Search hits).
         r.onclick = () =>
           this.jump(g.file.path, { from: h.from, to: h.to, verify: h.variant });

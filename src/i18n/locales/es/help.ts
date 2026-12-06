@@ -4,13 +4,7 @@ import type { Catalog } from "../types";
 export const help: Catalog = {
   // --- Topic: write ---
   "help.write.title": "Cómo funcionan la redacción y los marcadores de tarea",
-  "help.write.columns": "Escribir es un editor sin distracciones: elige una escena a la izquierda, redacta en el centro y ten a mano lo que necesites en la columna de la derecha. Esa columna tiene cuatro pestañas: Escena (detalles de la escena en la que estás), Códice (quién y qué aparece en ella), Planificar (las escenas de este capítulo, los beats y tu nota de planificación) y Registro de revisiones (los marcadores de tarea pendientes y las decisiones de revisión registradas de este proyecto, empezando por la escena actual; haz clic en un marcador para ir a él). Los cambios se guardan al salir del campo y al cambiar de escena, nunca a mitad de una pulsación.",
-  "help.write.room": "Haz sitio para la página: los botones de ambos extremos de la barra de herramientas ocultan la lista de escenas y la columna derecha, y puedes arrastrar la línea junto a la columna para cambiar su tamaño. Concentración (el botón de las flechas) oculta todo menos el editor y la barra de herramientas; vuelve a pulsarlo para recuperarlo todo. Pliega la nota «Lo siguiente» con la flecha de su extremo. Haz clic derecho en el texto para dar formato, consultar el códice, dividir una escena o registrar una decisión de revisión.",
-  "help.write.stream": "Cambia de Escena a Flujo (arriba en Escribir; no disponible en teléfonos) para ver todo el libro como una sola página, en orden. Haz clic en cualquier sitio para editar esa escena allí mismo; las flechas del teclado continúan en la escena siguiente. Salta entre capítulos desde el menú superior o desde los nombres de capítulo de la izquierda, y limita la página a un capítulo, POV, trama, personaje o estado. Cada escena se sigue guardando en su propia nota.",
-  "help.write.markers": "No te detengas a documentarte ni a pulir una parte difícil. Deja un marcador entre corchetes y sigue adelante: se resaltan en el editor y se recogen más tarde en Revisar → Registro de revisiones. La palabra clave no distingue mayúsculas de minúsculas y el «: texto» es opcional.",
   "help.write.markerPicker": "Ejecuta «Insertar un marcador de tarea…» para abrir un selector que lo inserta en el cursor.",
-  "help.write.peek": "Comprueba un detalle sin salir de la página: mantén pulsado Ctrl (Cmd en Mac) y señala el nombre de un personaje o un lugar en el texto para ver su ficha del códice. Pasa el puntero o toca un nombre en la columna Escena para ver la misma ficha, o ejecuta «Buscar en el códice» (también en el menú contextual). Esc la cierra y el cursor se queda donde estaba.",
-  "help.write.companions": "Ten cosas a mano mientras escribes: haz clic derecho en Códice, Planificar, Progreso o Inicio en la barra izquierda y elige «Abrir en la barra lateral», o ejecuta «Abrir un acompañante en la barra lateral…». Los acompañantes siguen la escena que estás escribiendo: Códice muestra quién y qué aparece en ella, Planificar muestra las escenas, sinopsis y beats de este capítulo junto con tu nota de planificación, Escenas es el esquema completo y Registro de revisiones muestra lo que queda en esta escena. Arrástralos a donde quieras; Obsidian lo recuerda. Al hacer clic en una escena desde allí se abre en Escribir, o en una pestaña normal si lo eliges en la configuración.",
   "help.write.customMarkers": "¿Quieres tu propia palabra, como [CHECK: ] o [TK: ]? Añádela en Personalizar → Marcadores de tarea, donde también puedes ocultar los integrados.",
 
   // --- Topic: track/sync ---
@@ -31,7 +25,6 @@ export const help: Catalog = {
   "help.beats.custom": "También puedes añadir tus propias estructuras en Personalizar → Plantillas de beats; aparecen en el desplegable junto a las integradas.",
   "help.beats.perBeat": "Cada beat incluye su propósito, una nota de planificación, una escena vinculada opcional y una casilla de hecho; la barra superior muestra cuántos están completos. Cambia de plantilla cuando quieras: cada una conserva sus propias notas y vínculos, así que no pierdes nada si vuelves a la anterior.",
   "help.beats.tip.inline": "Escribe directamente en la nota de planificación de un beat: está integrada, no es un archivo aparte.",
-  "help.beats.tip.link": "Vincula cada beat con la escena que lo desarrolla para que Planificar y Escribir estén sincronizados.",
   "help.beats.tip.scaffold": "Generar crea en un solo paso escenas provisionales para todos los beats sin vincular.",
 
   // --- Topic: plan/board ---
@@ -50,10 +43,8 @@ export const help: Catalog = {
   // --- Topic: plan/outline ---
   "help.outline.title": "Cómo funciona el esquema",
   "help.outline.tree": "La vista Árbol de Estructura: organiza tu libro en actos que contienen capítulos que contienen escenas. Arrastra una escena a un capítulo (o un capítulo a un acto) y suéltala encima o debajo de una fila para reordenar. Este árbol es la fuente de verdad: al organizarlo también fijas el orden de lectura del manuscrito, de modo que las escenas de cada capítulo van juntas. Haz clic derecho en una escena (o toca ⋯) para cambiarle el nombre, editar sus detalles o su sinopsis, o moverla a otro capítulo. Las vistas Tablero y Cuadrícula (arriba en la pestaña) muestran las mismas escenas de otra manera.",
-  "help.outline.order": "Estructura va al final de Planificar a propósito. Lo habitual es esbozar primero los beats, sacar escenas de esos beats y redactarlas en Escribir; la estructura puede esperar. Cuando tengas escenas reales, vuelve aquí para agruparlas en actos y capítulos.",
   "help.outline.tip.nesting": "Anidar es opcional: una escena puede quedar fuera de cualquier capítulo y un capítulo fuera de cualquier acto (los grupos «Capítulos sin acto» y «Escenas sin asignar»).",
   "help.outline.tip.targets": "Ponle a un capítulo un objetivo de palabras para seguir su progreso; los mismos objetivos aparecen en Progreso.",
-  "help.outline.tip.open": "Haz clic en una escena para abrirla en Escribir; usa el menú ⋯ (o el clic derecho) para cambiarle el nombre, moverla o eliminarla.",
 
   // --- Topic: codex ---
   "help.codex.title": "Cómo funciona el códice",
@@ -62,7 +53,6 @@ export const help: Catalog = {
   "help.codex.scope.global": "Global (predeterminado): disponible en todos los proyectos.",
   "help.codex.scope.project": "Proyecto: pon codex-project en la nota; solo ese libro la ve. En Alcance, haz clic en Cambiar…, elige Libros y marca los libros para compartir una entrada entre algunos libros de una serie sin extenderla a toda la serie.",
   "help.codex.scope.series": "Serie: pon codex-series; se comparte entre los libros de una serie.",
-  "help.codex.pins": "Fija a tu reparto principal: haz clic derecho en una entrada (o toca ⋯) y elige Fijar en este libro. Las entradas fijadas aparecen primero en su grupo, con una chincheta, y salen primero cuando escribes [[ en Escribir. Las fijaciones pertenecen al libro abierto, así que un personaje de una serie puede estar fijado en un libro y no en el siguiente. El cuadro de búsqueda también encuentra el Papel de un personaje y el Tipo de un lugar u objeto: escribe «antag» para encontrar a tus antagonistas.",
   "help.codex.appearsIn": "La lista «Aparece en» de cada entrada se actualiza sola: muestra todas las escenas cuyo texto menciona la entrada por su nombre o alias, además de las escenas que la enlazan en sus metadatos (Personajes, Lugar, POV), en todas las categorías; así una entrada nueva encuentra sus escenas sin tener que etiquetar nada. Las etiquetas rellenas son escenas enlazadas (quien escribe puso ahí la entrada); las de contorno son menciones solo en el texto (alguien habla de ella). La línea de cada libro cuenta ambas, además de las escenas de POV.",
   "help.codex.places": "Los lugares se anidan: pon en el campo Dentro de de un lugar un mundo u otro lugar, y la lista Lugares los mostrará como un árbol (Mundo › Región › Ciudad). En un mundo o un lugar, «Nuevo lugar dentro…» crea uno ya colocado, con su mismo alcance.",
   "help.codex.links": "Los enlaces llevan a algún sitio: haz clic en un nombre de un campo de enlaces (Relaciones, Aliados…) para abrir esa entrada, o en la flecha junto a una elección única, como Propietario. Ctrl/Cmd + clic abre la nota en una pestaña nueva. «Archivos enlazados» muestra lo que la nota de la entrada enlaza fuera del códice (un lienzo de inspiración, un PDF, una nota de documentación), además de cualquier lienzo que contenga la ficha de la entrada. Añade un enlace como [[Moodboard.canvas]] al texto de la nota o a una propiedad; un enlace a un lienzo o a un PDF necesita su extensión.",
@@ -76,18 +66,15 @@ export const help: Catalog = {
   "help.audit.tier.scene": "Escena: una pasada de 14 puntos por escena (se guarda en el frontmatter de cada escena).",
   "help.audit.tier.prose": "Prosa: 32 comprobaciones línea a línea, agrupadas.",
   "help.audit.customize": "Cambia el nombre, reordena, oculta o añade comprobaciones en Personalizar → Listas de revisión.",
-  "help.audit.opening": "La pasada por escena clasifica automáticamente cada apertura (Acción / Diálogo / Pensamiento / Reflexión); corrígela si se equivoca. Haz clic en una escena para desplegar y editar su lista allí mismo, o ve a ella en Escribir.",
 
   // --- Topic: revise/todos ---
   "help.todos.title": "Cómo funciona el registro de revisiones",
   "help.todos.intro": "Todo lo que queda por revisar, en una lista agrupada por escena: los marcadores entre corchetes que dejaste al redactar y las decisiones de revisión que fuiste registrando. Usa las etiquetas para filtrar por tipo de marcador o de decisión.",
-  "help.todos.jump": "Haz clic en un marcador para ir directamente a ese punto en Escribir; parpadea para que lo resuelvas enseguida. Edita la prosa para quitarlo y la lista se actualizará en el siguiente análisis.",
   "help.todos.decisions": "Las decisiones son resoluciones a nivel de historia («a partir de ahora, el hermano está muerto»): registra una con «Registrar una decisión», asígnale un tipo y vincúlala a una escena o a todo el proyecto. Márcala como aplicada cuando hayas hecho el cambio; haz clic en su texto para editarla. Para preguntas de documentación y escenas que faltan, mejor un marcador [RESEARCH: ] o [SCENE: ]: marca el punto exacto de la prosa.",
 
   // --- Topic: search ---
   "help.search.title": "Cómo funciona la búsqueda",
   "help.search.scope": "Búsqueda de texto completo en la prosa de tus escenas y en sus sinopsis. Elige un alcance (este borrador, toda la historia, la serie o toda la bóveda) y acota con los filtros de metadatos (estado, POV, capítulo, trama, personaje).",
-  "help.search.results": "Los resultados se agrupan por escena. Haz clic en un resultado para ir directamente a él en Escribir, donde parpadea para que lo encuentres enseguida. Un resultado en la sinopsis abre la escena sin parpadeo (la sinopsis no forma parte del cuerpo editable). Aplica solo un filtro, sin texto de búsqueda, para ver todas las escenas que coinciden: un buscador estructurado rápido.",
   "help.search.matching": "La coincidencia es literal (sin comodines ni expresiones regulares), con las opciones Distinguir mayúsculas y Palabra completa; las escenas archivadas solo se incluyen si marcas «Incluir archivados».",
 
   // --- Topic: publish/compile ---
@@ -123,7 +110,6 @@ export const help: Catalog = {
 
   // --- Help index section: write ---
   "help.section.write.phase": "Escribir",
-  "help.section.write.summary": "El editor de manuscrito sin distracciones y los marcadores de tarea.",
 
   // --- Help index section: codex ---
   "help.section.codex.phase": "Códice",
@@ -161,7 +147,6 @@ export const help: Catalog = {
   "help.section.data.phase": "Tus datos y copias de seguridad",
   "help.section.data.summary": "Dónde se guarda todo y cómo recuperarlo.",
   "help.data.storage": "Todo lo que guarda Inkswell es texto sin formato. La prosa de las escenas son notas corrientes en la carpeta de escenas de tu proyecto. Los datos de planificación (beats, estructura del esquema, metas, el registro de revisiones, las listas de auditoría, la configuración de compilación y de publicación) se guardan en el frontmatter de tu NOTA ÍNDICE DEL PROYECTO: la nota que lleva el nombre de tu proyecto, junto a tus escenas. Las entradas del códice son notas corrientes con una clave codex. La configuración del complemento, el historial de escritura, los sprints y la bandeja de ideas se guardan en el data.json del complemento.",
-  "help.data.history": "El historial de escritura cuenta las palabras que escribes en Obsidian: en sus editores y en el panel Escribir. Un archivo que cambia fuera de Obsidian, o que llega de otro dispositivo mediante la sincronización, solo restablece el punto de partida de ese archivo; esas palabras nunca se registran como escritas en este dispositivo.",
   "help.data.sync": "Para ver juntos los historiales de todos tus dispositivos, activa «Sincronizar el historial de escritura entre dispositivos» en la configuración. Cada dispositivo guardará entonces una pequeña nota de registro escrita automáticamente (con una clave inkswell-log en su frontmatter) en la carpeta «Writing log» de tu carpeta base, y Progreso las combinará. Cambia el nombre de un dispositivo con la propiedad device de esa nota; si un dispositivo ya no existe, elimina su nota.",
   "help.data.recoveryHeading": "Si algo sale mal",
   "help.data.fileRecovery": "La Recuperación de archivos de Obsidian (Configuración → Recuperación de archivos → Ver) guarda instantáneas periódicas de cada nota que cambia, incluidas las que escribe Inkswell. Su búsqueda encuentra NOMBRES DE ARCHIVO: para los datos de planificación, busca el nombre de tu proyecto y abre las instantáneas de la nota índice; para la prosa, busca el nombre de la escena.",
@@ -185,7 +170,6 @@ export const help: Catalog = {
   "welcome.phase.plan.name": "Planificar",
   "welcome.phase.plan.blurb": "Resumen, hoja de beats y estructura de la historia.",
   "welcome.phase.write.name": "Escribir",
-  "welcome.phase.write.blurb": "Editor sin distracciones con marcadores de tarea.",
   "welcome.phase.revise.name": "Revisar",
   "welcome.phase.revise.blurb": "Auditoría, registro de decisiones y repasos.",
   "welcome.phase.publish.name": "Publicar",

@@ -2,7 +2,7 @@
  * Search destination: full-text search across scene prose (and the `synopsis`
  * field) for a chosen scope — the active draft, the whole story, the series, or
  * the whole vault — narrowed by metadata filters. Results group by scene; click
- * a body hit to jump to it in Write and flash it (synopsis hits open the scene
+ * a body hit to select it in the scene note (synopsis hits open the scene
  * without a flash, since the synopsis isn't in the editor document).
  *
  * Structurally a sibling of the revision-log panel (revisions/work-panel.ts): read each
@@ -39,7 +39,7 @@ import { openSceneOnModClick } from "../scenes/scene-actions";
 
 /** Host-provided coordination so the panel never reaches into other panels directly. */
 export interface SearchPanelCallbacks {
-  /** Open a scene in Write, optionally flashing a body hit. */
+  /** Open the scene note, optionally selecting a prose hit. */
   onOpenSceneNote: (path: string, highlight?: SceneHighlight) => void;
   /** Flush the open scene's unsaved editor text to disk before a replace. */
   beforeReplace: (paths: string[]) => Promise<void>;
@@ -64,7 +64,7 @@ const DEBOUNCE_MS = 200;
 const CHUNK = 25;
 
 interface HitRow extends SearchMatch {
-  /** The exact matched literal, handed to Write as the re-locate anchor. */
+  /** The matched text used to relocate the passage after edits. */
   text: string;
 }
 

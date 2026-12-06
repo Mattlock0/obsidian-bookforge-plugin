@@ -1,16 +1,4 @@
-/**
- * Revise → Revision log: ONE list of everything left to revise in the active project —
- * inline to-do markers left in the prose (`[TODO: …]`, `[RESEARCH: …]`, …) and
- * logged revision decisions — grouped by scene, exactly like the Write sidebar's
- * Revision panel (same shared grouping and row renderers), filterable by a
- * single chip row across both facets.
- *
- * Markers are jump-only (resolve one by editing the prose in Write); decisions
- * are interactive (tick applied, click to edit, menu to delete). Decision
- * writes are marked as self-writes so the host softens the resulting store
- * notify into `softRefresh()` — the row updates in place, no pane teardown
- * (which is what makes this panel fully usable on phones).
- */
+/** Project revision log with inline markers and logged decisions grouped by scene. */
 
 import { App, setIcon } from "obsidian";
 import { t } from "../i18n";
@@ -34,7 +22,7 @@ import {
 import { SceneTodos, scanProjectTodos } from "./todos-scan";
 import type InkswellPlugin from "../../main";
 
-/** Highlight target handed to the Write panel: a token's offsets in the body. */
+/** Optional prose selection in the scene note. */
 import type { SceneHighlight } from "../scenes/native-editor";
 export type TodoHighlight = SceneHighlight;
 
@@ -239,8 +227,7 @@ export class RevisionWorkPanel {
         cls: "inkswell-revision__groupcount",
         text: String(g.todos.length + g.decisions.length),
       });
-      // Navigation lives on the scene header — the one clear "go to this scene
-      // in Write" action. The Whole-project group has no scene to open.
+      // A scene header opens its note. The whole-project header has no note.
       if (g.path) {
         const path = g.path;
         header.addClass("is-link");

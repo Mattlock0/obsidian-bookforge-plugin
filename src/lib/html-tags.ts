@@ -1,13 +1,4 @@
-/**
- * The small set of raw HTML tags Inkswell understands in scene prose. Shared by
- * the Write editor's syntax scanner (tags are markers — hidden unless touched;
- * `<p align>` / `<div align>` / `<center>` classify aligned lines), the
- * `html-align` compile step (aligned blocks → Word paragraph styles), and the
- * compile preflight (raw-HTML count). PURE — no Obsidian import.
- *
- * An ALLOWLIST, not "anything in angle brackets": a draft's `<Insert name>` or
- * `<TK>` stays prose, and an unknown tag is never hidden from the writer.
- */
+/** Supported raw HTML tags and alignment attributes used by compile and preflight. */
 
 /** Tags that stand on their own line / wrap a block. Revealed per line, like `#`. */
 export const BLOCK_HTML_TAGS = ["p", "div", "center", "hr"] as const;

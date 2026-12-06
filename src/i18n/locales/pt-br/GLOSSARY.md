@@ -18,7 +18,6 @@ Termos recorrentes da tradução do Inkswell. Se mudar um termo, mude em todos o
 |---|---|---|
 | Home | Início | No celular, a aba vira "Cenas" (`nav.home.phone`) |
 | Plan | Planejar | Destinos no infinitivo, como verbos de ação |
-| Write | Escrever | "editor Escrever" = Write editor |
 | Revise | Revisar | |
 | Publish | Publicar | |
 | Codex | Codex | Nome do recurso, masculino ("o Codex"). Não traduzido para "códice" |
@@ -39,7 +38,6 @@ Termos recorrentes da tradução do Inkswell. Se mudar um termo, mude em todos o
 | companion | painel auxiliar | Visualização estreita na barra lateral do Obsidian |
 | scene stream / Stream | fluxo de cenas / Fluxo | |
 | focus mode | modo foco | |
-| typewriter mode | modo máquina de escrever | |
 | next-up note | nota de próxima sessão | "Next up:" = "Próxima sessão:" |
 | peek / Codex card | ficha do Codex | |
 | inspector | inspetor (de cena) | |

@@ -9,16 +9,12 @@ export const settings: Catalog = {
   "settings.customize.button": "Abrir Personalizar",
   "settings.defaultCompileFormat.name": "Formato de compilação padrão",
   "settings.defaultCompileFormat.desc": "Formato já selecionado quando você abre a janela de compilação.",
-  "settings.showWordCounts.name": "Mostrar contagem de palavras",
-  "settings.showWordCounts.desc": "Exibe a contagem de palavras por cena e por projeto no explorador.",
   "settings.hideArchived.name": "Ocultar livros arquivados das suas séries",
   "settings.hideArchived.desc":
     "Um livro arquivado sai da estante da série e das capas da série no Início, e fica sob o nome da série na seção Arquivados — prático para contos que você arquiva depois de publicados. Desativado, os livros arquivados continuam na estante da série, esmaecidos.",
   "settings.syncHistory.name": "Sincronizar o histórico de escrita entre dispositivos",
   "settings.syncHistory.desc":
     "As palavras são contadas no dispositivo em que você as digita. Ative para manter uma pequena nota de registro por dispositivo na pasta “Writing log” da sua pasta base e juntá-las em Acompanhar, para que sequências e totais incluam todos os dispositivos. A sincronização do seu cofre (Obsidian Sync, iCloud, …) leva as notas.",
-  "settings.sceneHeadingLevel.name": "Nível do título da cena",
-  "settings.sceneHeadingLevel.desc": "Nível de título (1–6) para a etapa opcional de compilação “inserir título antes”.",
 
   // --- Settings → Manuscript -------------------------------------------------
   "settings.manuscript.heading": "Manuscrito",
@@ -39,31 +35,6 @@ export const settings: Catalog = {
   "settings.interfaceLanguage.auto": "Igual ao Obsidian",
   "settings.interfaceLanguage.draft": "{name} (rascunho — ajude a revisar)",
   "settings.interfaceLanguage.applied": "Idioma alterado. Os nomes dos comandos, esta aba de configurações e a barra de abas do celular mudam depois que você reiniciar o Obsidian.",
-  "settings.companionSceneTarget.name": "Abrir cenas da barra lateral em",
-  "settings.companionSceneTarget.desc":
-    "Onde uma cena abre quando você clica nela em um painel auxiliar da barra lateral. Ctrl/Cmd + clique sempre abre uma nova aba.",
-  "settings.companionSceneTarget.write": "Escrever do Inkswell",
-  "settings.companionSceneTarget.tab": "Uma aba comum",
-
-  // --- Settings → Write editor -----------------------------------------------
-  "settings.writeEditor.heading": "Editor Escrever",
-  "settings.typewriterMode.name": "Modo máquina de escrever",
-  "settings.typewriterMode.desc":
-    "Mantém a linha que você está digitando centralizada verticalmente no editor Escrever, para que seus olhos fiquem num só lugar. Cliques do mouse não recentralizam. Também disponível como o comando “Alternar modo máquina de escrever (editor Escrever)”.",
-  "settings.manuscriptTypography.name": "Tipografia de manuscrito",
-  "settings.manuscriptTypography.desc":
-    "Layout de livro no editor Escrever: os parágrafos ganham recuo na primeira linha (exceto o primeiro parágrafo depois de um título ou de uma quebra de cena) e os títulos ficam centralizados. Apenas visual — seu texto não muda. A fonte segue Aparência → Fonte do texto, do Obsidian.",
-  "settings.smartDashes.name": "Travessões inteligentes",
-  "settings.smartDashes.desc":
-    "No editor Escrever, digitar -- vira meia-risca (–) e um terceiro - vira travessão (—). Uma linha só de hífens (---) não é alterada. Vale só para o editor Escrever do Inkswell, não para as notas do Obsidian.",
-  "settings.smartQuotes.name": "Aspas inteligentes",
-  "settings.smartQuotes.desc":
-    "Aspas retas digitadas no editor Escrever viram aspas curvas (“ ” e ‘ ’); apóstrofos viram ’. Não se aplica dentro de código e links.",
-  "settings.smartEllipsis.name": "Reticências inteligentes",
-  "settings.smartEllipsis.desc": "Três pontos digitados no editor Escrever viram reticências (…).",
-  "settings.milestoneWords.name": "Marcos a cada…",
-  "settings.milestoneWords.desc":
-    "Coloca uma pequena etiqueta na margem do editor Escrever, na linha em que a contagem de palavras da cena passa por cada múltiplo deste número (ex.: 500 → etiquetas em 500, 1 mil, 1,5 mil…). 0 = desativado; mínimo 100.",
 
   // --- Settings → Goals & sprints --------------------------------------------
   "settings.goals.heading": "Metas e sprints",
@@ -153,9 +124,6 @@ export const settings: Catalog = {
   "feature.launch.desc": "O cronograma de pré-venda e os acompanhamentos de lançamento (Publicar → Lançamento).",
   "feature.prompts.label": "Prompts de escrita",
   "feature.prompts.desc": "O botão de prompts de escrita / ideias na barra de ferramentas de Escrever.",
-  "feature.stream.label": "Fluxo de cenas",
-  "feature.stream.desc":
-    "A visualização Fluxo de Escrever: leia e edite as cenas de um livro como uma página contínua. Não aparece em celulares.",
   "feature.tracking.label": "Acompanhamento",
   "feature.tracking.desc":
     "Metas de palavras, sprints de escrita, o contador da barra de status e o painel Acompanhar. As palavras continuam sendo registradas enquanto o recurso está oculto, então reativá-lo mostra o histórico completo.",
@@ -208,7 +176,6 @@ export const settings: Catalog = {
   "customize.group.inkswell": "Inkswell",
   "customize.entry.codexTypes": "Tipos e campos do Codex",
   "customize.entry.beatTemplates": "Modelos de beats",
-  "customize.entry.sceneTemplate": "Modelo de cena",
   "customize.entry.sceneStatuses": "Status de cena",
   "customize.entry.sceneFields": "Campos do inspetor de cena",
   "customize.entry.writingPrompts": "Prompts de escrita",
@@ -414,16 +381,6 @@ export const settings: Catalog = {
     "Só o nome de exibição — o id do modelo (e todo projeto que o usa) não muda.",
 
   // --- Customize → Scene template ----------------------------------------------
-  "customize.sceneTemplate.using": "Usando Templates/Scene.md",
-  "customize.sceneTemplate.default": "Padrão (cena vazia)",
-  "customize.sceneTemplate.intro":
-    "Toda cena que o Inkswell cria começa a partir desta nota: o frontmatter e o corpo dela são copiados e {{title}} vira o nome da cena. Sem ela, as novas cenas começam vazias.",
-  "customize.sceneTemplate.projectOwn":
-    "O projeto ativo usa um modelo próprio: {template} (a chave sceneTemplate na nota de índice dele).",
-  "customize.sceneTemplate.card": "Conteúdo inicial",
-  "customize.sceneTemplate.hint":
-    "{{title}} vira o nome da cena. Uma chave status: aqui define o status padrão (senão as novas cenas recebem status: idea); uma sinopse que o próprio Inkswell preenche sempre prevalece.",
-  "customize.sceneTemplate.none": "Ainda não há nota de modelo ({path}) — as novas cenas começam vazias.",
 
   // --- Customize → Scene statuses ----------------------------------------------
   "customize.statuses.defaults": "Ideia → Final (padrão)",

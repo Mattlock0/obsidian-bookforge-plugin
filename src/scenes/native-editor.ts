@@ -2,7 +2,6 @@ import { App, Editor, FuzzySuggestModal, MarkdownView, Notice, TFile } from "obs
 import type InkswellPlugin from "../../main";
 import { t } from "../i18n";
 import { splitFrontmatter } from "../lib/frontmatter";
-import { MarkKind, toggleInlineMark } from "../lib/inline-format";
 import { nearestIndexOf } from "../lib/text-locate";
 import { MarkerDef, insertableMarkers, markerSet, markerTemplate } from "../lib/placeholders";
 import { EditorPlaces } from "../views/editor-place";
@@ -109,14 +108,6 @@ export async function navigateScene(
     selectPassage(editor, { from: 0, to: 0 });
   }
   editor.focus();
-}
-
-export function toggleMark(editor: Editor, kind: MarkKind): void {
-  const result = toggleInlineMark(
-    editor.getValue(), editor.posToOffset(editor.getCursor("from")), editor.posToOffset(editor.getCursor("to")), kind
-  );
-  editor.replaceRange(result.insert, editor.offsetToPos(result.from), editor.offsetToPos(result.to));
-  editor.setSelection(editor.offsetToPos(result.anchor), editor.offsetToPos(result.head));
 }
 
 export class MarkerPicker extends FuzzySuggestModal<MarkerDef> {

@@ -104,8 +104,7 @@ export function applyStepToggle(
   key: "sceneSteps" | "manuscriptSteps",
   orderedIds: readonly string[],
   stepId: string,
-  enabled: boolean,
-  defaults: { sceneHeadingLevel: number }
+  enabled: boolean
 ): void {
   const prevSteps = config[key];
   const included = new Set(prevSteps.map((s) => s.id));
@@ -125,10 +124,10 @@ export function applyStepToggle(
       const prev = prevSteps.find((c) => c.id === id);
       if (prev) return { id, options: prev.options ?? {} };
       if (id === "prepend-title") {
-        return { id, options: { level: defaults.sceneHeadingLevel } };
+        return { id, options: { level: 1 } };
       }
       if (id === "group-by-chapter") {
-        return { id, options: { level: defaults.sceneHeadingLevel, sceneBreak: "* * *" } };
+        return { id, options: { level: 1, sceneBreak: "* * *" } };
       }
       return { id, options: {} };
     });

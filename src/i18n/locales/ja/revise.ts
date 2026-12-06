@@ -63,8 +63,6 @@ export const revise: Catalog = {
   "audit.style.needEntry": "先に表記ルールを 1 つ以上追加してください。",
   "audit.style.scanning": "走査しています…",
   "audit.style.none": "表記ルールからの逸脱は見つかりませんでした。",
-  "audit.style.open": "「{title}」を執筆画面で開く",
-  "audit.style.goLine": "執筆画面で {line} 行目へ移動",
   "audit.style.saveFailed": "表記ルールを保存できませんでした。",
   "audit.style.group": "{title}（{count}）",
 
@@ -214,12 +212,9 @@ export const revise: Catalog = {
 
   // --- Revise → Revision log panel (src/revisions/work-panel.ts) ------------
   "revise.work.noProjects": "プロジェクトが見つかりません。",
-  "revise.work.intro":
-    "推敲が残っているものすべて — 本文中のマーカー（{todo}、{research} など）と記録した決定を、シーンごとにまとめています。マーカーをクリックすると執筆画面のその位置へ移動します。決定は反映したらチェックを入れてください。",
   "revise.work.chip": "{label}（{count}）",
   "revise.work.empty": "推敲することはまだありません。下書き中に {todo} マーカーを置くか、あとで対応する決定を記録しましょう。",
   "revise.work.noMatch": "このフィルターに一致するものはありません。",
-  "revise.work.openInWrite": "「{title}」を執筆画面で開く",
 
   // --- Customize → Revision checklists ---------------------------------------
   "customize.revision.defaults": "物語 {story} · 章 {chapter} · シーン {scene} · 文章 {prose}（既定）",

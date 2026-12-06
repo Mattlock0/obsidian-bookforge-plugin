@@ -29,8 +29,6 @@ export interface InkswellSettings {
   defaultCompileFormat: OutputFormat;
   /** Settings → Interface language: "auto" follows Obsidian (reviewed catalogs only), else a locale code. */
   interfaceLanguage: string;
-  /** Show word counts in the explorer. */
-  showWordCounts: boolean;
   /** Home: whether the ideas inbox section is expanded (UI state, not a Settings row). */
   homeIdeasOpen: boolean;
   /** Home: whether the Archived section is expanded (UI state; collapsed by default). */
@@ -43,8 +41,6 @@ export interface InkswellSettings {
   hideArchivedInSeries: boolean;
   /** Mirror this device's writing history to a vault note and merge other devices' (#44). */
   syncWritingHistory: boolean;
-  /** Heading level used by the "prepend title" compile step. */
-  sceneHeadingLevel: number;
   /** Daily word goal shown in the status bar / stats. */
   dailyWordGoal: number;
   /** Weekly word goal (start of week→today). */
@@ -168,12 +164,10 @@ export const DEFAULT_SETTINGS: InkswellSettings = {
   interfaceLanguage: "auto",
   authorName: "",
   authorContact: "",
-  showWordCounts: true,
   homeIdeasOpen: true,
   homeArchivedOpen: false,
   hideArchivedInSeries: false,
   syncWritingHistory: false,
-  sceneHeadingLevel: 1,
   dailyWordGoal: 500,
   weeklyWordGoal: 3500,
   monthlyWordGoal: 15000,

@@ -304,7 +304,7 @@ export async function updateCompile(
   });
 }
 
-/** Set or clear the Write panel's "Next up" breadcrumb (a scalar leaf). */
+/** Set or clear the Plan companion's "Next up" note. */
 export async function updateNextUp(app: App, indexFile: TFile, text: string): Promise<void> {
   const next = text.trim();
   await updateInkswellKey(app, indexFile, "nextUp", () => next || undefined);

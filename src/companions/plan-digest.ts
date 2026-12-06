@@ -139,7 +139,7 @@ export class PlanDigest {
 
     // Unchanged since the last draw: put the same element back. Rendering the
     // markdown again would blank the section for a moment on every refresh
-    // (and, in Write, there is one after each autosave), losing the scroll
+    // and lose the scroll
     // position of anyone reading it.
     const kept = this.note;
     if (kept && kept.path === note.path && kept.mtime === note.stat.mtime) {

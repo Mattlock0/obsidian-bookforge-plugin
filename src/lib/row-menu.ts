@@ -40,7 +40,7 @@ export function attachRowMenu(row: HTMLElement, host: HTMLElement, build: () => 
  * own click (#53). A plain click is untouched.
  *
  * The modifier check is a capture-phase listener that stops the event, so the
- * row's own `onclick` (select / open in Write / edit dialog) never runs.
+ * row's own `onclick` (select / open note / edit dialog) never runs.
  * `Keymap.isModEvent` is Cmd on macOS, where Ctrl-click stays the context menu.
  * A mod-click without pointer movement never starts a drag, so draggable rows
  * are fine. Middle-click fires `auxclick`, not `click`; its mousedown is

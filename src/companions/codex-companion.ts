@@ -1,7 +1,4 @@
-/**
- * Codex companion (sidebar): the shared Codex reference (codex-reference.ts)
- * in a sidebar leaf. The same body is the Codex panel in Write's side column.
- */
+/** Codex reference sidebar for the active scene. */
 
 import { WorkspaceLeaf } from "obsidian";
 import type InkswellPlugin from "../../main";

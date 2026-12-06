@@ -467,9 +467,7 @@ export class CompilePanel {
         // ticking several steps in a row composes instead of clobbering.
         const enabled = cb.checked;
         this.update(project, (cfg) =>
-          applyStepToggle(cfg, key, steps.map((s) => s.id), step.id, enabled, {
-            sceneHeadingLevel: this.plugin.settings.sceneHeadingLevel,
-          })
+          applyStepToggle(cfg, key, steps.map((s) => s.id), step.id, enabled)
         );
       };
     }

@@ -294,7 +294,6 @@ export const home: Catalog = {
   // --- Scenes → edit dialog and inspector (edit-scene-modal.ts, scene-inspector.ts)
   "scene.edit.heading": "编辑场景：{name}",
   "scene.openInTab": "在标签页中打开",
-  "scene.edit.openInWrite": "在写作中打开",
   "scene.inspector.label": "场景",
   "scene.inspector.empty": "打开一个场景以编辑其详情。",
   "scene.inspector.audit": "修订检查",

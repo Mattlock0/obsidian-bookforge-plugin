@@ -63,8 +63,6 @@ export const revise: Catalog = {
   "audit.style.needEntry": "Füge zuerst mindestens einen Eintrag zum Stilblatt hinzu.",
   "audit.style.scanning": "Wird geprüft …",
   "audit.style.none": "Keine Abweichungen vom Stilblatt gefunden.",
-  "audit.style.open": "„{title}“ in Schreiben öffnen",
-  "audit.style.goLine": "In Schreiben zu Zeile {line} springen",
   "audit.style.saveFailed": "Das Stilblatt konnte nicht gespeichert werden.",
   "audit.style.group": "{title} ({count})",
 
@@ -214,12 +212,9 @@ export const revise: Catalog = {
 
   // --- Revise → Revision log panel (src/revisions/work-panel.ts) ------------
   "revise.work.noProjects": "Keine Projekte gefunden.",
-  "revise.work.intro":
-    "Alles, was noch zu überarbeiten ist – Markierungen im Text ({todo}, {research}, …) und festgehaltene Entscheidungen, nach Szenen gruppiert. Klicke auf eine Markierung, um in Schreiben dorthin zu springen; hake eine Entscheidung ab, sobald du sie umgesetzt hast.",
   "revise.work.chip": "{label} ({count})",
   "revise.work.empty": "Noch nichts zu überarbeiten. Setze beim Schreiben eine {todo}-Markierung oder halte eine Entscheidung fest, die du später umsetzt.",
   "revise.work.noMatch": "Nichts entspricht diesem Filter.",
-  "revise.work.openInWrite": "„{title}“ in Schreiben öffnen",
 
   // --- Customize → Revision checklists ---------------------------------------
   "customize.revision.defaults": "Geschichte {story} · Kapitel {chapter} · Szene {scene} · Text {prose} (Standard)",

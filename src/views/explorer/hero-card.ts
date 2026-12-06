@@ -165,7 +165,6 @@ export class HeroCard {
     more.onclick = () =>
       new TargetModal(this.app, base, (p) => this.plugin.selfWrites.mark(p)).open();
 
-    if (!this.plugin.settings.showWordCounts) return;
     const bar = meta.createDiv({ cls: "inkswell-progress inkswell-hero__bar" });
     const fill = bar.createDiv({ cls: "inkswell-progress__fill" });
     const stat = meta.createDiv({ cls: "inkswell-hero__stat" });

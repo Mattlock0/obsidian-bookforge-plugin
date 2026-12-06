@@ -83,7 +83,7 @@ export class SceneRows {
       }
     }
 
-    if (this.plugin.settings.showWordCounts && scene.path) {
+    if (scene.path) {
       const wc = row.createSpan({ cls: "inkswell-scene__count" });
       void this.stats.sceneWords(scene.path).then((w) => wc.setText(`${w}`));
     }

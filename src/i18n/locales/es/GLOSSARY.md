@@ -21,7 +21,6 @@ Neutral Spanish for Spain and Latin America. Machine-drafted; reviewers, keep th
 |------|------|------|
 | Home | Inicio | |
 | Plan | Planificar | Destinations are infinitives, like the English verbs |
-| Write | Escribir | "Write editor" = *editor de Escribir* |
 | Revise | Revisar | |
 | Publish | Publicar | |
 | Codex | Códice | Capitalized as a destination; lowercase *el códice* in running text |

@@ -211,7 +211,7 @@ export function phoneBarDestinations(): Destination[] {
   );
 }
 
-/** Older workspaces stored no destination. Restore them to Plan, including Write. */
+/** Restore older workspaces and unknown destinations to Plan. */
 export function restoredDestination(mode: unknown): InkswellMode {
   return DESTINATIONS.find((item) => item.id === mode)?.id ?? "plan";
 }

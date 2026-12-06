@@ -9,16 +9,10 @@
 export const help = {
   // --- Topic: write ---
   "help.write.title": "How drafting & to-do markers work",
-  "help.write.columns": "Write is a focused editor: pick a scene on the left, draft in the centre, and keep what you need in the column on the right. That column has four tabs — Scene (details of the scene you're on), Codex (who and what is in it), Plan (this chapter's scenes, beats and your planning note) and Revision log (this project's outstanding to-do markers and logged revision decisions, current scene first — click a marker to jump to it). Edits save on blur and when you switch scenes — never mid-keystroke.",
-  "help.write.room": "Make room for the page: the buttons at either end of the toolbar hide the scene list and the right column, and you can drag the line beside the column to resize it. Focus (the arrows button) hides everything but the editor and the toolbar; press it again to bring it all back. Fold the “Next up” note away with the arrow at its end. Right-click in the text for formatting, Codex look-up, splitting a scene and logging a revision decision.",
-  "help.write.stream": "Switch Scene to Stream (top of Write, not on phones) to see the whole book as one page, in order. Click anywhere to edit that scene right there; the arrow keys carry on into the next scene. Jump between chapters from the menu at the top or the chapter names on the left, and narrow the page to one chapter, POV, plotline, character or status. Each scene still saves to its own note.",
-  "help.write.markers": "Don't stop to research or perfect a hard bit. Drop a bracketed marker and keep moving — they're highlighted in the editor and swept up later in Revise → Revision log. The keyword is case-insensitive and the “: text” is optional.",
   "help.drafting.editor": "Open a scene from Plan or the Scenes sidebar and draft in Obsidian’s Markdown editor. Use the previous or next scene and chapter commands to move through your draft.",
   "help.drafting.markers": "Drop a bracketed marker to flag work for later. Revise → Revision log collects the markers and jumps to their passages.",
   "help.drafting.companions": "Scenes, Plan, Scene Info, Codex, and Revision log follow the focused manuscript. Open them from the command palette. Run Look up in Codex to check a name under the cursor.",
   "help.write.markerPicker": "Run “Insert a to-do marker…” for a picker that drops one at the cursor.",
-  "help.write.peek": "Check a detail without leaving the page: hold Ctrl (Cmd on a Mac) and point at a character's or place's name in the text to see its Codex card. Hover or tap a name in the Scene column for the same card, or run “Look up in Codex” (also in the right-click menu). Esc closes it and your cursor stays where it was.",
-  "help.write.companions": "Keep things beside you while you write: right-click Codex, Plan, Track or Home on the left rail and choose “Open in sidebar”, or run “Open a companion in the sidebar…”. Companions follow the scene you're writing: Codex lists who and what is in it, Plan shows this chapter's scenes, synopses and beats plus your planning note, Scenes is the whole outline, and Revision log lists what's left in this scene. Drag them anywhere; Obsidian remembers. Clicking a scene there opens it in Write, or in a regular tab if you choose that in Settings.",
   "help.write.customMarkers": "Want your own word, like [CHECK: ] or [TK: ]? Add it under Customize → To-do markers, where you can also hide the built-in ones.",
 
   // --- Topic: track/sync ---
@@ -39,7 +33,7 @@ export const help = {
   "help.beats.custom": "You can also add your own structures under Customize → Beat templates — they appear in the dropdown next to the built-ins.",
   "help.beats.perBeat": "Each beat carries its purpose, a planning note, an optional linked scene, and a done toggle; the bar across the top tracks how many are complete. Switch templates anytime — each keeps its own notes and links, so nothing is lost if you switch back.",
   "help.beats.tip.inline": "Type directly into a beat's planning note — it's inline, not a separate file.",
-  "help.beats.tip.link": "Link a beat to the scene that delivers it so Plan and Write stay in sync.",
+  "help.beats.tip.link": "Link a beat to the scene that delivers it so the Plan companion shows that beat with the scene.",
   "help.beats.tip.scaffold": "Scaffold generates scene stubs for any unlinked beats in one step.",
 
   // --- Topic: plan/board ---

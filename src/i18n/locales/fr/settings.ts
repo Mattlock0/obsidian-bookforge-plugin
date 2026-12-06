@@ -9,16 +9,12 @@ export const settings: Catalog = {
   "settings.customize.button": "Ouvrir Personnaliser",
   "settings.defaultCompileFormat.name": "Format de compilation par défaut",
   "settings.defaultCompileFormat.desc": "Format présélectionné à l’ouverture de la fenêtre de compilation.",
-  "settings.showWordCounts.name": "Afficher le nombre de mots",
-  "settings.showWordCounts.desc": "Affiche le nombre de mots par scène et par projet dans l’explorateur.",
   "settings.hideArchived.name": "Retirer les livres archivés de leur série",
   "settings.hideArchived.desc":
     "Un livre archivé quitte l’étagère de sa série et les couvertures de la série dans Accueil, et attend sous le nom de sa série dans la section Archivés — pratique pour les nouvelles que vous archivez une fois publiées. Désactivé, les livres archivés restent sur l’étagère de la série, estompés.",
   "settings.syncHistory.name": "Synchroniser l’historique d’écriture entre appareils",
   "settings.syncHistory.desc":
     "Les mots sont comptés sur l’appareil où vous les tapez. Activez cette option pour tenir une petite note de journal par appareil dans le dossier « Writing log » de votre dossier de base, et les fusionner dans Suivi : vos séries et vos totaux incluent alors tous vos appareils. La synchronisation de votre coffre (Obsidian Sync, iCloud…) transporte les notes.",
-  "settings.sceneHeadingLevel.name": "Niveau de titre des scènes",
-  "settings.sceneHeadingLevel.desc": "Niveau de titre (1–6) pour l’étape de compilation facultative « Ajouter le titre ».",
 
   // --- Settings → Manuscript -------------------------------------------------
   "settings.manuscript.heading": "Manuscrit",
@@ -39,31 +35,6 @@ export const settings: Catalog = {
   "settings.interfaceLanguage.auto": "Comme Obsidian",
   "settings.interfaceLanguage.draft": "{name} (brouillon — aidez à relire)",
   "settings.interfaceLanguage.applied": "Langue modifiée. Les noms des commandes, cet onglet de paramètres et la barre d’onglets du téléphone changeront après le redémarrage d’Obsidian.",
-  "settings.companionSceneTarget.name": "Ouvrir les scènes de la barre latérale dans",
-  "settings.companionSceneTarget.desc":
-    "Où s’ouvre une scène quand vous cliquez dessus dans un compagnon de la barre latérale. Ctrl/Cmd-clic ouvre toujours un nouvel onglet.",
-  "settings.companionSceneTarget.write": "Écrire (Inkswell)",
-  "settings.companionSceneTarget.tab": "Un onglet ordinaire",
-
-  // --- Settings → Write editor -----------------------------------------------
-  "settings.writeEditor.heading": "Éditeur Écrire",
-  "settings.typewriterMode.name": "Mode machine à écrire",
-  "settings.typewriterMode.desc":
-    "Garde la ligne en cours de frappe centrée verticalement dans l’éditeur Écrire, pour que vos yeux restent au même endroit. Les clics de souris ne recentrent pas. Aussi disponible avec la commande « Activer/désactiver le mode machine à écrire (éditeur Écrire) ».",
-  "settings.manuscriptTypography.name": "Typographie de manuscrit",
-  "settings.manuscriptTypography.desc":
-    "Mise en page façon livre dans l’éditeur Écrire : alinéa en début de paragraphe (sauf pour le premier paragraphe après un titre ou un changement de scène) et titres centrés. Purement visuel — votre texte n’est pas modifié. La police suit le réglage Apparence → Police du texte d’Obsidian.",
-  "settings.smartDashes.name": "Tirets intelligents",
-  "settings.smartDashes.desc":
-    "Dans l’éditeur Écrire, -- devient un tiret demi-cadratin (–) et un troisième - donne un tiret cadratin (—). Une ligne de tirets (---) reste intacte. Ne s’applique qu’à l’éditeur Écrire d’Inkswell, pas aux notes d’Obsidian.",
-  "settings.smartQuotes.name": "Guillemets intelligents",
-  "settings.smartQuotes.desc":
-    "Les guillemets droits tapés dans l’éditeur Écrire deviennent des guillemets courbes (“ ” et ‘ ’) ; les apostrophes deviennent ’. Ignoré dans le code et les liens.",
-  "settings.smartEllipsis.name": "Points de suspension intelligents",
-  "settings.smartEllipsis.desc": "Trois points tapés dans l’éditeur Écrire deviennent des points de suspension (…).",
-  "settings.milestoneWords.name": "Repères tous les…",
-  "settings.milestoneWords.desc":
-    "Place un petit repère dans la marge de l’éditeur Écrire, sur la ligne où le nombre de mots cumulé de la scène franchit chaque multiple de ce nombre (p. ex. 500 → repères à 500, 1k, 1.5k…). 0 = désactivé ; minimum 100.",
 
   // --- Settings → Goals & sprints --------------------------------------------
   "settings.goals.heading": "Objectifs et sprints",
@@ -153,9 +124,6 @@ export const settings: Catalog = {
   "feature.launch.desc": "Le calendrier de précommande et les suivis de lancement (Publier → Lancement).",
   "feature.prompts.label": "Amorces d’écriture",
   "feature.prompts.desc": "Le bouton d’amorces d’écriture et d’idées dans la barre d’outils d’Écrire.",
-  "feature.stream.label": "Fil des scènes",
-  "feature.stream.desc":
-    "La vue Fil d’Écrire : lisez et modifiez les scènes d’un livre comme une seule page continue. Non affichée sur téléphone.",
   "feature.tracking.label": "Suivi",
   "feature.tracking.desc":
     "Objectifs de mots, sprints d’écriture, compteur de la barre d’état et tableau de bord Suivi. Les mots restent enregistrés pendant que c’est masqué : en réactivant, vous retrouvez tout l’historique.",
@@ -208,7 +176,6 @@ export const settings: Catalog = {
   "customize.group.inkswell": "Inkswell",
   "customize.entry.codexTypes": "Types et champs du codex",
   "customize.entry.beatTemplates": "Modèles de temps forts",
-  "customize.entry.sceneTemplate": "Modèle de scène",
   "customize.entry.sceneStatuses": "Statuts des scènes",
   "customize.entry.sceneFields": "Champs de l’inspecteur de scène",
   "customize.entry.writingPrompts": "Amorces d’écriture",
@@ -414,16 +381,6 @@ export const settings: Catalog = {
     "Nom affiché uniquement — l’identifiant du modèle (et chaque projet qui l’utilise) reste inchangé.",
 
   // --- Customize → Scene template ----------------------------------------------
-  "customize.sceneTemplate.using": "Utilise Templates/Scene.md",
-  "customize.sceneTemplate.default": "Par défaut (scène vide)",
-  "customize.sceneTemplate.intro":
-    "Chaque scène créée par Inkswell part de cette note : son frontmatter et son contenu sont copiés, et {{title}} devient le nom de la scène. Sans elle, les nouvelles scènes commencent vides.",
-  "customize.sceneTemplate.projectOwn":
-    "Le projet actif utilise plutôt son propre modèle : {template} (la clé sceneTemplate de sa note d’index).",
-  "customize.sceneTemplate.card": "Contenu de départ",
-  "customize.sceneTemplate.hint":
-    "{{title}} devient le nom de la scène. Une clé status: ici définit le statut par défaut (sinon les nouvelles scènes reçoivent status: idea) ; un synopsis prérempli par Inkswell l’emporte toujours.",
-  "customize.sceneTemplate.none": "Pas encore de note modèle ({path}) — les nouvelles scènes commencent vides.",
 
   // --- Customize → Scene statuses ----------------------------------------------
   "customize.statuses.defaults": "Idée → Final (par défaut)",

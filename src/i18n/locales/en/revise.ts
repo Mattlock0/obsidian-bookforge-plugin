@@ -62,8 +62,8 @@ export const revise = {
   "audit.style.needEntry": "Add at least one style entry first.",
   "audit.style.scanning": "Scanning…",
   "audit.style.none": "No style deviations found.",
-  "audit.style.open": "Open “{title}” in Write",
-  "audit.style.goLine": "Go to line {line} in Write",
+  "audit.style.open": "Open “{title}” in its scene note",
+  "audit.style.goLine": "Go to line {line} in its scene note",
   "audit.style.saveFailed": "Couldn't save the style sheet.",
   "audit.style.group": "{title} ({count})",
 
@@ -214,12 +214,11 @@ export const revise = {
   // --- Revise → Revision log panel (src/revisions/work-panel.ts) ------------
   "revise.work.noProjects": "No projects found.",
   "revise.work.intro":
-    "Everything left to revise — inline markers ({todo}, {research}, …) and logged decisions, grouped by scene. Click a marker to jump to it in Write; tick a decision once you've applied it.",
+    "Everything left to revise — inline markers ({todo}, {research}, …) and logged decisions, grouped by scene. Click a marker to jump to it in its scene note; tick a decision once you've applied it.",
   "revise.work.chip": "{label} ({count})",
   "revise.work.empty": "Nothing to revise yet. Drop a {todo} marker while drafting, or log a decision to act on later.",
   "revise.work.noMatch": "Nothing matches this filter.",
   "revise.work.openSceneNote": 'Open "{title}" in a tab',
-  "revise.work.openInWrite": 'Open "{title}" in Write',
 
   // --- Customize → Revision checklists ---------------------------------------
   "customize.revision.defaults": "Story {story} · Chapter {chapter} · Scene {scene} · Prose {prose} (defaults)",

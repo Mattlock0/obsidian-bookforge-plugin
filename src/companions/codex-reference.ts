@@ -5,10 +5,7 @@
  * its full card in place (one level, with a back arrow). View only: "Open in
  * Codex" edits.
  *
- * One renderer, two homes (see reference.ts): the Codex sidebar companion and
- * the Codex panel in Write's side column. "Keep at the top" is per device and
- * per book (localStorage), shared by both homes, and is a different thing from
- * the Codex's "Pin in this book" (#70, vault data).
+ * Sidebar keeps are stored per device and book. Codex pins are vault data.
  */
 
 import { Menu, TFile, setIcon } from "obsidian";

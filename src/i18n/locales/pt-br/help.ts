@@ -4,13 +4,7 @@ import type { Catalog } from "../types";
 export const help: Catalog = {
   // --- Topic: write ---
   "help.write.title": "Como funcionam a escrita e os marcadores de pendência",
-  "help.write.columns": "Escrever é um editor sem distrações: escolha uma cena à esquerda, escreva no centro e mantenha o que você precisa na coluna da direita. Essa coluna tem quatro abas — Cena (detalhes da cena em que você está), Codex (quem e o que aparece nela), Planejar (as cenas e os beats deste capítulo e a sua nota de planejamento) e Registro de revisões (os marcadores de pendência e as decisões de revisão em aberto deste projeto, começando pela cena atual — clique em um marcador para ir até ele). As edições são salvas quando o campo perde o foco e quando você troca de cena — nunca no meio da digitação.",
-  "help.write.room": "Abra espaço para a página: os botões nas pontas da barra de ferramentas ocultam a lista de cenas e a coluna da direita, e você pode arrastar a linha ao lado da coluna para redimensioná-la. Foco (o botão das setas) oculta tudo menos o editor e a barra de ferramentas; clique de novo para trazer tudo de volta. Recolha a nota “Próxima sessão” com a seta no fim dela. Clique com o botão direito no texto para formatação, consulta ao Codex, divisão de cena e registro de uma decisão de revisão.",
-  "help.write.stream": "Mude de Cena para Fluxo (no topo de Escrever; não disponível no celular) para ver o livro inteiro como uma página só, em ordem. Clique em qualquer lugar para editar aquela cena ali mesmo; as setas do teclado continuam para a cena seguinte. Pule entre capítulos pelo menu no topo ou pelos nomes dos capítulos à esquerda, e restrinja a página a um capítulo, POV, linha de enredo, personagem ou status. Cada cena continua sendo salva na própria nota.",
-  "help.write.markers": "Não pare para pesquisar ou aperfeiçoar um trecho difícil. Deixe um marcador entre colchetes e siga em frente — eles ficam destacados no editor e são recolhidos depois em Revisar → Registro de revisões. A palavra-chave não diferencia maiúsculas de minúsculas e o “: texto” é opcional.",
   "help.write.markerPicker": "Use “Inserir um marcador de pendência…” para abrir um seletor que insere um marcador no cursor.",
-  "help.write.peek": "Confira um detalhe sem sair da página: segure Ctrl (Cmd no Mac) e aponte para o nome de um personagem ou lugar no texto para ver a ficha dele no Codex. Passe o mouse ou toque em um nome na coluna Cena para ver a mesma ficha, ou use “Consultar no Codex” (também no menu do botão direito). Esc fecha a ficha e o cursor fica onde estava.",
-  "help.write.companions": "Mantenha coisas ao seu lado enquanto escreve: clique com o botão direito em Codex, Planejar, Acompanhar ou Início na barra à esquerda e escolha “Abrir na barra lateral”, ou use “Abrir um painel auxiliar na barra lateral…”. Os painéis auxiliares acompanham a cena que você está escrevendo: Codex lista quem e o que aparece nela, Planejar mostra as cenas, as sinopses e os beats deste capítulo e a sua nota de planejamento, Cenas é o esboço inteiro, e Registro de revisões lista o que falta nesta cena. Arraste-os para onde quiser; o Obsidian se lembra. Clicar em uma cena ali a abre em Escrever, ou em uma aba comum se você escolher isso nas Configurações.",
   "help.write.customMarkers": "Quer uma palavra sua, como [CHECK: ] ou [TK: ]? Adicione-a em Personalizar → Marcadores de pendência, onde você também pode ocultar os nativos.",
 
   // --- Topic: track/sync ---
@@ -31,7 +25,6 @@ export const help: Catalog = {
   "help.beats.custom": "Você também pode adicionar suas próprias estruturas em Personalizar → Modelos de beats — elas aparecem no menu ao lado das nativas.",
   "help.beats.perBeat": "Cada beat traz o seu propósito, uma nota de planejamento, uma cena vinculada opcional e uma marcação de concluído; a barra no topo mostra quantos estão completos. Troque de modelo quando quiser — cada um guarda as próprias notas e vínculos, então nada se perde se você voltar.",
   "help.beats.tip.inline": "Digite direto na nota de planejamento de um beat — ela fica ali mesmo, não é um arquivo separado.",
-  "help.beats.tip.link": "Vincule um beat à cena que o realiza, para que Planejar e Escrever fiquem sincronizados.",
   "help.beats.tip.scaffold": "Gerar estrutura cria esboços de cena para todos os beats sem vínculo de uma só vez.",
 
   // --- Topic: plan/board ---
@@ -50,10 +43,8 @@ export const help: Catalog = {
   // --- Topic: plan/outline ---
   "help.outline.title": "Como funciona o esboço",
   "help.outline.tree": "A visualização em Árvore da Estrutura: organize o livro em atos que contêm capítulos que contêm cenas. Arraste uma cena para um capítulo (ou um capítulo para um ato) e solte acima ou abaixo de uma linha para reordenar. Esta árvore é a referência oficial — organizá-la também define a ordem de leitura do manuscrito, então as cenas de cada capítulo ficam juntas. Clique com o botão direito em uma cena (ou toque em ⋯) para renomeá-la, editar os detalhes ou a sinopse, ou movê-la para outro capítulo. As visualizações Quadro e Grade (no topo da aba) mostram as mesmas cenas de outro jeito.",
-  "help.outline.order": "A Estrutura vem por último em Planejar de propósito. O caminho de sempre é rascunhar seus Beats primeiro, gerar cenas a partir desses beats e escrevê-las em Escrever — a estrutura pode esperar. Quando você tiver cenas de verdade, volte aqui para agrupá-las em atos e capítulos.",
   "help.outline.tip.nesting": "Aninhar é opcional — uma cena pode ficar fora de qualquer capítulo e um capítulo fora de qualquer ato (os grupos “Capítulos sem ato” / “Cenas sem lugar”).",
   "help.outline.tip.targets": "Dê a um capítulo uma meta de palavras para acompanhar o progresso dele; as mesmas metas aparecem em Acompanhar.",
-  "help.outline.tip.open": "Clique em uma cena para abri-la em Escrever; use o menu ⋯ (ou o botão direito) para renomear, mover ou excluir.",
 
   // --- Topic: codex ---
   "help.codex.title": "Como funciona o Codex",
@@ -62,7 +53,6 @@ export const help: Catalog = {
   "help.codex.scope.global": "Global (padrão) — disponível em todos os projetos.",
   "help.codex.scope.project": "Projeto — defina codex-project na nota; só aquele livro o vê. Em Escopo, clique em Alterar…, escolha Livros e marque os livros para compartilhar um verbete entre alguns livros de uma série sem torná-lo válido para a série toda.",
   "help.codex.scope.series": "Série — defina codex-series; compartilhado entre os livros de uma série.",
-  "help.codex.pins": "Fixe o seu elenco principal: clique com o botão direito em um verbete (ou toque em ⋯) e escolha Fixar neste livro. Os verbetes fixados aparecem primeiro no grupo, com um alfinete, e vêm primeiro quando você digita [[ em Escrever. As fixações pertencem ao livro aberto, então um personagem da série pode estar fixado em um livro e não no seguinte. A caixa de busca também encontra o Papel de um personagem e o Tipo de um lugar ou item: digite “antag” para achar seus antagonistas.",
   "help.codex.appearsIn": "A lista “Aparece em” de cada verbete se atualiza sozinha: mostra todas as cenas cujo texto cita o verbete pelo nome ou por um apelido, mais qualquer cena que o vincule nos metadados (Personagens, Local, POV), em todas as categorias — então um verbete novo encontra suas cenas sem nenhuma etapa de marcação. Etiquetas preenchidas são cenas vinculadas (quem escreve pôs o verbete ali); etiquetas com contorno são menções só no texto (alguém fala dele). A linha de cada livro conta as duas, mais as cenas de POV.",
   "help.codex.places": "Os lugares se aninham: defina o campo Dentro de de um local como um mundo ou outro local, e a lista de Locais os mostra como uma árvore (Mundo › Região › Cidade). Em um mundo ou local, “Novo lugar dentro…” cria um já no lugar certo, com o mesmo escopo.",
   "help.codex.links": "Os links levam a algum lugar: clique em um nome em um campo de links (Relacionamentos, Aliados…) para abrir aquele verbete, ou na seta ao lado de uma escolha única como Dono. Ctrl/Cmd + clique abre a nota em uma nova aba. “Arquivos vinculados” lista aquilo a que a nota do verbete aponta fora do Codex (um canvas de moodboard, um PDF, uma nota de pesquisa), mais qualquer canvas que contenha a ficha do verbete. Adicione um link como [[Moodboard.canvas]] ao texto da nota ou a uma propriedade; um link para um canvas ou PDF precisa da extensão.",
@@ -76,18 +66,15 @@ export const help: Catalog = {
   "help.audit.tier.scene": "Cena — uma passada de 14 pontos por cena (salva no frontmatter de cada cena).",
   "help.audit.tier.prose": "Prosa — 32 verificações linha a linha, agrupadas.",
   "help.audit.customize": "Renomeie, reordene, oculte ou adicione verificações em Personalizar → Checklists de revisão.",
-  "help.audit.opening": "A passada por cena classifica cada abertura (Ação / Diálogo / Pensamento / Reflexão) automaticamente — corrija se o palpite estiver errado. Clique em uma cena para expandi-la e editar o checklist ali mesmo, ou vá até ela em Escrever.",
 
   // --- Topic: revise/todos ---
   "help.todos.title": "Como funciona o registro de revisões",
   "help.todos.intro": "Tudo o que falta revisar, numa lista agrupada por cena: os marcadores entre colchetes que você deixou enquanto escrevia e as decisões de revisão que você registrou pelo caminho. Use as etiquetas para filtrar por tipo de marcador ou de decisão.",
-  "help.todos.jump": "Clique em um marcador para ir direto àquele ponto em Escrever — ele pisca para você resolvê-lo rápido; edite a prosa para removê-lo e a lista se atualiza na próxima verificação.",
   "help.todos.decisions": "Decisões são as regras no nível da história (“daqui em diante, o irmão está morto”): registre uma com “Registrar uma decisão”, dê um tipo a ela e vincule-a a uma cena ou ao projeto inteiro. Marque-a como aplicada depois de fazer a mudança; clique no texto para editá-la. Para dúvidas de pesquisa e cenas que faltam, prefira um marcador [RESEARCH: ] ou [SCENE: ] — ele marca o ponto exato na prosa.",
 
   // --- Topic: search ---
   "help.search.title": "Como funciona a busca",
   "help.search.scope": "Busca de texto completo na prosa das suas cenas e nas sinopses. Escolha um escopo — esta versão, a história toda, a série ou o cofre inteiro — e refine com os filtros de metadados (status, POV, capítulo, linha de enredo, personagem).",
-  "help.search.results": "Os resultados são agrupados por cena. Clique em um resultado para ir direto a ele em Escrever, onde ele pisca para você encontrá-lo rápido. Um resultado na sinopse abre a cena sem piscar (a sinopse não faz parte do texto editável). Defina só um filtro, sem termo de busca, para listar todas as cenas que correspondem — um localizador estruturado rápido.",
   "help.search.matching": "A busca é literal (sem curingas nem regex), com as opções Diferenciar maiúsculas e Palavra inteira; cenas arquivadas só entram quando você marca “Incluir arquivados”.",
 
   // --- Topic: publish/compile ---
@@ -123,7 +110,6 @@ export const help: Catalog = {
 
   // --- Help index section: write ---
   "help.section.write.phase": "Escrever",
-  "help.section.write.summary": "O editor de manuscrito sem distrações e os marcadores de pendência.",
 
   // --- Help index section: codex ---
   "help.section.codex.phase": "Codex",
@@ -161,7 +147,6 @@ export const help: Catalog = {
   "help.section.data.phase": "Seus dados e backups",
   "help.section.data.summary": "Onde tudo fica guardado e como recuperar.",
   "help.data.storage": "Tudo o que o Inkswell guarda é texto simples. A prosa das cenas fica em notas comuns na pasta de cenas do projeto. Os dados de planejamento — beats, estrutura do esboço, metas, o registro de revisões, os checklists de auditoria, as configurações de compilação e de publicação — ficam no frontmatter da NOTA DE ÍNDICE DO PROJETO: a nota com o nome do seu projeto, ao lado das cenas. Os verbetes do Codex são notas comuns com uma chave codex. As configurações do plugin, o histórico de escrita, os sprints e a caixa de entrada de ideias ficam no data.json do plugin.",
-  "help.data.history": "O histórico de escrita conta as palavras que você digita no Obsidian — nos editores dele e no painel Escrever. Um arquivo que muda fora do Obsidian, ou que chega de outro dispositivo pela sincronização, só redefine o ponto de partida daquele arquivo; essas palavras nunca são registradas como escritas neste dispositivo.",
   "help.data.sync": "Para ver o histórico de todos os dispositivos junto, ative “Sincronizar o histórico de escrita entre dispositivos” nas Configurações. Cada dispositivo passa a manter uma pequena nota de registro, gravada automaticamente (com uma chave inkswell-log no frontmatter), na pasta “Writing log” da sua pasta base, e Acompanhar junta todas. Renomeie um dispositivo pela propriedade device dessa nota; se um dispositivo não existe mais, exclua a nota dele.",
   "help.data.recoveryHeading": "Se algo der errado",
   "help.data.fileRecovery": "A Recuperação de arquivos do Obsidian (Configurações → Recuperação de arquivos → Visualizar) guarda instantâneos periódicos de toda nota que muda, inclusive as que o Inkswell grava. A busca dela procura pelos NOMES DOS ARQUIVOS: para os dados de planejamento, busque o nome do seu projeto e abra os instantâneos da nota de índice; para a prosa, busque o nome da cena.",
@@ -185,7 +170,6 @@ export const help: Catalog = {
   "welcome.phase.plan.name": "Planejar",
   "welcome.phase.plan.blurb": "Visão geral, folha de beats e estrutura da história.",
   "welcome.phase.write.name": "Escrever",
-  "welcome.phase.write.blurb": "Editor sem distrações, com marcadores de pendência.",
   "welcome.phase.revise.name": "Revisar",
   "welcome.phase.revise.blurb": "Auditoria, registro de decisões e varreduras.",
   "welcome.phase.publish.name": "Publicar",

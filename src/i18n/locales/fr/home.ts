@@ -294,7 +294,6 @@ export const home: Catalog = {
   // --- Scenes → edit dialog and inspector (edit-scene-modal.ts, scene-inspector.ts)
   "scene.edit.heading": "Modifier la scène — {name}",
   "scene.openInTab": "Ouvrir dans un onglet",
-  "scene.edit.openInWrite": "Ouvrir dans Écrire",
   "scene.inspector.label": "Scène",
   "scene.inspector.empty": "Ouvrez une scène pour modifier ses détails.",
   "scene.inspector.audit": "Audit de révision",

@@ -1,14 +1,4 @@
-/**
- * Shared row renderers for revision work — the ONE place a to-do marker row or
- * a decision row is built. Consumed by the merged Revise → Revision log panel and the
- * Write → Revision sidebar, so the two surfaces can't drift apart.
- *
- * Marker rows are jump-only (resolve one by editing the prose in Write).
- * Decision rows are interactive: checkbox = applied/reopen, click text = edit
- * in the modal, row menu = Edit…/Delete. Persistence is an injected callback —
- * the hosting surface decides how a write is followed up (e.g. the Revise
- * panel marks it as a self-write for the host's soft-refresh path).
- */
+/** Shared revision log and companion rows for markers and decisions. */
 
 import { App, Menu } from "obsidian";
 import { MessageKey, t } from "../i18n";
@@ -27,7 +17,7 @@ const PRIORITY_LABEL: Record<RevisionPriority, MessageKey> = {
   high: "revision.priority.high",
 };
 
-/** Jump into the Write editor at a marker's body offsets. */
+/** Jump to a passage within a scene body. */
 export type MarkerJump = (path: string, from: number, to: number, verify?: string) => void;
 
 export interface DecisionRowContext {

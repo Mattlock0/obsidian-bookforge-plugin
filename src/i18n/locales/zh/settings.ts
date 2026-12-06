@@ -9,16 +9,12 @@ export const settings: Catalog = {
   "settings.customize.button": "打开自定义",
   "settings.defaultCompileFormat.name": "默认编译格式",
   "settings.defaultCompileFormat.desc": "打开编译对话框时预先选中的格式。",
-  "settings.showWordCounts.name": "显示字数",
-  "settings.showWordCounts.desc": "在项目浏览器中显示每个场景和每个项目的字数。",
   "settings.hideArchived.name": "在系列中隐藏已归档的书",
   "settings.hideArchived.desc":
     "已归档的书会离开系列书架和主页上的系列封面，归入“已归档”分区下对应的系列名中，适合发表后就归档的短篇小说。关闭时，已归档的书仍留在系列书架上，以淡色显示。",
   "settings.syncHistory.name": "跨设备同步写作记录",
   "settings.syncHistory.desc":
     "字数在你打字的设备上统计。开启后，每台设备会在基础文件夹的“Writing log”文件夹中保存一份小型日志笔记，并在追踪中合并，因此连续天数和总计会包含所有设备。这些笔记由你仓库自身的同步方式（Obsidian Sync、iCloud 等）同步。",
-  "settings.sceneHeadingLevel.name": "场景标题级别",
-  "settings.sceneHeadingLevel.desc": "可选编译步骤“在前面加标题”所用的标题级别（1–6）。",
 
   // --- Settings → Manuscript -------------------------------------------------
   "settings.manuscript.heading": "书稿",
@@ -39,31 +35,6 @@ export const settings: Catalog = {
   "settings.interfaceLanguage.auto": "与 Obsidian 相同",
   "settings.interfaceLanguage.draft": "{name}（草稿，欢迎帮助审校）",
   "settings.interfaceLanguage.applied": "语言已更改。命令名称、此设置页和手机标签栏会在重启 Obsidian 后切换。",
-  "settings.companionSceneTarget.name": "从侧边栏打开场景的位置",
-  "settings.companionSceneTarget.desc":
-    "在侧栏面板中点击场景时在哪里打开。按住 Ctrl/Cmd 点击始终在新标签页中打开。",
-  "settings.companionSceneTarget.write": "Inkswell 写作",
-  "settings.companionSceneTarget.tab": "普通标签页",
-
-  // --- Settings → Write editor -----------------------------------------------
-  "settings.writeEditor.heading": "写作编辑器",
-  "settings.typewriterMode.name": "打字机模式",
-  "settings.typewriterMode.desc":
-    "让你正在输入的那一行在写作编辑器中保持垂直居中，视线不必移动。鼠标点击不会重新居中。也可以使用命令“切换打字机模式（写作编辑器）”。",
-  "settings.manuscriptTypography.name": "书稿排版",
-  "settings.manuscriptTypography.desc":
-    "在写作编辑器中使用书籍式排版：段落首行缩进（标题或场景分隔后的第一段除外），标题居中。仅影响显示，你的文本不会改变。字体跟随 Obsidian 的“外观 → 文本字体”。",
-  "settings.smartDashes.name": "智能破折号",
-  "settings.smartDashes.desc":
-    "在写作编辑器中，输入 -- 会变成短破折号（–），再输入一个 - 会变成长破折号（—）。整行的短横线（---）不受影响。仅作用于 Inkswell 的写作编辑器，不影响 Obsidian 的笔记。",
-  "settings.smartQuotes.name": "智能引号",
-  "settings.smartQuotes.desc":
-    "在写作编辑器中输入的直引号会变成弯引号（“ ” 和 ‘ ’），撇号会变成 ’。代码和链接内不做替换。",
-  "settings.smartEllipsis.name": "智能省略号",
-  "settings.smartEllipsis.desc": "在写作编辑器中连续输入三个句点会变成省略号（…）。",
-  "settings.milestoneWords.name": "里程碑标签间隔…",
-  "settings.milestoneWords.desc":
-    "当场景的累计字数每超过这个数的整数倍时，在写作编辑器页边对应的行上放一个小标签（例如 500 → 在 500、1k、1.5k… 处标记）。0 = 关闭；最小值为 100。",
 
   // --- Settings → Goals & sprints --------------------------------------------
   "settings.goals.heading": "目标与冲刺",
@@ -153,9 +124,6 @@ export const settings: Catalog = {
   "feature.launch.desc": "预售时间线和上市追踪（发布 → 上市）。",
   "feature.prompts.label": "写作提示",
   "feature.prompts.desc": "写作工具栏上的写作提示/构思按钮。",
-  "feature.stream.label": "场景连读",
-  "feature.stream.desc":
-    "写作的连读视图：把一本书的所有场景当作一整页连续阅读和编辑。手机上不显示。",
   "feature.tracking.label": "追踪",
   "feature.tracking.desc":
     "字数目标、写作冲刺、状态栏计数器和追踪仪表盘。隐藏期间仍会记录字数，重新开启后可看到完整记录。",
@@ -208,7 +176,6 @@ export const settings: Catalog = {
   "customize.group.inkswell": "Inkswell",
   "customize.entry.codexTypes": "设定集类型与字段",
   "customize.entry.beatTemplates": "节拍模板",
-  "customize.entry.sceneTemplate": "场景模板",
   "customize.entry.sceneStatuses": "场景状态",
   "customize.entry.sceneFields": "场景检查器字段",
   "customize.entry.writingPrompts": "写作提示",
@@ -414,16 +381,6 @@ export const settings: Catalog = {
     "仅修改显示名称，模板 ID（以及使用它的所有项目）不变。",
 
   // --- Customize → Scene template ----------------------------------------------
-  "customize.sceneTemplate.using": "正在使用 Templates/Scene.md",
-  "customize.sceneTemplate.default": "默认（空场景）",
-  "customize.sceneTemplate.intro":
-    "Inkswell 创建的每个场景都以这篇笔记为起点：复制其属性和正文，并把 {{title}} 替换为场景名称。没有模板时，新场景为空。",
-  "customize.sceneTemplate.projectOwn":
-    "当前项目改用它自己的模板：{template}（其索引笔记上的 sceneTemplate 键）。",
-  "customize.sceneTemplate.card": "初始内容",
-  "customize.sceneTemplate.hint":
-    "{{title}} 会替换为场景名称。在这里写 status: 键可设置默认状态（否则新场景为 status: idea）；Inkswell 自动填入的梗概始终优先。",
-  "customize.sceneTemplate.none": "还没有模板笔记（{path}），新场景为空。",
 
   // --- Customize → Scene statuses ----------------------------------------------
   "customize.statuses.defaults": "构思 → 定稿（默认）",

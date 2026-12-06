@@ -2,7 +2,7 @@
 
 **A local-first writer's suite for longform fiction in [Obsidian](https://obsidian.md).** Plan, draft, track, revise, and prepare to publish with Inkswell. My goal is to build the best end-to-end plugin toolkit for writers, especially those working on large series longform projects.
 
-![Inkswell — Plan · Write · Track · Revise · Publish, all inside Obsidian](assets/hero.gif)
+![Inkswell — Plan · Draft · Track · Revise · Publish, all inside Obsidian](assets/hero.gif)
 
 ## Why Inkswell
 

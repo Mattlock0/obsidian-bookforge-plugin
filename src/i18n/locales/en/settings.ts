@@ -9,16 +9,12 @@ export const settings = {
   "settings.customize.button": "Open customize",
   "settings.defaultCompileFormat.name": "Default compile format",
   "settings.defaultCompileFormat.desc": "Format pre-selected when you open the compile dialog.",
-  "settings.showWordCounts.name": "Show word counts",
-  "settings.showWordCounts.desc": "Display per-scene and per-project word counts in the explorer.",
   "settings.hideArchived.name": "Hide archived books from their series",
   "settings.hideArchived.desc":
     "An archived book leaves its series shelf and the series covers on Home, and waits under its series name in the Archived section — handy for short stories you archive once they're out. When off, archived books stay on the series shelf, dimmed.",
   "settings.syncHistory.name": "Sync writing history across devices",
   "settings.syncHistory.desc":
     "Words are counted on the device where you type them. Turn this on to keep a small log note per device under your base folder's “Writing log” folder and merge them on Track, so streaks and totals include every device. Your vault's own sync (Obsidian Sync, iCloud, …) carries the notes.",
-  "settings.sceneHeadingLevel.name": "Scene heading level",
-  "settings.sceneHeadingLevel.desc": "Heading level (1–6) for the optional 'prepend title' compile step.",
 
   // --- Settings → Manuscript -------------------------------------------------
   "settings.manuscript.heading": "Manuscript",
@@ -39,31 +35,6 @@ export const settings = {
   "settings.interfaceLanguage.auto": "Same as Obsidian",
   "settings.interfaceLanguage.draft": "{name} (draft — help review)",
   "settings.interfaceLanguage.applied": "Language changed. Command names, this settings tab, and the phone tab bar switch after you restart Obsidian.",
-  "settings.companionSceneTarget.name": "Open scenes from the sidebar in",
-  "settings.companionSceneTarget.desc":
-    "Where a scene opens when you click it in a sidebar companion. Ctrl/Cmd-click always opens a new tab.",
-  "settings.companionSceneTarget.write": "Inkswell Write",
-  "settings.companionSceneTarget.tab": "A regular tab",
-
-  // --- Settings → Write editor -----------------------------------------------
-  "settings.writeEditor.heading": "Write editor",
-  "settings.typewriterMode.name": "Typewriter mode",
-  "settings.typewriterMode.desc":
-    "Keep the line you're typing on vertically centered in the Write editor, so your eyes stay in one place. Mouse clicks don't recenter. Also available as the command “Toggle typewriter mode (Write editor)”.",
-  "settings.manuscriptTypography.name": "Manuscript typography",
-  "settings.manuscriptTypography.desc":
-    "Book-style layout in the Write editor: paragraphs get a first-line indent (except the first paragraph after a heading or scene break), and headings are centered. Purely visual — your text is unchanged. The font follows Obsidian's Appearance → Text font.",
-  "settings.smartDashes.name": "Smart dashes",
-  "settings.smartDashes.desc":
-    "In the Write editor, typing -- becomes an en dash (–) and a third - makes an em dash (—). A line of dashes (---) is left alone. Applies only to Inkswell's Write editor, not Obsidian's notes.",
-  "settings.smartQuotes.name": "Smart quotes",
-  "settings.smartQuotes.desc":
-    "Straight quotes typed in the Write editor become curly quotes (“ ” and ‘ ’); apostrophes become ’. Skipped inside code and links.",
-  "settings.smartEllipsis.name": "Smart ellipsis",
-  "settings.smartEllipsis.desc": "Three periods typed in the Write editor become an ellipsis (…).",
-  "settings.milestoneWords.name": "Milestone tags every…",
-  "settings.milestoneWords.desc":
-    "Put a small tag in the Write editor's margin on the line where the scene's running word count passes each multiple of this number (e.g. 500 → tags at 500, 1k, 1.5k…). 0 = off; minimum 100.",
 
   // --- Settings → Goals & sprints --------------------------------------------
   "settings.goals.heading": "Goals & sprints",
@@ -153,9 +124,6 @@ export const settings = {
   "feature.launch.desc": "The pre-order timeline and launch trackers (Publish → Launch).",
   "feature.prompts.label": "Writing prompts",
   "feature.prompts.desc": "The writing-prompt / ideation button on the Write toolbar.",
-  "feature.stream.label": "Scene stream",
-  "feature.stream.desc":
-    "Write's Stream view: read and edit a book's scenes as one continuous page. Not shown on phones.",
   "feature.tracking.label": "Tracking",
   "feature.tracking.desc":
     "Word goals, writing sprints, the status-bar counter, and the Track dashboard. Words are still logged while hidden, so turning it back on shows the full history.",
@@ -208,7 +176,6 @@ export const settings = {
   "customize.group.inkswell": "Inkswell",
   "customize.entry.codexTypes": "Codex types & fields",
   "customize.entry.beatTemplates": "Beat templates",
-  "customize.entry.sceneTemplate": "Scene template",
   "customize.entry.sceneStatuses": "Scene statuses",
   "customize.entry.sceneFields": "Scene inspector fields",
   "customize.entry.writingPrompts": "Writing prompts",
@@ -414,16 +381,6 @@ export const settings = {
     "Display name only — the template id (and every project using it) is unchanged.",
 
   // --- Customize → Scene template ----------------------------------------------
-  "customize.sceneTemplate.using": "Using Templates/Scene.md",
-  "customize.sceneTemplate.default": "Default (empty scene)",
-  "customize.sceneTemplate.intro":
-    "Every scene Inkswell creates starts from this note: its frontmatter and body are copied in and {{title}} becomes the scene's name. Without one, new scenes start empty.",
-  "customize.sceneTemplate.projectOwn":
-    "The active project uses its own template instead: {template} (the sceneTemplate key on its index note).",
-  "customize.sceneTemplate.card": "Starter content",
-  "customize.sceneTemplate.hint":
-    "{{title}} becomes the scene's name. A status: key here sets the default status (otherwise new scenes get status: idea); a synopsis Inkswell seeds itself always wins.",
-  "customize.sceneTemplate.none": "No template note yet ({path}) — new scenes start empty.",
 
   // --- Customize → Scene statuses ----------------------------------------------
   "customize.statuses.defaults": "Idea → Final (defaults)",

@@ -292,7 +292,6 @@ export const home = {
   // --- Scenes → edit dialog and inspector (edit-scene-modal.ts, scene-inspector.ts)
   "scene.edit.heading": "Edit scene — {name}",
   "scene.openInTab": "Open in tab",
-  "scene.edit.openInWrite": "Open in Write",
   "scene.inspector.label": "Scene",
   "scene.inspector.empty": "Open a scene to edit its details.",
   "scene.inspector.audit": "Revision audit",

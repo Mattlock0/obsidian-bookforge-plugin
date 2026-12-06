@@ -19,6 +19,7 @@ time the version bump renames that section to the new version and date.
 - Use rebindable commands in the native editor to insert markers, capture revisions, and look up Codex entries. Revision entries can jump back to the selected passage.
 
 ### Removed
+- Removed the retired editor’s command aliases, formatting commands, and stored preference definitions. Previous chapter and Next chapter have new command IDs.
 - Removed Write and Stream, including their editor-specific preferences. Old Write workspaces open Plan. Scene creation no longer applies Inkswell templates, and existing notes are preserved.
 - Inkswell hides a page’s sub-tab bar when only one sub-tab is enabled, such as Compile in Publish or Revision log in Revise.
 

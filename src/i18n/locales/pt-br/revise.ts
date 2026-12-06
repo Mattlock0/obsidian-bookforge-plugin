@@ -63,8 +63,6 @@ export const revise: Catalog = {
   "audit.style.needEntry": "Adicione pelo menos um item à folha de estilo primeiro.",
   "audit.style.scanning": "Verificando…",
   "audit.style.none": "Nenhum desvio de estilo encontrado.",
-  "audit.style.open": "Abrir “{title}” em Escrever",
-  "audit.style.goLine": "Ir para a linha {line} em Escrever",
   "audit.style.saveFailed": "Não foi possível salvar a folha de estilo.",
   "audit.style.group": "{title} ({count})",
 
@@ -214,12 +212,9 @@ export const revise: Catalog = {
 
   // --- Revise → Revision log panel (src/revisions/work-panel.ts) ------------
   "revise.work.noProjects": "Nenhum projeto encontrado.",
-  "revise.work.intro":
-    "Tudo o que falta revisar — marcadores no texto ({todo}, {research}, …) e decisões registradas, agrupados por cena. Clique em um marcador para ir até ele em Escrever; marque uma decisão depois de aplicá-la.",
   "revise.work.chip": "{label} ({count})",
   "revise.work.empty": "Nada para revisar ainda. Deixe um marcador {todo} enquanto escreve, ou registre uma decisão para resolver depois.",
   "revise.work.noMatch": "Nada corresponde a este filtro.",
-  "revise.work.openInWrite": "Abrir “{title}” em Escrever",
 
   // --- Customize → Revision checklists ---------------------------------------
   "customize.revision.defaults": "História {story} · Capítulo {chapter} · Cena {scene} · Prosa {prose} (padrão)",

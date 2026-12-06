@@ -21,7 +21,6 @@ Machine-drafted glossary for reviewers. Change a term here and everywhere in thi
 |---------|------|
 | Home | 主页 (phone tab "Scenes" = 场景) |
 | Plan | 规划 |
-| Write | 写作 |
 | Revise | 修订 |
 | Publish | 发布 |
 | Codex | 设定集 |
@@ -90,7 +89,6 @@ Sub-tabs: Overview 概览 · Beats 节拍 · Structure 结构 (Tree 树状 / Boa
 | next-up note | 下次写作便条 | label "Next up:" = 下次写： |
 | ideas inbox | 灵感 / 收集箱 | capture = 记录 |
 | writing prompt | 写作提示 | |
-| typewriter mode / focus mode | 打字机模式 / 专注模式 | |
 | ARC / ARC reader | 试读本 / 试读读者 | |
 | pre-order | 预售 | |
 | launch planner | 上市规划 | |

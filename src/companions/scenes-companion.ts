@@ -1,10 +1,4 @@
-/**
- * Scenes companion (left sidebar by default; #53): the book's Act › Chapter ›
- * Scene outline for jumping around while you write, Longform-style. A click
- * opens the scene in Write or a normal tab (Settings → "Open scenes from the
- * sidebar in"), Ctrl/Cmd-click always a new tab, right-click the shared scene
- * menu. Reordering stays in Plan → Structure.
- */
+/** Navigable manuscript outline in the sidebar. */
 
 import { Menu, TFile, WorkspaceLeaf } from "obsidian";
 import type InkswellPlugin from "../../main";
