@@ -28,6 +28,7 @@ CLAUDE.md
 # obsidian notes surfaced via junction (DKB owns these)
 /docs/*
 !/docs/agents/
+!/docs/adr/
 
 # test artifacts
 coverage/
