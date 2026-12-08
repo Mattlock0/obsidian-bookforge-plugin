@@ -106,6 +106,7 @@ import { TodosCompanionView } from "./src/companions/todos-companion";
 import { TrackCompanionView } from "./src/companions/track-companion";
 import { CurrentScene } from "./src/scenes/current-scene";
 import { MarkerPicker, SceneHighlight, ScenePlaces, navigateScene, openSceneNote } from "./src/scenes/native-editor";
+import { queryContinuityFromScene, updateContinuityFromScene } from "./src/continuity/ui";
 import { EditorPlaces } from "./src/views/editor-place";
 import { quickCodexFromEditor } from "./src/scenes/native-quick-codex";
 import { wikilinkAt } from "./src/lib/wikilinks";
@@ -521,6 +522,14 @@ export default class InkswellPlugin extends Plugin {
       });
     }
     this.addManuscriptCommand("insert-todo", t("app.command.insertTodo"), (view) => new MarkerPicker(this, view).open());
+    this.addManuscriptCommand("update-continuity-stream", t("continuity.update"), (_view, file) => {
+      const context = this.store.findSceneByPath(file.path);
+      if (context) updateContinuityFromScene(this.app, context.project, file.path);
+    });
+    this.addManuscriptCommand("query-continuity-stream", t("continuity.query"), (_view, file) => {
+      const context = this.store.findSceneByPath(file.path);
+      if (context) queryContinuityFromScene(this.app, context.project, file.path);
+    });
     this.addManuscriptCommand("quick-codex", t("app.command.quickCodex"), (view) => quickCodexFromEditor(this, view));
     let prompt: PromptModalResult = { text: "", phase: "draft", category: null };
     this.addManuscriptCommand("writing-prompt", t("write.prompt.button"), (_view, file) => {

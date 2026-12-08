@@ -123,9 +123,9 @@ export function lowerInSentence(s: string): string {
 }
 
 /** Locale-aware number formatting (grouping separators, digits). */
-export function formatNumber(n: number): string {
+export function formatNumber(n: number, options?: Intl.NumberFormatOptions): string {
   try {
-    return new Intl.NumberFormat(localeCode).format(n);
+    return new Intl.NumberFormat(localeCode, options).format(n);
   } catch {
     return String(n);
   }

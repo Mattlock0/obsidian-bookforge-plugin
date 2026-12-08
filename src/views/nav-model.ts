@@ -117,9 +117,9 @@ export const DESTINATIONS: Destination[] = [
       { id: "overview", labelKey: "nav.tab.overview" },
       { id: "beats", labelKey: "nav.tab.beats", feature: "beats" },
       { id: "structure", labelKey: "nav.tab.structure" },
+      { id: "continuity", labelKey: "nav.tab.continuity" },
     ],
-    phone: { slot: "more", order: 5 },
-    phoneRedirect: true,
+    phone: { slot: "more", order: 5, labelKey: "nav.tab.continuity", subtab: "continuity" },
   }),
   destination({
     id: "revise",

@@ -24,10 +24,11 @@ describe("nav model", () => {
 
   it("splits the More sheet into usable rows then redirected ones", () => {
     const { usable, redirected } = phoneMoreDestinations();
-    expect(usable.map((d) => d.id)).toEqual(["track", "revise", "help", "search"]);
-    expect(redirected.map((d) => d.id)).toEqual(["plan", "publish", "customize"]);
+    expect(usable.map((d) => d.id)).toEqual(["track", "revise", "help", "search", "plan"]);
+    expect(redirected.map((d) => d.id)).toEqual(["publish", "customize"]);
     // Revise's sheet row jumps straight to the phone-usable Todos slice.
     expect(usable.find((d) => d.id === "revise")?.phone?.subtab).toBe("todos");
+    expect(usable.find((d) => d.id === "plan")?.phone?.subtab).toBe("continuity");
   });
 
   it("highlights the owning bar tab, falling back to More", () => {
@@ -38,7 +39,7 @@ describe("nav model", () => {
   });
 
   it("derives the redirect set from destination flags", () => {
-    expect([...PHONE_REDIRECTED].sort()).toEqual(["customize", "plan", "publish"]);
+    expect([...PHONE_REDIRECTED].sort()).toEqual(["customize", "publish"]);
   });
 
   it("gates the whole Track destination on the tracking feature; everything else is core", () => {
@@ -77,9 +78,9 @@ describe("nav model", () => {
     expect(runs).toEqual(RAIL_GROUP_ORDER);
   });
 
-  it("gives Plan three sub-tabs: Overview, Beats, Structure", () => {
+  it("includes Continuity in Plan alongside Overview, Beats and Structure", () => {
     const plan = DESTINATIONS.find((d) => d.id === "plan");
-    expect(plan?.subtabs?.map((s) => s.id)).toEqual(["overview", "beats", "structure"]);
+    expect(plan?.subtabs?.map((s) => s.id)).toEqual(["overview", "beats", "structure", "continuity"]);
   });
 
   it("tags optional sub-tabs with their feature id and leaves core ones untagged", () => {

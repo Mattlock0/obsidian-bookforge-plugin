@@ -26,8 +26,8 @@ describe("featureEnabled", () => {
 
 describe("enabledSubtabs", () => {
   it("keeps core tabs and drops the disabled optional ones", () => {
-    expect(enabledSubtabs(plan, []).map((s) => s.id)).toEqual(["overview", "beats", "structure"]);
-    expect(enabledSubtabs(plan, ["beats"]).map((s) => s.id)).toEqual(["overview", "structure"]);
+    expect(enabledSubtabs(plan, []).map((s) => s.id)).toEqual(["overview", "beats", "structure", "continuity"]);
+    expect(enabledSubtabs(plan, ["beats"]).map((s) => s.id)).toEqual(["overview", "structure", "continuity"]);
     // Core tabs (no feature) are never dropped.
     expect(enabledSubtabs(revise, ["audit", "analysis"]).map((s) => s.id)).toEqual(["todos"]);
     expect(enabledSubtabs(publish, ["checklist", "launch"]).map((s) => s.id)).toEqual(["compile"]);

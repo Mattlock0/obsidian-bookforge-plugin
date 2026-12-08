@@ -16,13 +16,13 @@ import {
   TAbstractFile,
   TFile,
   TFolder,
-  normalizePath,
   parseYaml,
 } from "obsidian";
 import { t } from "../i18n";
 import { tryFileOp } from "../lib/notify";
 import { parseDraft } from "./draft-serialization";
 import { renameSceneInIndex } from "./index-writer";
+import { sceneFolderPath, sceneNotePath } from "./scene-paths";
 import { consumeExpectedRename, planSceneRename } from "./rename-heal";
 import {
   Draft,
@@ -396,16 +396,11 @@ export class ProjectStore extends Component {
 
   /** Resolve the scene folder relative to the index note's folder. */
   resolveSceneFolder(indexFile: TFile, sceneFolder: string): string {
-    const base = indexFile.parent ? indexFile.parent.path : "";
-    const rel = (sceneFolder || "/").replace(/^\/+/, "").replace(/\/+$/, "");
-    if (!rel) return base || "/";
-    return normalizePath(base ? `${base}/${rel}` : rel);
+    return sceneFolderPath(indexFile, sceneFolder);
   }
 
   private resolveScenePath(folderPath: string, title: string): string | null {
-    const candidate = normalizePath(
-      folderPath === "/" ? `${title}.md` : `${folderPath}/${title}.md`
-    );
+    const candidate = sceneNotePath(folderPath, title);
     const file = this.app.vault.getAbstractFileByPath(candidate);
     return file instanceof TFile ? file.path : null;
   }

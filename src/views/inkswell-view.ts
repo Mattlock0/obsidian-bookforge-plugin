@@ -33,6 +33,8 @@ import { CodexPanel } from "../codex/codex-panel";
 import { AnalysisPanel } from "../insight/analysis-panel";
 import { BeatPanel } from "../outliner/beat-panel";
 import { OverviewPanel } from "../plan/overview-panel";
+import { ContinuityPanel } from "../continuity/ui";
+import { resolveActive } from "../projects/active-project";
 import { StructurePanel, StructureView } from "../plan/structure-panel";
 import { ProjectStats } from "../projects/project-stats";
 import { ProjectStore } from "../projects/project-store";
@@ -86,6 +88,7 @@ export class InkswellView extends ItemView {
   private plugin: InkswellPlugin;
   private explorer: ExplorerPanel;
   private overview: OverviewPanel;
+  private continuity: ContinuityPanel;
   private beats: BeatPanel;
   private structure: StructurePanel;
   private codex: CodexPanel;
@@ -153,6 +156,7 @@ export class InkswellView extends ItemView {
       else this.updateInspector();
     });
     this.overview = new OverviewPanel(this.app, plugin, store, plugin.activeProject);
+    this.continuity = new ContinuityPanel(this.app);
     this.beats = new BeatPanel(this.app, plugin, store, plugin.activeProject);
     this.structure = new StructurePanel(this.app, plugin, store, plugin.activeProject);
     this.codex = new CodexPanel(this.app, plugin);
@@ -545,6 +549,7 @@ export class InkswellView extends ItemView {
     // effectiveSubtab (not the raw remembered value) so a remembered subtab
     // that's been disabled or removed can't strand the phone on a redirect.
     if (mode === "revise") return this.effectiveSubtab("revise") !== "todos";
+    if (mode === "plan") return this.effectiveSubtab("plan") !== "continuity";
     return false;
   }
 
@@ -1124,6 +1129,9 @@ export class InkswellView extends ItemView {
         const sub = this.effectiveSubtab("plan") ?? "overview";
         if (sub === "beats") this.beats.render(panel);
         else if (sub === "structure") this.structure.render(panel);
+        else if (sub === "continuity") {
+          this.continuity.render(panel, resolveActive(this.plugin.store.getProjects(), this.plugin.activeProject.get()));
+        }
         else this.overview.render(panel);
         break;
       }

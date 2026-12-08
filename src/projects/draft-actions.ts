@@ -12,8 +12,9 @@ import { t, tp } from "../i18n";
 import { tryFileOp } from "../lib/notify";
 import { confirmDelete } from "../scenes/scene-actions";
 import { DraftDeletePlan, planDraftCopy, planDraftDelete } from "./draft-plan";
-import { persistDraft, persistDraftCreated, updateDraftFields } from "./index-writer";
+import { persistDraft, persistDraftCreated, rebindCopiedContinuity, updateDraftFields } from "./index-writer";
 import { Project } from "./types";
+import { continuitySceneRef } from "../continuity/model";
 
 /** Create a folder and any missing ancestors (mkdir -p), swallowing races. */
 async function ensureFolderDeep(app: App, path: string): Promise<void> {
@@ -76,14 +77,17 @@ export async function createDraft(
       const f = app.vault.getAbstractFileByPath(c.from);
       if (f instanceof TFile) await app.vault.create(c.to, await app.vault.read(f));
     }
+    await rebindCopiedContinuity(app, index, new Map(plan.sceneCopies.map(({ from, to }) => [
+      continuitySceneRef(plan.indexFrom, from), continuitySceneRef(plan.indexPath, to),
+    ])));
 
     // First split: give the original a name so both drafts read clearly in the switcher.
     if (plan.renameOriginalTo) {
-      await persistDraft(app, sourceIndex, {
-        ...source.draft,
+      await updateDraftFields(app, sourceIndex, (current) => ({
+        ...current,
         draftTitle: plan.renameOriginalTo,
         titleInFrontmatter: true,
-      });
+      }));
       // The original must stay earlier than the copy, including on synced files.
       if (!source.inkswell?.draftCreated) {
         const originalCreated = Math.min(sourceIndex.stat.ctime, createdAt - 1);

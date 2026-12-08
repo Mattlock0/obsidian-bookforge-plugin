@@ -8,6 +8,9 @@
  */
 
 import { App, TFile } from "obsidian";
+import { continuitySceneRef, continuityStreams, editContinuity, remapContinuityScenes } from "../continuity/model";
+import type { ContinuityEdit, ContinuityStream } from "../continuity/model";
+import { sceneFolderPath, sceneNotePath } from "./scene-paths";
 import { asRecord } from "../lib/frontmatter";
 import { resolveCompileValue } from "../compile/config";
 import type { CompileConfig, OutputFormat } from "../compile/types";
@@ -159,8 +162,57 @@ export async function renameSceneInIndex(
     const chapters = Array.isArray(inkswell["chapters"]) ? (inkswell["chapters"] as StructureGroup[]) : undefined;
     const anchors = renameSceneInChapters(chapters, oldTitle, newTitle);
     if (anchors) inkswell["chapters"] = anchors;
-    if (next || anchors) fm["inkswell"] = inkswell;
+    if (draft?.format === "scenes" && inkswell["continuity"] !== undefined) {
+      const paths = new Map([
+        [
+          continuitySceneRef(indexFile.path, continuityPath(indexFile, draft.sceneFolder, oldTitle)),
+          continuitySceneRef(indexFile.path, continuityPath(indexFile, draft.sceneFolder, newTitle)),
+        ],
+      ]);
+      writeContinuity(fm, inkswell, remapContinuityScenes(continuityStreams(inkswell["continuity"]), paths));
+    } else if (next || anchors) fm["inkswell"] = inkswell;
   });
+}
+
+/** Validate manuscript membership from current frontmatter and write one keyed change. */
+export async function updateContinuity(app: App, indexFile: TFile, edit: ContinuityEdit): Promise<boolean> {
+  let changed = false;
+  await app.fileManager.processFrontMatter(indexFile, (fm: Record<string, unknown>) => {
+    const draft = currentDraft(fm, indexFile);
+    if (!draft) return;
+    const candidates = draft.format === "single" ? [indexFile.path] :
+      draft.scenes.map((scene) => continuityPath(indexFile, draft.sceneFolder, scene.title));
+    const active = new Set(candidates
+      .filter((path) => app.vault.getAbstractFileByPath(path) instanceof TFile)
+      .map((path) => continuitySceneRef(indexFile.path, path)));
+    const inkswell = { ...asRecord(fm["inkswell"]) };
+    const next = editContinuity(continuityStreams(inkswell["continuity"]), edit, active);
+    if (!next) return;
+    writeContinuity(fm, inkswell, next);
+    changed = true;
+  });
+  return changed;
+}
+
+/** Rebind the copied history to the scene files belonging to the new draft. */
+export async function rebindCopiedContinuity(
+  app: App, indexFile: TFile, paths: ReadonlyMap<string, string>
+): Promise<void> {
+  if (![...paths].some(([from, to]) => from !== to)) return;
+  await updateInkswellKey(app, indexFile, "continuity", (raw) =>
+    raw === undefined ? undefined : remapContinuityScenes(continuityStreams(raw), paths)
+  );
+}
+
+function continuityPath(indexFile: TFile, sceneFolder: string, title: string): string {
+  return sceneNotePath(sceneFolderPath(indexFile, sceneFolder), title);
+}
+
+function writeContinuity(fm: Record<string, unknown>, inkswell: Record<string, unknown>, streams: ContinuityStream[]): void {
+  if (streams.length) inkswell["continuity"] = streams;
+  else delete inkswell["continuity"];
+  if (Object.keys(inkswell).length) fm["inkswell"] = inkswell;
+  else delete fm["inkswell"];
 }
 
 /**
