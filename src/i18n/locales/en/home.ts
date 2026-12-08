@@ -270,9 +270,6 @@ export const home = {
   "scene.audit.ifRemovedPlaceholder": "What later scenes break if this one is cut?",
   "scene.audit.opening": "Opening",
   "scene.audit.auto": "— auto —",
-  "scene.audit.arc": "Character arc",
-  "scene.audit.arcInternal": "internal / flaw",
-  "scene.audit.arcExternal": "external / problem",
   "scene.audit.note": "Revision note",
   "scene.audit.notePlaceholder": "What this scene needs in revision…",
 

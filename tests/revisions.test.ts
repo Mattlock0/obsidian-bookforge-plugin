@@ -87,20 +87,26 @@ describe("type & priority (B4)", () => {
     expect(decisionType(d("2", { type: "plot-hole" }))).toBe("plot-hole");
   });
 
-  it("filters by type (absent = continuity) and priority", () => {
+  it("filters explicit and untyped Consistency decisions together", () => {
     const list = [
       d("1"),
       d("2", { type: "research" }),
       d("3", { type: "plot-hole", priority: "high" }),
+      d("4", { type: "continuity" }),
     ];
-    expect(filterDecisions(list, { type: "continuity" }).map((x) => x.id)).toEqual(["1"]);
+    expect(filterDecisions(list, { type: "continuity" }).map((x) => x.id)).toEqual(["1", "4"]);
     expect(filterDecisions(list, { type: "research" }).map((x) => x.id)).toEqual(["2"]);
     expect(filterDecisions(list, { priority: "high" }).map((x) => x.id)).toEqual(["3"]);
   });
 
-  it("counts by type with old (untyped) entries bucketed as continuity", () => {
-    const counts = countByType([d("1"), d("2", { type: "rewrite" }), d("3", { type: "rewrite" })]);
-    expect(counts.continuity).toBe(1);
+  it("counts explicit and untyped Consistency decisions together", () => {
+    const counts = countByType([
+      d("1"),
+      d("2", { type: "rewrite" }),
+      d("3", { type: "rewrite" }),
+      d("4", { type: "continuity" }),
+    ]);
+    expect(counts.continuity).toBe(2);
     expect(counts.rewrite).toBe(2);
     expect(counts["plot-hole"]).toBe(0);
   });
@@ -113,6 +119,15 @@ describe("type & priority (B4)", () => {
 });
 
 describe("typeChoices", () => {
+  it("offers Consistency by default and labels explicit and absent legacy types identically", () => {
+    const defaultChoice = { id: "continuity", label: "Consistency" };
+    expect(typeChoices()[0]).toMatchObject(defaultChoice);
+    for (const decision of [d("1"), d("2", { type: "continuity" })]) {
+      const selected = typeChoices(decision.type).find((choice) => choice.id === decisionType(decision));
+      expect(selected).toMatchObject(defaultChoice);
+    }
+  });
+
   it("offers only the four core types for new decisions, in order", () => {
     expect(typeChoices().map((t) => t.id)).toEqual([
       "continuity",

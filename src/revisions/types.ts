@@ -15,9 +15,8 @@ import { MessageKey, t } from "../i18n";
 export type RevisionStatus = "pending" | "applied";
 
 /**
- * Category of a logged item. "continuity" is the classic invisible-revision
- * decision ("from now on X is true") and the default when unset, so existing
- * entries (which have no `type`) read as continuity decisions.
+ * Category of a logged item. "continuity" is the stored id for Consistency,
+ * the classic invisible-revision decision ("from now on X is true").
  */
 export type RevisionType =
   | "continuity"
@@ -26,6 +25,9 @@ export type RevisionType =
   | "character"
   | "research"
   | "new-scene";
+
+/** New decisions and entries with no stored type default to Consistency. */
+export const DEFAULT_REVISION_TYPE = "continuity" satisfies RevisionType;
 
 export type RevisionPriority = "low" | "med" | "high";
 
@@ -57,7 +59,7 @@ export const REVISION_TYPES: { id: RevisionType; label: string }[] = [
  * enum values are never removed) — they render, filter, and edit normally.
  */
 export const OFFERED_REVISION_TYPES: RevisionType[] = [
-  "continuity",
+  DEFAULT_REVISION_TYPE,
   "plot-hole",
   "character",
   "rewrite",

@@ -6,14 +6,11 @@
  *
  * Storage: the 14 scene checkpoints live under a single nested object key
  * `revScene` (only ticked checks are stored), plus a freeform `revSceneNote`.
- * Cleared checks/notes are deleted so nothing lingers in frontmatter. Arc data
- * (`revArc`) is a list of `{character: "[[link]]", internal, external}` so it
- * follows character renames; see arc.ts for the (de)serialization.
+ * Cleared checks/notes are deleted. Legacy `revArc` fields are left untouched.
  */
 
 import type { App, TFile } from "obsidian";
 import { asRecord } from "../lib/frontmatter";
-import { ArcSnapshot, parseSceneArc, serializeSceneArc } from "./arc";
 import { OpeningType } from "./openings";
 
 const SCENE_KEY = "revScene";
@@ -21,7 +18,6 @@ const NOTE_KEY = "revSceneNote";
 const PURPOSE_KEY = "revPurpose";
 const VERDICT_KEY = "revVerdict";
 const OPENING_KEY = "revOpening";
-const ARC_KEY = "revArc";
 
 /** Lift-out test verdict: does this scene earn its place? */
 export type SceneVerdict = "keep" | "cut" | "merge";
@@ -41,8 +37,6 @@ export interface SceneAudit {
   verdict?: SceneVerdict;
   /** Manual override of the heuristic opening classification. */
   opening?: OpeningType;
-  /** Per-character arc snapshot (internal/external state) for this scene. */
-  arc: Record<string, ArcSnapshot>;
 }
 
 /** A patch for `writeSceneAudit`: any subset of fields to set/clear. */
@@ -52,8 +46,6 @@ export interface SceneAuditPatch {
   purpose?: string;
   verdict?: SceneVerdict | "";
   opening?: OpeningType | "";
-  /** Per-character arc snapshots to merge; a null value clears that character. */
-  arc?: Record<string, ArcSnapshot | null>;
 }
 
 /** Read a scene's audit state from the metadata cache. */
@@ -80,8 +72,7 @@ export function readSceneAudit(app: App, file: TFile): SceneAudit {
     typeof rawOpening === "string" && (OPENINGS as string[]).includes(rawOpening)
       ? (rawOpening as OpeningType)
       : undefined;
-  const arc = parseSceneArc(fm[ARC_KEY]);
-  return { checks, note, purpose, verdict, opening, arc };
+  return { checks, note, purpose, verdict, opening };
 }
 
 /**
@@ -120,20 +111,6 @@ export async function writeSceneAudit(
     if (patch.opening !== undefined) {
       if (patch.opening) fm[OPENING_KEY] = patch.opening;
       else delete fm[OPENING_KEY];
-    }
-    if (patch.arc) {
-      // Read the current arc as a plain-name record, merge the patch, re-serialize
-      // to the wikilinked list form so renames stay rewriteable by Obsidian.
-      const cur = parseSceneArc(fm[ARC_KEY]);
-      for (const [name, snap] of Object.entries(patch.arc)) {
-        const internal = (snap?.internal ?? "").trim();
-        const external = (snap?.external ?? "").trim();
-        if (!snap || (!internal && !external)) delete cur[name];
-        else cur[name] = { ...(internal ? { internal } : {}), ...(external ? { external } : {}) };
-      }
-      const list = serializeSceneArc(cur);
-      if (list.length === 0) delete fm[ARC_KEY];
-      else fm[ARC_KEY] = list;
     }
   });
 }

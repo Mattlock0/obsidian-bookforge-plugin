@@ -490,23 +490,6 @@ export async function updateStyleEntries(
 }
 
 /**
- * Transform the tracked-arc character list against its CURRENT stored state.
- * The stored form is wikilinks; callers work in plain names — parse/serialize
- * are injected so this module stays free of codex imports.
- */
-export async function updateArcTracked(
-  app: App,
-  indexFile: TFile,
-  transform: (currentNames: string[]) => string[],
-  codec: { parse: (raw: unknown) => string[]; serialize: (names: string[]) => string[] }
-): Promise<void> {
-  await updateInkswellKey(app, indexFile, "arcTracked", (raw) => {
-    const next = transform(codec.parse(raw));
-    return next.length === 0 ? undefined : codec.serialize(next);
-  });
-}
-
-/**
  * Mutate the project's `inkswell.publishing` sub-object in place via `mutator`,
  * then write it back whole. Needed because `persistInkswellData` shallow-merges —
  * patching `{ publishing }` would replace the entire sub-object, so callers that

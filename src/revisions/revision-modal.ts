@@ -10,6 +10,7 @@ import { t } from "../i18n";
 import { Project } from "../projects/types";
 import { persistRevisions, upsertDecision } from "./revisions";
 import {
+  DEFAULT_REVISION_TYPE,
   RevisionDecision,
   RevisionPriority,
   RevisionType,
@@ -21,7 +22,7 @@ export class RevisionModal extends Modal {
   private project: Project;
   private sceneTitle: string | null;
   private text: string;
-  private type: RevisionType = "continuity";
+  private type: RevisionType = DEFAULT_REVISION_TYPE;
   private priority: RevisionPriority | "" = "";
   /** The decision being edited, or null when logging a new one. */
   private existing: RevisionDecision | null;
@@ -45,7 +46,7 @@ export class RevisionModal extends Modal {
       // the anchor dropdown (null = project-wide).
       this.sceneTitle = existing.scene;
       this.text = existing.text;
-      this.type = existing.type ?? "continuity";
+      this.type = existing.type ?? DEFAULT_REVISION_TYPE;
       this.priority = existing.priority ?? "";
     } else {
       this.sceneTitle = originalScene;

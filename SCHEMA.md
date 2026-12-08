@@ -69,7 +69,7 @@ Top-level keys written by the Revise → Audit toolkit. Source: `src/revisions/a
 | `revPurpose` | string | Lift-out test: "if removed, what breaks?" |
 | `revVerdict` | enum | `keep` · `cut` · `merge` |
 | `revOpening` | enum | `action` · `dialogue` · `thought` · `reflection` · `unknown` (manual override of the heuristic) |
-| `revArc` | list of `{character, internal?, external?}` | Per-character arc snapshots; `character` is a wikilink (rename-safe) |
+| `revArc` | list of `{character, internal?, external?}` | Retired per-character arc snapshots. Existing values are left untouched. |
 
 **Scene checkpoint IDs (14):** `startsRight` `described` `goalConflict` `shift` `purpose` `structure` `tension` `paced` `researched` `endsUncertain` `transitions` `narratorSwitch` `perspective` `consistent`
 
@@ -88,7 +88,7 @@ A single nested object under `inkswell`. All sub-keys optional. Source: `src/pro
 ### `inkswell.overview` — novel-level planning (Plan → Overview)
 Short, single-line planning fields: `logline` · `theme` · `genre` · `audience` (all strings) · `planningNote` (string, vault path) · `cover` (string, vault path to the cover image). Long-form planning prose does **not** live in frontmatter — it lives in the **planning note** (see below), and `planningNote` records that note's path once created. `cover` is shown on the Home focused-project hero card; an uploaded cover is copied into the project folder as `cover.<ext>`, a picked image is referenced in place.
 
-**Story-level, not per-draft:** `overview`, `goals`, `publishing`, and `series` (and `archived`, which is additionally written to every draft — see its entry) describe the *book*, so they're shared across all drafts of a story. They are read from and written to the story's **base draft** (the draft whose folder is an ancestor of its siblings — the copy origin), regardless of which draft is focused. A byte-copied new draft may carry an inherited stale copy in its own frontmatter; it's inert (never read) unless the base draft is deleted, in which case the next base's copy is used. **Known drift (per-draft on purpose, for now):** `beats`, `plotlines`, `styleSheet`, `arcTracked`, and `revisions` are byte-copied into a new draft and edited independently per draft — a restructure pass legitimately wants its own beat sheet/columns, but be aware edits in one draft don't appear in its siblings.
+**Story-level, not per-draft:** `overview`, `goals`, `publishing`, and `series` (and `archived`, which is additionally written to every draft — see its entry) describe the *book*, so they're shared across all drafts of a story. They are read from and written to the story's **base draft** (the draft whose folder is an ancestor of its siblings — the copy origin), regardless of which draft is focused. A byte-copied new draft may carry an inherited stale copy in its own frontmatter; it's inert (never read) unless the base draft is deleted, in which case the next base's copy is used. **Known drift (per-draft on purpose, for now):** `beats`, `plotlines`, `styleSheet`, and `revisions` are byte-copied into a new draft and edited independently per draft — a restructure pass legitimately wants its own beat sheet/columns, but be aware edits in one draft don't appear in its siblings.
 
 **The planning note** is an ordinary vault note (default `"<Title> — Plan.md"`, sibling of the index) holding the synopsis and outline prose under stable app-managed H2 sections: `## Synopsis` · `## Plot groundwork` · `## Act I` · `## Act II` · `## Act III`. It carries **no** `longform` key (so the store never mistakes it for a project) and is prose-only — outside this frontmatter contract, but listed here because `overview.planningNote` points at it. Source: `src/plan/planning-note.ts`, `src/plan/overview-panel.ts`. `planningNote` is a plain path (not a link), so Obsidian never rewrites it on a manual move — readers resolve it via `findPlanningNote` (stored path → default sibling → lone `* — Plan.md` sibling) and heal the pointer; **Rename project** (`src/projects/rename-plan.ts`) remaps it, `cover`, and `longform.sceneTemplate` explicitly.
 
@@ -134,7 +134,7 @@ Optional array of streams `{id, name, type, unit?, markers}`. `id` is stable acr
 Array of `{id, text, scene: string|null, status, created, type?, priority?, passage?}`.
 - `passage`: optional `{from, to, verify}` with UTF-16 offsets in the LF-normalized scene body and the quoted selection used to locate it after edits.
 - `status`: `pending` · `applied`
-- `type`: `continuity` (default if absent) · `plot-hole` · `rewrite` · `character` · `research` · `new-scene` — `research` and `new-scene` are **legacy as of 1.8**: still read, displayed, filtered, and preserved on edit, but no longer offered when logging a new decision (that work is directed to `[RESEARCH: ]` / `[SCENE: ]` prose markers)
+- `type`: `continuity` (displayed as **Consistency**, also the default if absent) · `plot-hole` · `rewrite` · `character` · `research` · `new-scene` — `research` and `new-scene` are **legacy as of 1.8**: still read, displayed, filtered, and preserved on edit, but no longer offered when logging a new decision (that work is directed to `[RESEARCH: ]` / `[SCENE: ]` prose markers)
 - `priority`: `low` · `med` · `high` — **legacy as of 1.8**: still read, displayed as a badge, and preserved on edit, but no longer offered when logging a decision (a rank never changes behavior in a prose-order revision pass)
 
 ### `inkswell.revisionChecklist` — project Story/Chapter/Page checklists
@@ -250,7 +250,6 @@ Body: one explanatory paragraph, then a fenced ```json block `{"daily": {…}, "
 
 ## Backward-compatibility allowances
 
-- **`revArc`** accepts both the current wikilinked-list form and a legacy plain-name-keyed object; always re-emitted as the wikilinked list.
-- **`arcTracked`** accepts plain names or wikilinks; always re-emitted as wikilinks.
-- **`revisions[].type`** absent in pre-1.0 entries reads as `continuity`.
+- **`revArc` / `arcTracked`** are retired. Existing scene snapshots and tracked characters are preserved as stored, including plain-name forms.
+- **`revisions[].type`** uses the stored id `continuity` for **Consistency**. Entries with an absent type appear as **Consistency** too.
 - **Sprint records** treat `elapsedSec` as optional (older records stored only `durationSec`).

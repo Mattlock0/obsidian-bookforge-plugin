@@ -12,7 +12,6 @@ export const revise = {
   "audit.section.prose": "Prose-level ({done}/{total})",
   "audit.section.scenes": "Scenes ({done}/{total} complete)",
   "audit.section.openings": "Scene openings",
-  "audit.section.arc": "Character arcs",
   "audit.section.roster": "Side-character roster",
   "audit.section.style": "Style sheet",
   "audit.notePlaceholder": "Add a note…",
@@ -28,19 +27,6 @@ export const revise = {
   "audit.openings.none": "No scenes to analyze.",
   "audit.openings.variety": "Good variety — no runs of repeated openings.",
   "audit.openings.run": "{count} scenes in a row open with {type} (scenes {from}–{to}).",
-  "audit.arc.track": "+ track character",
-  "audit.arc.empty":
-    "Track a character to chart their arc. Record per-scene internal/external state in the Scene Inspector (link the character to the scene first).",
-  "audit.arc.noData": "No data",
-  "audit.arc.transforms.one": "Transforms · {count} scene",
-  "audit.arc.transforms.other": "Transforms · {count} scenes",
-  "audit.arc.flat.one": "Flat · {count} scene",
-  "audit.arc.flat.other": "Flat · {count} scenes",
-  "audit.arc.cellNoData": "{title} — no data",
-  "audit.arc.flatStretch": "Flat stretch ({count} scenes): {list}",
-  "audit.arc.internal": "Internal: {text}",
-  "audit.arc.external": "External: {text}",
-  "audit.arc.saveFailed": "Couldn't save the tracked characters.",
   "audit.roster.empty": "No Codex characters yet. Add characters in the Codex to build a roster.",
   "audit.roster.intro":
     "Each side character should serve a function, have a goal + flaw, and a memorable trait. Edit fields in the Codex.",
@@ -162,7 +148,7 @@ export const revise = {
   "audit.styleKind.format": "Format",
 
   // --- Revision decisions: types (src/revisions/types.ts) -------------------
-  "revision.type.continuity": "Continuity",
+  "revision.type.continuity": "Consistency",
   "revision.type.plotHole": "Plot hole",
   "revision.type.rewrite": "Rewrite",
   "revision.type.character": "Character",

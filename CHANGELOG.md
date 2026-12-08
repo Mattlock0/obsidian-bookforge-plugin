@@ -15,11 +15,13 @@ time the version bump renames that section to the new version and date.
 - Add entries of the same type and scope in succession from the Codex panel. The buttons show their shortcuts: Create (Enter) and Create another (Ctrl+Enter).
 
 ### Changed
+- The default revision decision is now called Consistency. Existing decisions keep their category.
 - Draft scenes in Obsidian's Markdown editor. Plan opens scene notes directly, and the Scenes, Plan, Scene Info, Codex, and Revision log companions follow the focused manuscript. Next up is at the top of the Plan companion.
 - Navigate with Previous scene, Next scene, Previous chapter, and Next chapter. The commands reuse the current tab by default and can open a new tab through Settings.
 - Use rebindable commands in the native editor to insert markers, capture revisions, and look up Codex entries. Revision entries can jump back to the selected passage.
 
 ### Removed
+- Retired per-character arc snapshots in scene details and Audit. Existing snapshots and tracked characters stay in your vault.
 - Removed the retired editor’s command aliases, formatting commands, and stored preference definitions. Previous chapter and Next chapter have new command IDs.
 - Removed Write and Stream, including their editor-specific preferences. Old Write workspaces open Plan. Scene creation no longer applies Inkswell templates, and existing notes are preserved.
 - Inkswell hides a page’s sub-tab bar when only one sub-tab is enabled, such as Compile in Publish or Revision log in Revise.

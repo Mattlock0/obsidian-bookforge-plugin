@@ -272,9 +272,6 @@ export const home: Catalog = {
   "scene.audit.ifRemovedPlaceholder": "Welche späteren Szenen funktionieren nicht mehr, wenn diese wegfällt?",
   "scene.audit.opening": "Einstieg",
   "scene.audit.auto": "– automatisch –",
-  "scene.audit.arc": "Figurenbogen",
-  "scene.audit.arcInternal": "innerlich / Schwäche",
-  "scene.audit.arcExternal": "äußerlich / Problem",
   "scene.audit.note": "Überarbeitungsnotiz",
   "scene.audit.notePlaceholder": "Was diese Szene in der Überarbeitung braucht …",
 

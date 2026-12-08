@@ -1119,69 +1119,13 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
 .inkswell-audit__runs {
   margin-top: var(--size-4-2);
 }
-/* Character-arc tracker */
-.inkswell-audit__arcpicker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--size-4-1);
-  margin-bottom: var(--size-4-3);
-}
-.inkswell-audit__arcblock {
-  margin-bottom: var(--size-4-3);
-}
-.inkswell-audit__archead {
-  display: flex;
-  align-items: baseline;
-  gap: var(--size-4-2);
-}
-.inkswell-audit__arcname {
-  font-weight: var(--font-semibold);
-}
-.inkswell-audit__arcbadge {
-  font-size: var(--font-ui-smaller);
-}
-.inkswell-audit__arcbadge.is-transforms {
-  color: var(--text-success, var(--text-accent));
-}
-.inkswell-audit__arcstrip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-  margin: var(--size-4-1) 0;
-}
-.inkswell-audit__arccell {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  background: var(--background-modifier-border);
-}
-.inkswell-audit__arccell.has-data {
-  background: var(--interactive-accent);
-}
-.inkswell-audit__arccell.is-flat {
-  outline: 1px solid var(--text-warning, var(--text-accent));
-}
-/* Per-scene arc editing rows (Inspector) */
-.inkswell-audit__arcrow {
-  display: flex;
-  align-items: center;
-  gap: var(--size-4-1);
-  margin-bottom: 2px;
-}
-.inkswell-audit__arcrow .inkswell-audit__arcname {
-  min-width: 6em;
-  font-weight: var(--font-normal);
-  font-size: var(--font-ui-small);
-}
-.inkswell-audit__arcfield {
-  flex: 1;
-  font-size: var(--font-ui-small);
-}
 /* Side-character roster */
 .inkswell-audit__rosterrow {
   padding: var(--size-4-1) 0;
   border-top: 1px solid var(--background-modifier-border);
+}
+.inkswell-audit__rostername {
+  font-weight: var(--font-semibold);
 }
 .inkswell-audit__rosterhead {
   display: flex;

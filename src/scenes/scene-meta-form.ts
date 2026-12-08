@@ -453,31 +453,6 @@ export function renderSceneAuditFields(
     sel.onchange = () => saveAudit({ opening: sel.value as "" | OpeningType });
   });
 
-  // Character arc snapshots — internal (flaw) + external (problem) state for each
-  // character linked to this scene. Drives the Audit dashboard's arc grid.
-  const linkedChars = (readSceneMeta(app, file).characters ?? []).map(linkTarget);
-  if (linkedChars.length > 0) {
-    field(container, t("scene.audit.arc"), (host) => {
-      for (const name of linkedChars) {
-        const snap = audit.arc[name] ?? {};
-        const row = host.createDiv({ cls: "inkswell-audit__arcrow" });
-        row.createSpan({ cls: "inkswell-audit__arcname", text: name });
-        const internal = row.createEl("input", { type: "text", cls: "inkswell-audit__arcfield" });
-        tagField(internal, `audit:arc-${name}-internal`);
-        internal.value = snap.internal ?? "";
-        internal.placeholder = t("scene.audit.arcInternal");
-        const external = row.createEl("input", { type: "text", cls: "inkswell-audit__arcfield" });
-        tagField(external, `audit:arc-${name}-external`);
-        external.value = snap.external ?? "";
-        external.placeholder = t("scene.audit.arcExternal");
-        const save = () =>
-          saveAudit({ arc: { [name]: { internal: internal.value, external: external.value } } });
-        internal.onchange = save;
-        external.onchange = save;
-      }
-    });
-  }
-
   const noteWrap = container.createDiv({ cls: "inkswell-inspector__field" });
   noteWrap.createDiv({ cls: "inkswell-inspector__label", text: t("scene.audit.note") });
   const ta = noteWrap.createDiv({ cls: "inkswell-inspector__control" }).createEl("textarea", {
