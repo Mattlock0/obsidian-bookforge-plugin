@@ -272,9 +272,6 @@ export const home: Catalog = {
   "scene.audit.ifRemovedPlaceholder": "Quais cenas posteriores quebram se esta for cortada?",
   "scene.audit.opening": "Abertura",
   "scene.audit.auto": "— automático —",
-  "scene.audit.arc": "Arco do personagem",
-  "scene.audit.arcInternal": "interno / falha",
-  "scene.audit.arcExternal": "externo / problema",
   "scene.audit.note": "Nota de revisão",
   "scene.audit.notePlaceholder": "Do que esta cena precisa na revisão…",
 

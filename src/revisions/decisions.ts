@@ -5,7 +5,7 @@
  */
 
 import type { Project } from "../projects/types";
-import { RevisionDecision, RevisionPriority, RevisionStatus, RevisionType } from "./types";
+import { DEFAULT_REVISION_TYPE, RevisionDecision, RevisionPriority, RevisionStatus, RevisionType } from "./types";
 
 /** Append (or replace by id) a decision. */
 export function upsertDecision(
@@ -40,9 +40,9 @@ export interface DecisionFilter {
   priority?: RevisionPriority;
 }
 
-/** A decision's effective type (absent = continuity). */
+/** A decision's effective type (absent = Consistency). */
 export function decisionType(d: RevisionDecision): RevisionType {
-  return d.type ?? "continuity";
+  return d.type ?? DEFAULT_REVISION_TYPE;
 }
 
 export function filterDecisions(

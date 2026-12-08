@@ -13,7 +13,6 @@ export const revise: Catalog = {
   "audit.section.prose": "Niveau du style ({done}/{total})",
   "audit.section.scenes": "Scènes ({done}/{total} terminées)",
   "audit.section.openings": "Ouvertures de scène",
-  "audit.section.arc": "Arcs des personnages",
   "audit.section.roster": "Personnages secondaires",
   "audit.section.style": "Feuille de style",
   "audit.notePlaceholder": "Ajouter une note…",
@@ -29,19 +28,6 @@ export const revise: Catalog = {
   "audit.openings.none": "Aucune scène à analyser.",
   "audit.openings.variety": "Bonne variété — pas de série d’ouvertures identiques.",
   "audit.openings.run": "Ouverture « {type} » pour {count} scènes d’affilée (scènes {from}–{to}).",
-  "audit.arc.track": "+ suivre un personnage",
-  "audit.arc.empty":
-    "Suivez un personnage pour tracer son arc. Notez son état interne/externe scène par scène dans l’inspecteur de scène (liez d’abord le personnage à la scène).",
-  "audit.arc.noData": "Aucune donnée",
-  "audit.arc.transforms.one": "Évolue · {count} scène",
-  "audit.arc.transforms.other": "Évolue · {count} scènes",
-  "audit.arc.flat.one": "Plat · {count} scène",
-  "audit.arc.flat.other": "Plat · {count} scènes",
-  "audit.arc.cellNoData": "{title} — aucune donnée",
-  "audit.arc.flatStretch": "Passage plat ({count} scènes) : {list}",
-  "audit.arc.internal": "Interne : {text}",
-  "audit.arc.external": "Externe : {text}",
-  "audit.arc.saveFailed": "Impossible d’enregistrer les personnages suivis.",
   "audit.roster.empty": "Aucun personnage dans le codex pour l’instant. Ajoutez des personnages dans le codex pour constituer la distribution.",
   "audit.roster.intro":
     "Chaque personnage secondaire doit remplir une fonction, avoir un objectif et une faille, et un trait marquant. Modifiez les champs dans le codex.",
@@ -161,7 +147,7 @@ export const revise: Catalog = {
   "audit.styleKind.format": "Format",
 
   // --- Revision decisions: types (src/revisions/types.ts) -------------------
-  "revision.type.continuity": "Continuité",
+  "revision.type.continuity": "Coh?rence",
   "revision.type.plotHole": "Incohérence d’intrigue",
   "revision.type.rewrite": "Réécriture",
   "revision.type.character": "Personnage",

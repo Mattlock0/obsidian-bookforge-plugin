@@ -272,9 +272,6 @@ export const home: Catalog = {
   "scene.audit.ifRemovedPlaceholder": "删掉这个场景后，后面哪些场景会出问题？",
   "scene.audit.opening": "开头方式",
   "scene.audit.auto": "— 自动 —",
-  "scene.audit.arc": "人物弧光",
-  "scene.audit.arcInternal": "内在 / 缺陷",
-  "scene.audit.arcExternal": "外在 / 难题",
   "scene.audit.note": "修订笔记",
   "scene.audit.notePlaceholder": "这个场景在修订时需要什么…",
 

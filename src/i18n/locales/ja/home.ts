@@ -272,9 +272,6 @@ export const home: Catalog = {
   "scene.audit.ifRemovedPlaceholder": "このシーンを削ると、後のどのシーンが成り立たなくなりますか？",
   "scene.audit.opening": "書き出し",
   "scene.audit.auto": "— 自動 —",
-  "scene.audit.arc": "人物アーク",
-  "scene.audit.arcInternal": "内面／欠点",
-  "scene.audit.arcExternal": "外面／問題",
   "scene.audit.note": "推敲メモ",
   "scene.audit.notePlaceholder": "推敲でこのシーンに必要なこと…",
 

@@ -13,7 +13,6 @@ export const revise: Catalog = {
   "audit.section.prose": "文章レベル（{done}/{total}）",
   "audit.section.scenes": "シーン（{total} 中 {done} 完了）",
   "audit.section.openings": "シーンの書き出し",
-  "audit.section.arc": "人物アーク",
   "audit.section.roster": "脇役の一覧",
   "audit.section.style": "表記ルール",
   "audit.notePlaceholder": "メモを追加…",
@@ -29,19 +28,6 @@ export const revise: Catalog = {
   "audit.openings.none": "分析するシーンがありません。",
   "audit.openings.variety": "変化に富んでいます。同じ書き出しの連続はありません。",
   "audit.openings.run": "{count} シーン続けて「{type}」で始まっています（シーン {from}〜{to}）。",
-  "audit.arc.track": "+ 人物を追跡",
-  "audit.arc.empty":
-    "人物を追跡すると、そのアークをグラフにできます。シーンごとの内面／外面の状態は、シーンインスペクターで記録します（先にその人物をシーンにリンクしてください）。",
-  "audit.arc.noData": "データなし",
-  "audit.arc.transforms.one": "変化あり · {count} シーン",
-  "audit.arc.transforms.other": "変化あり · {count} シーン",
-  "audit.arc.flat.one": "変化なし · {count} シーン",
-  "audit.arc.flat.other": "変化なし · {count} シーン",
-  "audit.arc.cellNoData": "{title} — データなし",
-  "audit.arc.flatStretch": "変化のない区間（{count} シーン）：{list}",
-  "audit.arc.internal": "内面：{text}",
-  "audit.arc.external": "外面：{text}",
-  "audit.arc.saveFailed": "追跡する人物を保存できませんでした。",
   "audit.roster.empty": "設定集に人物はまだいません。設定集で人物を追加すると、一覧ができます。",
   "audit.roster.intro":
     "脇役はそれぞれ、物語上の機能を担い、目的と欠点、そして印象的な特徴を持つべきです。フィールドは設定集で編集します。",
@@ -161,7 +147,7 @@ export const revise: Catalog = {
   "audit.styleKind.format": "書式",
 
   // --- Revision decisions: types (src/revisions/types.ts) -------------------
-  "revision.type.continuity": "整合性",
+  "revision.type.continuity": "???",
   "revision.type.plotHole": "プロットの穴",
   "revision.type.rewrite": "書き直し",
   "revision.type.character": "人物",

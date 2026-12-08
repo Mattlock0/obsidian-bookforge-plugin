@@ -118,8 +118,6 @@ export interface InkswellProjectData {
   revisions?: RevisionDecision[];
   /** Story- and Prose-level revision checklists (Revise → Audit). */
   revisionChecklist?: RevisionChecklistData;
-  /** Characters whose arc is tracked in the Audit grid, stored as wikilinks (rename-safe). */
-  arcTracked?: string[];
   /** Style sheet (preferred spellings/terms) for the consistency scan. */
   styleSheet?: StyleSheetData;
   /** Self-publishing checklist, metadata, launch plan & trackers. */

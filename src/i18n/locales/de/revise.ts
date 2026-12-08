@@ -13,7 +13,6 @@ export const revise: Catalog = {
   "audit.section.prose": "Ebene Text ({done}/{total})",
   "audit.section.scenes": "Szenen ({done}/{total} vollständig)",
   "audit.section.openings": "Szenenanfänge",
-  "audit.section.arc": "Figurenbögen",
   "audit.section.roster": "Übersicht der Nebenfiguren",
   "audit.section.style": "Stilblatt",
   "audit.notePlaceholder": "Notiz hinzufügen …",
@@ -29,19 +28,6 @@ export const revise: Catalog = {
   "audit.openings.none": "Keine Szenen zum Analysieren.",
   "audit.openings.variety": "Gute Abwechslung – keine Folgen gleichartiger Anfänge.",
   "audit.openings.run": "{count} Szenen hintereinander beginnen mit {type} (Szenen {from}–{to}).",
-  "audit.arc.track": "+ Figur verfolgen",
-  "audit.arc.empty":
-    "Verfolge eine Figur, um ihren Bogen darzustellen. Halte den inneren und äußeren Zustand pro Szene im Szenen-Inspektor fest (verknüpfe die Figur zuerst mit der Szene).",
-  "audit.arc.noData": "Keine Daten",
-  "audit.arc.transforms.one": "Wandelt sich · {count} Szene",
-  "audit.arc.transforms.other": "Wandelt sich · {count} Szenen",
-  "audit.arc.flat.one": "Flach · {count} Szene",
-  "audit.arc.flat.other": "Flach · {count} Szenen",
-  "audit.arc.cellNoData": "{title} – keine Daten",
-  "audit.arc.flatStretch": "Flache Strecke ({count} Szenen): {list}",
-  "audit.arc.internal": "Innerlich: {text}",
-  "audit.arc.external": "Äußerlich: {text}",
-  "audit.arc.saveFailed": "Die verfolgten Figuren konnten nicht gespeichert werden.",
   "audit.roster.empty": "Noch keine Figuren im Codex. Lege Figuren im Codex an, um eine Übersicht aufzubauen.",
   "audit.roster.intro":
     "Jede Nebenfigur sollte eine Funktion erfüllen, ein Ziel und eine Schwäche haben und ein markantes Merkmal. Bearbeite die Felder im Codex.",
@@ -161,7 +147,7 @@ export const revise: Catalog = {
   "audit.styleKind.format": "Format",
 
   // --- Revision decisions: types (src/revisions/types.ts) -------------------
-  "revision.type.continuity": "Kontinuität",
+  "revision.type.continuity": "Konsistenz",
   "revision.type.plotHole": "Logikloch",
   "revision.type.rewrite": "Neufassung",
   "revision.type.character": "Figur",

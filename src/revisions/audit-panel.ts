@@ -31,7 +31,6 @@ import { ActiveProject, resolveActive } from "../projects/active-project";
 import {
   persistChapterChecklistItem,
   persistChecklistItem,
-  updateArcTracked,
   updateStyleEntries,
 } from "../projects/index-writer";
 import { ProjectStore } from "../projects/project-store";
@@ -40,14 +39,6 @@ import { ChapterRun, chapterRuns } from "../outliner/outline";
 import { openScene } from "../scenes/scene-actions";
 import { readSceneMeta } from "../scenes/scene-meta";
 import { renderSceneAuditFields } from "../scenes/scene-meta-form";
-import {
-  ArcSnapshot,
-  buildArcTimeline,
-  flatStretches,
-  parseTracked,
-  serializeTracked,
-  transformDelta,
-} from "./arc";
 import { RosterEntry, rosterGaps } from "./roster";
 import {
   STYLE_KINDS,
@@ -122,7 +113,7 @@ export class AuditPanel {
   }
 
   /** Re-render in place after a notify caused by our own writes (checklist
-   *  ticks, style entries, tracked arcs — all marked via markWrite), so the
+   *  ticks and style entries — all marked via markWrite), so the
    *  progress counters update without a full body teardown. */
   softRefresh(): void {
     if (this.container?.isConnected) {
@@ -204,7 +195,6 @@ export class AuditPanel {
     this.section(container, "audit-openings", t("audit.section.openings"), (host) =>
       void this.renderOpenings(host, project)
     );
-    this.section(container, "audit-arc", t("audit.section.arc"), (host) => this.renderArc(host, project));
     this.section(container, "audit-roster", t("audit.section.roster"), (host) =>
       this.renderRoster(host, project)
     );
@@ -517,128 +507,6 @@ export class AuditPanel {
   }
 
   /**
-   * Character-arc tracker: pick which characters to track, then show each one's
-   * internal/external state scene by scene, flagging flat stretches and showing a
-   * first→last transform check. Per-scene snapshots are edited in the Inspector.
-   */
-  private renderArc(host: HTMLElement, project: Project): void {
-    const sceneArc = project.scenes
-      .filter((s) => s.path)
-      .map((s) => {
-        const file = this.app.vault.getAbstractFileByPath(s.path as string);
-        const arc = file instanceof TFile ? readSceneAudit(this.app, file).arc : {};
-        return { title: s.title, arc };
-      });
-
-    const tracked = parseTracked(project.inkswell?.arcTracked);
-    const inData = new Set<string>();
-    for (const s of sceneArc) for (const name of Object.keys(s.arc)) inData.add(name);
-    const codexChars = filterToScope(
-      getCodexEntities(this.app),
-      scopeContextForProject(project, this.store.getProjects())
-    )
-      .filter((e) => e.category === "character")
-      .map((e) => e.name);
-    const available = Array.from(new Set([...codexChars, ...inData])).sort();
-
-    // Tracked-character picker.
-    const picker = host.createDiv({ cls: "inkswell-audit__arcpicker" });
-    for (const name of tracked) {
-      const chip = picker.createSpan({ cls: "inkswell-chip", text: name });
-      const x = chip.createSpan({ cls: "inkswell-chip__x", text: "×" });
-      x.onclick = () => this.saveTracked(project, (names) => names.filter((n) => n !== name));
-    }
-    const untracked = available.filter((n) => !tracked.includes(n));
-    if (untracked.length > 0) {
-      const add = picker.createEl("select", { cls: "dropdown" });
-      add.createEl("option", { text: t("audit.arc.track"), value: "" });
-      for (const n of untracked) add.createEl("option", { text: n, value: n });
-      add.value = "";
-      add.onchange = () => {
-        const name = add.value;
-        if (name) {
-          this.saveTracked(project, (names) =>
-            names.includes(name) ? names : [...names, name]
-          );
-        }
-      };
-    }
-
-    if (tracked.length === 0) {
-      host.createDiv({
-        cls: "inkswell-stats__muted",
-        text: t("audit.arc.empty"),
-      });
-      return;
-    }
-
-    const rows = buildArcTimeline(sceneArc, tracked);
-    for (const row of rows) {
-      const delta = transformDelta(row);
-      const flats = flatStretches(row);
-
-      const block = host.createDiv({ cls: "inkswell-audit__arcblock" });
-      const head = block.createDiv({ cls: "inkswell-audit__archead" });
-      head.createSpan({ cls: "inkswell-audit__arcname", text: row.character });
-      const badge = head.createSpan({ cls: "inkswell-audit__arcbadge" });
-      if (delta.recorded === 0) {
-        badge.addClass("inkswell-stats__muted");
-        badge.setText(t("audit.arc.noData"));
-      } else if (delta.changed) {
-        badge.addClass("is-transforms");
-        badge.setText(tp("audit.arc.transforms", delta.recorded));
-      } else {
-        badge.addClass("inkswell-stats__muted");
-        badge.setText(tp("audit.arc.flat", delta.recorded));
-      }
-
-      const flatScenes = new Set(flats.flatMap((f) => f.scenes));
-      const strip = block.createDiv({ cls: "inkswell-audit__arcstrip" });
-      for (const cell of row.cells) {
-        const dot = strip.createSpan({ cls: "inkswell-audit__arccell" });
-        if (cell.snapshot) {
-          dot.addClass("has-data");
-          dot.setAttribute("title", `${cell.title}\n${this.snapText(cell.snapshot)}`);
-        } else {
-          dot.setAttribute("title", t("audit.arc.cellNoData", { title: cell.title }));
-        }
-        if (flatScenes.has(cell.title)) dot.addClass("is-flat");
-      }
-
-      for (const f of flats) {
-        block.createDiv({
-          cls: "inkswell-stats__muted",
-          text: t("audit.arc.flatStretch", { count: f.scenes.length, list: f.scenes.join(", ") }),
-        });
-      }
-    }
-  }
-
-  private snapText(s: ArcSnapshot): string {
-    const parts: string[] = [];
-    if (s.internal) parts.push(t("audit.arc.internal", { text: s.internal }));
-    if (s.external) parts.push(t("audit.arc.external", { text: s.external }));
-    return parts.join(" · ");
-  }
-
-  private saveTracked(project: Project, op: (currentNames: string[]) => string[]): void {
-    const file = this.app.vault.getAbstractFileByPath(project.vaultPath);
-    // Stored as wikilinks so renames follow; the op works in plain names against
-    // the CURRENT stored list, so add/remove compose instead of clobbering.
-    if (file instanceof TFile) {
-      this.markWrite?.(file.path);
-      void tryFileOp(
-        () =>
-          updateArcTracked(this.app, file, op, {
-            parse: parseTracked,
-            serialize: serializeTracked,
-          }),
-        t("audit.arc.saveFailed")
-      );
-    }
-  }
-
-  /**
    * Side-character roster: each codex character's narrative function, goal, flaw,
    * memorable trait, and scene-appearance count, flagging missing fields and
    * one-appearance walk-ons. Read-only — edit the fields in the Codex.
@@ -692,7 +560,7 @@ export class AuditPanel {
 
       const row = host.createDiv({ cls: "inkswell-audit__rosterrow" });
       const head = row.createDiv({ cls: "inkswell-audit__rosterhead" });
-      head.createSpan({ cls: "inkswell-audit__arcname", text: c.name });
+      head.createSpan({ cls: "inkswell-audit__rostername", text: c.name });
       head.createSpan({
         cls: "inkswell-stats__muted",
         text: tp("audit.roster.scenes", entry.appearances),
