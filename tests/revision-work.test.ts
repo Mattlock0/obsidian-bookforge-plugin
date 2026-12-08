@@ -128,7 +128,7 @@ describe("buildWorkChips", () => {
       [todos("Book/1.md", kindGap("todo"), kindGap("research", 20))],
       [typed("a"), typed("b", "plot-hole")]
     );
-    expect(chips.map((c) => c.label)).toEqual(["All", "TODO", "Research", "Continuity", "Plot hole"]);
+    expect(chips.map((c) => c.label)).toEqual(["All", "TODO", "Research", "Consistency", "Plot hole"]);
     expect(chips[0].count).toBe(4); // All = markers + decisions
     expect(chips.map((c) => c.decision)).toEqual([false, false, false, true, true]);
   });
@@ -140,9 +140,9 @@ describe("buildWorkChips", () => {
     expect(some.filter((c) => c.decision).map((c) => c.label)).toEqual(["Research", "New scene"]);
   });
 
-  it("buckets untyped decisions as Continuity", () => {
-    const chips = buildWorkChips([], [typed("a"), typed("b")]);
-    expect(chips.find((c) => c.label === "Continuity")?.count).toBe(2);
+  it("buckets explicit and untyped decisions as Consistency", () => {
+    const chips = buildWorkChips([], [typed("a"), typed("b", "continuity")]);
+    expect(chips.find((c) => c.label === "Consistency")?.count).toBe(2);
   });
 
   it("labels and orders marker chips from the writer's set — hidden ones still count", () => {
