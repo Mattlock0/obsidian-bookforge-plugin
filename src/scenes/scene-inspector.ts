@@ -7,6 +7,7 @@
 
 import { attachChipPeek } from "../codex/peek";
 import { App, TFile } from "obsidian";
+import { SceneContinuitySection } from "../continuity/ui";
 import { featureEnabled } from "../features";
 import { t } from "../i18n";
 import { ProjectStore } from "../projects/project-store";
@@ -25,6 +26,7 @@ export class SceneInspector {
   private app: App;
   private plugin: InkswellPlugin;
   private store: ProjectStore;
+  private continuity = new SceneContinuitySection();
 
   constructor(app: App, plugin: InkswellPlugin, store: ProjectStore) {
     this.app = app;
@@ -38,6 +40,7 @@ export class SceneInspector {
 
     const ctx = file ? this.store.findSceneByPath(file.path) : null;
     if (!file || !ctx) {
+      this.continuity.render(container, this.app, undefined, "");
       container.createDiv({
         cls: "inkswell-inspector__empty",
         text: t("scene.inspector.empty"),
@@ -74,6 +77,7 @@ export class SceneInspector {
           attachChipPeek(chip, this.plugin, () => ({ entity, entities: visible })),
       }
     );
+    this.continuity.render(container, this.app, ctx.project, file.path);
 
     // Revision audit — collapsed by default so it doesn't crowd the drafting
     // metadata. The 14-point scene checklist (Revise → Audit) lives here too.

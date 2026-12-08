@@ -94,6 +94,14 @@ inkswell:
 }
 
 describe("persisted continuity streams", () => {
+  it("keeps a marker saved from another surface while an assignment is open", async () => {
+    const { edit, addStream, mark, history } = fixture();
+    await addStream();
+    await mark(alpha, original);
+    expect(await edit({ kind: "saveMarker", id: "map", scene: alpha, value: later, expected: null })).toBe(false);
+    expect(history()?.markers).toEqual([{ scene: alpha, ...original }]);
+  });
+
   it("keeps separate field edits from the same stream snapshot", async () => {
     const { edit, history } = fixture();
     await edit({ kind: "create", id: "cash", name: "Cash", type: "numeric", unit: "USD" });

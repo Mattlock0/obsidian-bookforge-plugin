@@ -4613,7 +4613,7 @@ button.inkswell-continuity-point:focus-visible::before {
 }
 
 .inkswell-continuity-axis {
-  justify-content: space-between;
+  justify-content: flex-end;
   color: var(--text-muted);
   font-size: var(--font-ui-small);
 }
@@ -4624,4 +4624,77 @@ button.inkswell-continuity-point:focus-visible::before {
 
 .inkswell-continuity-history p {
   margin-block: 0.25rem 0.75rem;
+}
+
+.inkswell-continuity-toolbar,
+.inkswell-continuity-stream-controls,
+.inkswell-continuity-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.inkswell-continuity-toolbar {
+  justify-content: space-between;
+  padding: 0.75rem;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+
+.inkswell-continuity-stream-controls select {
+  max-width: 100%;
+}
+
+.inkswell-continuity-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.inkswell-continuity-card,
+.inkswell-continuity-editor {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+
+.inkswell-continuity-card.is-highlighted {
+  border-color: var(--interactive-accent);
+}
+
+.inkswell-continuity-card .setting-item {
+  flex-wrap: wrap;
+}
+
+.inkswell-continuity-section {
+  margin-block: 1rem;
+}
+
+.inkswell-continuity-section .inkswell-continuity-card + .inkswell-continuity-card {
+  margin-block-start: 0.5rem;
+}
+
+.inkswell-continuity-gap {
+  position: relative;
+  display: grid;
+  min-height: var(--inkswell-continuity-gap-height);
+  place-items: center;
+}
+
+.inkswell-continuity-gap::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  border-inline-start: 1px solid var(--background-modifier-border);
+  content: "";
+}
+
+.inkswell-continuity-gap span {
+  position: relative;
+  padding-inline: 0.5rem;
+  background: var(--background-primary);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
 }

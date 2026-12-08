@@ -88,8 +88,8 @@ export type ContinuityEdit =
   | { kind: "create"; id: string; name: string; type: ContinuityStream["type"]; unit?: string }
   | { kind: "edit"; id: string; patch: Partial<Pick<ContinuityStream, "name" | "type" | "unit">> }
   | { kind: "delete"; id: string; expectedCount: number }
-  | { kind: "saveMarker"; id: string; scene: string; value: MarkerValue }
-  | { kind: "removeMarker"; id: string; scene: string }
+  | { kind: "saveMarker"; id: string; scene: string; value: MarkerValue; expected?: ContinuityMarker | null }
+  | { kind: "removeMarker"; id: string; scene: string; expected?: ContinuityMarker }
   | { kind: "reattach"; id: string; from: ContinuityMarker; to?: ContinuityMarker; scene: string; value: MarkerValue };
 
 function sameMarker(a: ContinuityMarker | undefined, b: ContinuityMarker | undefined): boolean {
@@ -130,6 +130,8 @@ export function editContinuity(
       ...(type === "numeric" && unit?.trim() ? { unit: unit.trim() } : {}),
     };
   } else {
+    if (edit.kind !== "reattach" && edit.expected !== undefined &&
+      !sameMarker(stream.markers.find((marker) => marker.scene === edit.scene), edit.expected ?? undefined)) return null;
     let markers = stream.markers.filter((marker) => marker.scene !== edit.scene);
     if (edit.kind !== "removeMarker") {
       if (!activeScenes.has(edit.scene) || edit.value.type !== stream.type || !validValue(edit.value)) return null;
