@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { continuityHistory } from "../src/continuity/model";
+import { continuityGraphMinWidth, continuityHistory } from "../src/continuity/model";
 import type { ContinuityEdit, ContinuityStream, MarkerValue } from "../src/continuity/model";
 import { createDraft } from "../src/projects/draft-actions";
-import { removeSceneFromIndex, renameSceneInIndex, updateContinuity, updateDraftFields, updateScenes } from "../src/projects/index-writer";
+import { relinkSceneInIndex, removeSceneFromIndex, renameSceneInIndex, updateContinuity, updateDraftFields, updateScenes } from "../src/projects/index-writer";
 import type { InkswellProjectData, Project } from "../src/projects/types";
 import { FakeApp } from "./fakes/fake-app";
 
@@ -46,6 +46,12 @@ describe("continuity history", () => {
       [1, -11, undefined], [2, 15.25, "rising"],
     ]);
   });
+
+  it("scales the chart to separate close points while keeping gaps proportional", () => {
+    expect(continuityGraphMinWidth([{ number: 40 }], 101)).toBe(0);
+    expect(continuityGraphMinWidth([{ number: 1 }, { number: 101 }], 101)).toBe(3.25);
+    expect(continuityGraphMinWidth([{ number: 1 }, { number: 3 }, { number: 101 }], 101)).toBe(162.5);
+  });
 });
 
 const root = "Books/The Map";
@@ -54,7 +60,7 @@ const alphaPath = `${root}/Scenes/Alpha.md`;
 const betaPath = `${root}/Scenes/Beta.md`;
 const alpha = "Scenes/Alpha.md";
 const beta = "Scenes/Beta.md";
-const sceneText = "---\narc-snapshots: {Hero: {internal: Curious}}\n---\nKeep this prose.\n";
+const sceneText = "---\nrevArc: [{character: Hero, internal: Curious}]\n---\nKeep this prose.\n";
 const original: MarkerValue = { type: "text", description: "The map is gone.", direction: "falling" };
 const later: MarkerValue = { type: "text", description: "They find a copy.", direction: "rising" };
 const merged: MarkerValue = { type: "text", description: "The original is gone; they find a copy.", direction: "rising" };
@@ -88,18 +94,31 @@ inkswell:
 }
 
 describe("persisted continuity streams", () => {
+  it("keeps separate field edits from the same stream snapshot", async () => {
+    const { edit, history } = fixture();
+    await edit({ kind: "create", id: "cash", name: "Cash", type: "numeric", unit: "USD" });
+    const id = history()!.id;
+    const rename = { kind: "edit", id, patch: { name: "  Balance  " } } as const;
+    const changeUnit = { kind: "edit", id, patch: { unit: "  credits  " } } as const;
+    expect(await edit(rename)).toBe(true);
+    expect(await edit(changeUnit)).toBe(true);
+    expect(history()).toMatchObject({ name: "Balance", unit: "credits" });
+    expect(await edit({ kind: "edit", id, patch: { unit: " " } })).toBe(true);
+    expect(history()).not.toHaveProperty("unit");
+  });
+
   it("keeps independent writes and locks stream type after a marker exists", async () => {
     const { app, addStream, edit, mark, read } = fixture();
     await addStream();
     await edit({ kind: "create", id: "cash", name: "Cash", type: "text" });
-    await edit({ kind: "edit", id: "cash", name: "Cash", type: "numeric", unit: "USD" });
+    await edit({ kind: "edit", id: "cash", patch: { type: "numeric", unit: "USD" } });
     await Promise.all([
       mark(alpha, original),
       mark(beta, later),
       mark(alpha, { type: "numeric", value: 60 }, "cash"),
     ]);
-    expect(await edit({ kind: "edit", id: "cash", name: "Spent", type: "text" })).toBe(false);
-    expect(await edit({ kind: "edit", id: "cash", name: "Balance", type: "numeric", unit: "USD" })).toBe(true);
+    expect(await edit({ kind: "edit", id: "cash", patch: { name: "Spent", type: "text" } })).toBe(false);
+    expect(await edit({ kind: "edit", id: "cash", patch: { name: "Balance" } })).toBe(true);
     expect(read().continuity).toEqual([
       { id: "map", name: "The map", type: "text", markers: [{ scene: alpha, ...original }, { scene: beta, ...later }] },
       { id: "cash", name: "Balance", type: "numeric", unit: "USD", markers: [{ scene: alpha, type: "numeric", value: 60 }] },
@@ -141,6 +160,21 @@ describe("persisted continuity streams", () => {
     expect(await edit(operation)).toBe(false);
     expect(history()?.markers).toEqual([{ scene: alpha, ...original }, { scene: beta, ...merged }]);
     expect(await edit({ ...operation, to: { scene: beta, ...merged } })).toBe(true);
+    expect(history()?.markers).toEqual([{ scene: beta, ...merged }]);
+  });
+
+  it("leaves the missing file's marker cut when relinking to a replacement file", async () => {
+    const { app, file, addStream, mark, history, edit } = fixture();
+    await addStream();
+    await mark(alpha, original);
+    await mark(beta, later);
+    await removeSceneFromIndex(app.asApp(), file, "Beta");
+    await app.vault.delete(app.file(alphaPath) as never);
+    await relinkSceneInIndex(app.asApp(), file, "Alpha", "Beta");
+    expect(history()?.markers).toEqual([{ scene: alpha, ...original }, { scene: beta, ...later }]);
+    expect(await mark(alpha, merged)).toBe(false);
+    const [from, to] = history()!.markers;
+    expect(await edit({ kind: "reattach", id: "map", from, to, scene: beta, value: merged })).toBe(true);
     expect(history()?.markers).toEqual([{ scene: beta, ...merged }]);
   });
 

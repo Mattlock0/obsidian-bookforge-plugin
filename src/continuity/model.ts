@@ -38,6 +38,16 @@ export function continuityHistory<T extends ContinuityScene>(
   });
 }
 
+/** Minimum plot width in rem for the closest pair of points in reading order. */
+export function continuityGraphMinWidth(points: readonly { number: number }[], sceneCount: number): number {
+  if (points.length < 2) return 0;
+  let smallestGap = sceneCount - 1;
+  for (let index = 1; index < points.length; index++) {
+    smallestGap = Math.min(smallestGap, points[index].number - points[index - 1].number);
+  }
+  return (sceneCount - 1) / smallestGap * 3.25;
+}
+
 /** Identity paths are relative to the draft's index folder, so a book folder may move. */
 export function continuitySceneRef(indexPath: string, scenePath: string): string {
   if (indexPath === scenePath) return ".";
@@ -76,7 +86,7 @@ export function continuityStreams(raw: unknown): ContinuityStream[] {
 }
 export type ContinuityEdit =
   | { kind: "create"; id: string; name: string; type: ContinuityStream["type"]; unit?: string }
-  | { kind: "edit"; id: string; name: string; type: ContinuityStream["type"]; unit?: string }
+  | { kind: "edit"; id: string; patch: Partial<Pick<ContinuityStream, "name" | "type" | "unit">> }
   | { kind: "delete"; id: string; expectedCount: number }
   | { kind: "saveMarker"; id: string; scene: string; value: MarkerValue }
   | { kind: "removeMarker"; id: string; scene: string }
@@ -113,8 +123,8 @@ export function editContinuity(
 
   let next: ContinuityStream;
   if (edit.kind === "edit") {
-    if (!edit.name.trim() || (stream.markers.length > 0 && edit.type !== stream.type)) return null;
-    const { name, type, unit } = edit;
+    const { name, type, unit } = { ...stream, ...edit.patch };
+    if (!name.trim() || (stream.markers.length > 0 && type !== stream.type)) return null;
     next = {
       id: stream.id, name: name.trim(), type, markers: stream.markers,
       ...(type === "numeric" && unit?.trim() ? { unit: unit.trim() } : {}),

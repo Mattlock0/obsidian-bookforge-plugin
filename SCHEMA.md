@@ -143,8 +143,8 @@ Array of `{id, text, scene: string|null, status, created, type?, priority?, pass
 - **Story IDs (18):** `structure` `startsRight` `reveals` `heroGoals` `conflict` `stakes` `tension` `believable` `researched` `backstory` `heroComplex` `heroTransforms` `sideCharsPurpose` `sideCharsMemorable` `subplots` `worldFleshed` `worldImmersive` `consistent`
 - **Page IDs (32),** grouped: *necessity* (`telling` `overDescribing` `preempting` `internalQuestions` `adverbs`) · *paragraphs* (`repetitiveStructure` `overChoreographed` `purpleProse` `overusedMetaphor` `passiveVoice`) · *dialogue* (`tagOverload` `repetitiveDialogue` `flashyTags` `dialogueAdverbs` `unrealisticDialogue` `unnecessaryDialogue` `disjointedDialogue`) · *words* (`overusedWords` `echoes` `redundantWords` `intensifiers` `mitigators` `filterWords` `weakWords` `nonSpecificWords` `cliches` `researchWords`) · *consistency* (`namesConsistent` `descriptionsConsistent` `actionsConsistent` `referencesConsistent` `formattingConsistent`)
 
-### `inkswell.arcTracked` — tracked characters
-`string[]` of character wikilinks (rename-safe) shown in the arc grid.
+### `inkswell.arcTracked` — retired tracked characters
+`string[]` of character wikilinks or legacy plain names. Existing values are preserved as stored.
 
 ### `inkswell.styleSheet` — consistency style sheet
 `entries`: array of `{id, canonical, variants: string[], kind, note?}`.

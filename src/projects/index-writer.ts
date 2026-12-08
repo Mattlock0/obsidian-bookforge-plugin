@@ -145,6 +145,26 @@ export async function renameSceneInIndex(
   oldTitle: string,
   newTitle: string
 ): Promise<void> {
+  await replaceSceneTitle(app, indexFile, oldTitle, newTitle, true);
+}
+
+/** Replace a missing scene in the index while preserving continuity history at each file path. */
+export async function relinkSceneInIndex(
+  app: App,
+  indexFile: TFile,
+  oldTitle: string,
+  newTitle: string
+): Promise<void> {
+  await replaceSceneTitle(app, indexFile, oldTitle, newTitle, false);
+}
+
+async function replaceSceneTitle(
+  app: App,
+  indexFile: TFile,
+  oldTitle: string,
+  newTitle: string,
+  followRenamedFile: boolean
+): Promise<void> {
   await app.fileManager.processFrontMatter(indexFile, (fm: Record<string, unknown>) => {
     const draft = currentDraft(fm, indexFile);
     if (draft && draft.format === "scenes") {
@@ -162,7 +182,7 @@ export async function renameSceneInIndex(
     const chapters = Array.isArray(inkswell["chapters"]) ? (inkswell["chapters"] as StructureGroup[]) : undefined;
     const anchors = renameSceneInChapters(chapters, oldTitle, newTitle);
     if (anchors) inkswell["chapters"] = anchors;
-    if (draft?.format === "scenes" && inkswell["continuity"] !== undefined) {
+    if (followRenamedFile && draft?.format === "scenes" && inkswell["continuity"] !== undefined) {
       const paths = new Map([
         [
           continuitySceneRef(indexFile.path, continuityPath(indexFile, draft.sceneFolder, oldTitle)),

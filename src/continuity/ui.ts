@@ -8,6 +8,7 @@ import { updateContinuity } from "../projects/index-writer";
 import type { Project } from "../projects/types";
 import { confirmDelete, openScene, sceneNoteLink } from "../scenes/scene-actions";
 import {
+  continuityGraphMinWidth,
   continuityHistory,
   continuitySceneRef,
   continuityStreams,
@@ -118,11 +119,20 @@ class StreamModal extends FormModal {
       new Notice(t("continuity.required"));
       return false;
     }
-    return save(this.app, this.project, {
-      kind: this.stream ? "edit" : "create",
-      id: this.stream?.id ?? newListItemId("stream"),
-      name: this.name, type: this.type, unit: this.unit,
-    });
+    const stream = this.stream;
+    if (!stream) {
+      return save(this.app, this.project, {
+        kind: "create", id: newListItemId("stream"), name: this.name, type: this.type, unit: this.unit,
+      });
+    }
+    const name = this.name.trim();
+    const unit = this.unit.trim();
+    const patch = {
+      ...(name !== stream.name ? { name } : {}),
+      ...(this.type !== stream.type ? { type: this.type } : {}),
+      ...(this.type === "numeric" && unit !== (stream.unit ?? "") ? { unit } : {}),
+    };
+    return Object.keys(patch).length === 0 || save(this.app, this.project, { kind: "edit", id: stream.id, patch });
   }
 }
 
@@ -289,7 +299,9 @@ function renderGraph(parent: HTMLElement, app: App, stream: ContinuityStream, po
     parent.createEl("p", { text: t("continuity.emptyGraph") });
     return;
   }
-  const graph = parent.createDiv({ cls: "inkswell-continuity-graph" });
+  const scroll = parent.createDiv({ cls: "inkswell-continuity-scroll" });
+  const graph = scroll.createDiv({ cls: "inkswell-continuity-graph" });
+  graph.setCssProps({ "--inkswell-continuity-min-width": `${continuityGraphMinWidth(points, sceneCount)}rem` });
   const values = points.map((point) => point.value);
   const min = Math.min(...values);
   const max = Math.max(...values);
