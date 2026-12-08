@@ -14,7 +14,6 @@
 
 import { App, EventRef, Modal, Setting, TFile } from "obsidian";
 import { SceneContinuitySection } from "../continuity/ui";
-import { continuityStreams } from "../continuity/model";
 import { t } from "../i18n";
 import { commitFocusedField } from "../lib/focus-preserve";
 import { preserveUi, tagScroller } from "../lib/scroll-preserve";
@@ -65,7 +64,6 @@ export class EditSceneModal extends Modal {
     tagScroller(this.modalEl, "edit-scene:modal");
     tagScroller(contentEl, "edit-scene:content");
     this.metaRef = this.app.metadataCache.on("changed", (file) => {
-      if (!this.plugin && file.path === this.project?.vaultPath) this.renderContinuity();
       if (file.path !== this.file.path || !this.form?.isConnected) return;
       preserveUi(this.containerEl, () => this.renderForm());
     });
@@ -83,16 +81,8 @@ export class EditSceneModal extends Modal {
   private renderContinuity(): void {
     const parent = this.continuityEl;
     const original = this.project;
-    if (!parent || !original) return;
-    const index = this.app.vault.getAbstractFileByPath(original.vaultPath);
-    const raw: unknown = index instanceof TFile ? this.app.metadataCache.getFileCache(index)?.frontmatter?.["inkswell"] : undefined;
-    const project = this.plugin ? this.plugin.store.getProject(original.vaultPath) : {
-      ...original,
-      inkswell: {
-        ...original.inkswell,
-        continuity: continuityStreams(raw && typeof raw === "object" && "continuity" in raw ? raw.continuity : undefined),
-      },
-    };
+    if (!parent || !original || !this.plugin) return;
+    const project = this.plugin.store.getProject(original.vaultPath);
     preserveUi(parent, () => {
       parent.empty();
       this.continuity.render(parent, this.app, project, this.file.path);

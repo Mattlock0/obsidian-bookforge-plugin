@@ -11,6 +11,7 @@ import { SceneContinuitySection } from "../continuity/ui";
 import { featureEnabled } from "../features";
 import { t } from "../i18n";
 import { ProjectStore } from "../projects/project-store";
+import type { Project } from "../projects/types";
 import { openScene } from "./scene-actions";
 import { renderSceneAuditFields, renderSceneMetaFields } from "./scene-meta-form";
 import { inspectorFields, sceneStatuses } from "./scene-meta";
@@ -34,11 +35,13 @@ export class SceneInspector {
     this.store = store;
   }
 
-  render(container: HTMLElement, file: TFile | null): void {
+  render(container: HTMLElement, file: TFile | null, draft?: Project | null): void {
     container.empty();
     container.addClass("inkswell-inspector");
 
-    const ctx = file ? this.store.findSceneByPath(file.path) : null;
+    const scene = draft?.scenes.find((entry) => entry.path === file?.path);
+    const ctx = draft === undefined ? (file ? this.store.findSceneByPath(file.path) : null) :
+      (draft && scene ? { project: draft, scene } : null);
     if (!file || !ctx) {
       this.continuity.render(container, this.app, undefined, "");
       container.createDiv({

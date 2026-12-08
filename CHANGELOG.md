@@ -15,7 +15,7 @@ time the version bump renames that section to the new version and date.
 - Add entries of the same type and scope in succession from the Codex panel. The buttons show their shortcuts: Create (Enter) and Create another (Ctrl+Enter).
 
 ### Changed
-- Assign scenes and edit markers inline in Plan → Continuity and in scene details. The Plan graph now has scene cards that show how many manuscript scenes pass between developments.
+- Assign scenes and edit markers inline in Plan → Continuity and in the selected draft’s scene details. The Plan graph now has scene cards that show how many manuscript scenes pass between developments.
 - The default revision decision is now called Consistency. Existing decisions keep their category.
 - Draft scenes in Obsidian's Markdown editor. Plan opens scene notes directly, and the Scenes, Plan, Scene Info, Codex, and Revision log companions follow the focused manuscript. Next up is at the top of the Plan companion.
 - Navigate with Previous scene, Next scene, Previous chapter, and Next chapter. The commands reuse the current tab by default and can open a new tab through Settings.

@@ -60,7 +60,7 @@ export class ExplorerPanel {
   private store: ProjectStore;
   private stats: ProjectStats;
   /** Called when a scene row is clicked — selects it (the host drives the Inspector). */
-  private onSelectScene: (file: TFile) => void;
+  private onSelectScene: (file: TFile, project: Project) => void;
 
   private container: HTMLElement | null = null;
   /** Path of the currently selected/active scene, for the row highlight. */
@@ -78,7 +78,7 @@ export class ExplorerPanel {
     plugin: InkswellPlugin,
     store: ProjectStore,
     stats: ProjectStats,
-    onSelectScene: (file: TFile) => void
+    onSelectScene: (file: TFile, project: Project) => void
   ) {
     this.app = app;
     this.plugin = plugin;
@@ -439,7 +439,7 @@ export class ExplorerPanel {
       add.onclick = (e) => {
         e.stopPropagation();
         promptNewScene(this.app, this.store, this.plugin.settings, project, {
-          onCreated: (file) => this.onSelectScene(file),
+          onCreated: (file) => this.onSelectScene(file, project),
         });
       };
     }

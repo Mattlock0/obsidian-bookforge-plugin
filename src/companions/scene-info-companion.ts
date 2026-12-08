@@ -21,6 +21,6 @@ export class SceneInfoCompanionView extends CompanionView {
   }
 
   protected renderBody(body: HTMLElement, project: Project): void {
-    this.inspector.render(body, this.sceneFile(project));
+    this.inspector.render(body, this.sceneFile(project), project);
   }
 }

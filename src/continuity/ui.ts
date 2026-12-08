@@ -233,7 +233,9 @@ class MarkerModal extends FormModal {
       .addButton((button) => button.setButtonText(t("common.cancel")).onClick(() => this.close()));
     if (destination && !source) {
       buttons.addButton((button) => button.setButtonText(t("continuity.removeMarker")).onClick(() => {
-        void this.trySubmit(() => save(this.app, this.project, { kind: "removeMarker", id: stream.id, scene: this.scene }));
+        void this.trySubmit(() => save(this.app, this.project, {
+          kind: "removeMarker", id: stream.id, scene: this.scene, expected: destination,
+        }));
       }));
     }
   }
@@ -250,7 +252,7 @@ class MarkerModal extends FormModal {
     const source = this.source;
     return save(this.app, this.project, source ?
       { kind: "reattach", id: stream.id, from: source.marker, to: this.destination, scene: this.scene, value: marker } :
-      { kind: "saveMarker", id: stream.id, scene: this.scene, value: marker });
+      { kind: "saveMarker", id: stream.id, scene: this.scene, value: marker, expected: this.destination ?? null });
   }
 }
 
@@ -373,14 +375,19 @@ class InlineMarkerEditor {
 export class SceneContinuitySection {
   private context?: string;
   private editor = new InlineMarkerEditor();
+  private chooseStream?: (id: string) => void;
 
   render(parent: HTMLElement, app: App, project: Project | undefined, path: string): void {
     const context = project && JSON.stringify([project.vaultPath, path]);
     if (context !== this.context) this.editor.close();
     this.context = context;
+    this.chooseStream = undefined;
     if (!project) return;
     const scene = manuscript(project).find((entry) => entry.path === path);
-    if (!scene) return;
+    if (!scene) {
+      this.editor.close();
+      return;
+    }
     const section = parent.createEl("section", { cls: "inkswell-continuity-section" });
     section.createEl("h3", { text: t("nav.tab.continuity") });
     const streams = continuityStreams(project.inkswell?.continuity);
@@ -393,11 +400,14 @@ export class SceneContinuitySection {
     new Setting(section).addButton((button) => button.setButtonText(t("continuity.addMarker"))
       .setDisabled(!available.length).onClick(() => {
         new ContinuityPicker(app, t("continuity.select"), available, (id) => {
-          const stream = available.find((entry) => entry.id === id);
-          if (stream) this.editor.open(addForm, app, project, stream, scene.id, stream.name);
+          if (context === this.context) this.chooseStream?.(id);
         }).open();
       }));
     const addForm = section.createDiv();
+    this.chooseStream = (id) => {
+      const stream = available.find((entry) => entry.id === id);
+      if (stream) this.editor.open(addForm, app, project, stream, scene.id, stream.name);
+    };
     let mounted = available.some((stream) => this.editor.mount(addForm, scene.id, stream.id));
     for (const stream of streams) {
       const marker = stream.markers.find((entry) => entry.scene === scene.id);
@@ -459,7 +469,7 @@ function renderGraph(
     const summary = markerSummary(stream, point.marker, point.direction);
     const button = graph.createEl("button", {
       cls: "inkswell-continuity-point", type: "button",
-      attr: { "aria-label": `${label}. ${summary}` },
+      attr: { "aria-label": `${label}. ${summary}`, "aria-keyshortcuts": "Shift+Enter" },
     });
     button.setCssProps({ left: `${positions[index].x}%`, top: `${positions[index].y}%` });
     const open = () => openPoint(app, point);
@@ -477,6 +487,11 @@ function renderGraph(
     button.onpointerdown = (event) => { touch = isMobileApp() || event.pointerType === "touch"; };
     button.onpointerenter = () => show();
     button.onfocus = () => show(touch);
+    button.onkeydown = (event) => {
+      if (event.key !== "Enter" || !event.shiftKey) return;
+      event.preventDefault();
+      editPoint(point);
+    };
     button.onclick = () => { if (touch) show(true); else open(); };
   });
 }
@@ -485,10 +500,12 @@ export class ContinuityPanel {
   private projectPath?: string;
   private selected?: string;
   private editor = new InlineMarkerEditor();
+  private chooseScene?: (id: string) => void;
 
   constructor(private app: App) {}
 
   render(parent: HTMLElement, project: Project | null): void {
+    this.chooseScene = undefined;
     if (this.projectPath !== project?.vaultPath) {
       this.projectPath = project?.vaultPath;
       this.selected = undefined;
@@ -543,10 +560,13 @@ export class ContinuityPanel {
     new Setting(assignment).setDesc(available.length ? "" : t("continuity.noAssignableScenes"))
       .addButton((button) => button.setButtonText(t("continuity.assignScene")).setDisabled(!available.length)
         .onClick(() => new ContinuityPicker(this.app, t("continuity.pickScene"), available, (id) => {
-          const choice = available.find((entry) => entry.id === id);
-          if (choice) this.editor.open(addForm, this.app, project, stream, id, choice.name);
+          if (this.projectPath === project.vaultPath && this.selected === stream.id) this.chooseScene?.(id);
         }).open()));
     const addForm = assignment.createDiv();
+    this.chooseScene = (id) => {
+      const choice = available.find((entry) => entry.id === id);
+      if (choice) this.editor.open(addForm, this.app, project, stream, id, choice.name);
+    };
     let mounted = available.some(({ id }) => this.editor.mount(addForm, id, stream.id));
     const graph = parent.createDiv();
     const cards = parent.createDiv({ cls: "inkswell-continuity-cards" });

@@ -121,6 +121,7 @@ export class InkswellView extends ItemView {
   private inspectorEl: HTMLElement | null = null;
   /** Scene the Home inspector tracks. Driven by file-open (authoritative). */
   private activeFile: TFile | null = null;
+  private homeScene?: { path: string; draft: string };
   private unsubs: Array<() => void> = [];
   /** Set while a body rebuild is deferred because an input is focused. */
   private pendingRender = false;
@@ -147,10 +148,11 @@ export class InkswellView extends ItemView {
   ) {
     super(leaf);
     this.plugin = plugin;
-    this.explorer = new ExplorerPanel(this.app, plugin, store, stats, (file) => {
+    this.explorer = new ExplorerPanel(this.app, plugin, store, stats, (file, project) => {
       // Clicking a Home scene drives the Inspector directly — no note is opened,
       // so we set the tracked file ourselves rather than waiting on file-open.
       this.activeFile = file;
+      this.homeScene = { path: file.path, draft: project.vaultPath };
       // Phone: the inspector is a drill-down screen, not a side column.
       if (isPhone()) this.pushDetail("home", file.path);
       else this.updateInspector();
@@ -306,6 +308,7 @@ export class InkswellView extends ItemView {
     this.activeFile = this.app.workspace.getActiveFile();
     this.registerEvent(
       this.app.workspace.on("file-open", (file) => {
+        if (this.homeScene?.path !== file?.path && !this.detail["home"]) this.homeScene = undefined;
         this.activeFile = file;
         this.updateInspector();
       })
@@ -997,7 +1000,7 @@ export class InkswellView extends ItemView {
         } else if (isPhone() && this.detail["home"]) {
           const host = this.body.querySelector<HTMLElement>(".inkswell-panelhost");
           const file = this.fileAt(this.detail["home"]);
-          if (host && file) preserveFocus(host, () => this.inspector.render(host, file));
+          if (host && file) preserveFocus(host, () => this.inspector.render(host, file, this.homeSceneDraft(file)));
         }
         return true;
       }
@@ -1071,9 +1074,14 @@ export class InkswellView extends ItemView {
   /** Re-render the inspector for the active scene file (if the column is shown). */
   private updateInspector(): void {
     if (!this.inspectorEl) return;
-    this.inspector.render(this.inspectorEl, this.activeFile);
+    this.inspector.render(this.inspectorEl, this.activeFile, this.homeSceneDraft(this.activeFile));
     // Keep the Home scene list highlight in sync with the Inspector.
     this.explorer.setActiveScene(this.activeFile?.path ?? null);
+  }
+
+  private homeSceneDraft(file: TFile | null): Project | null | undefined {
+    const selected = this.homeScene;
+    if (selected && selected.path === file?.path) return this.plugin.store.getProject(selected.draft) ?? null;
   }
 
   private renderContent(content: HTMLElement): void {
@@ -1122,7 +1130,7 @@ export class InkswellView extends ItemView {
 
     switch (this.mode) {
       case "home":
-        if (homeFile) this.inspector.render(panel, homeFile);
+        if (homeFile) this.inspector.render(panel, homeFile, this.homeSceneDraft(homeFile));
         else this.explorer.render(panel);
         break;
       case "plan": {
