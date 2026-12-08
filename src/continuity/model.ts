@@ -3,6 +3,8 @@ export type MarkerValue =
   | { type: "text"; direction: Direction; description: string }
   | { type: "numeric"; value?: number; description?: string };
 export type ContinuityMarker = MarkerValue & { scene: string; cutFrom?: string };
+export type MarkerPatch = { type: "text"; direction?: Direction; description?: string } |
+  { type: "numeric"; value?: number; description?: string };
 export interface ContinuityStream {
   id: string;
   name: string;
@@ -89,6 +91,7 @@ export type ContinuityEdit =
   | { kind: "edit"; id: string; patch: Partial<Pick<ContinuityStream, "name" | "type" | "unit">> }
   | { kind: "delete"; id: string; expectedCount: number }
   | { kind: "saveMarker"; id: string; scene: string; value: MarkerValue; expected?: ContinuityMarker | null }
+  | { kind: "patchMarker"; id: string; scene: string; patch: MarkerPatch }
   | { kind: "removeMarker"; id: string; scene: string; expected?: ContinuityMarker }
   | { kind: "moveMarker"; id: string; to: string; marker: ContinuityMarker; name?: string }
   | { kind: "reattach"; id: string; from: ContinuityMarker; to?: ContinuityMarker; scene: string; value: MarkerValue };
@@ -102,6 +105,19 @@ function sameMarker(a: ContinuityMarker | undefined, b: ContinuityMarker | undef
 function validValue(value: MarkerValue): boolean {
   return value.type === "text" ? value.direction in steps :
     value.value === undefined || Number.isFinite(value.value);
+}
+
+export function patchContinuityMarker(current: ContinuityMarker, patch: MarkerPatch): ContinuityMarker | null {
+  if (current.type === "text" && patch.type === "text") {
+    const marker = { ...current, direction: patch.direction ?? current.direction, description: patch.description ?? current.description };
+    return validValue(marker) ? marker : null;
+  }
+  if (current.type !== "numeric" || patch.type !== "numeric") return null;
+  const marker = { ...current, ...patch };
+  if (!validValue(marker)) return null;
+  if (marker.value === undefined) delete marker.value;
+  if (!marker.description) delete marker.description;
+  return marker;
 }
 
 /** Return null if the operation became invalid while its UI was open. */
@@ -148,6 +164,12 @@ export function editContinuity(
       id: stream.id, name: name.trim(), type, markers: stream.markers,
       ...(type === "numeric" && unit?.trim() ? { unit: unit.trim() } : {}),
     };
+  } else if (edit.kind === "patchMarker") {
+    const current = stream.markers.find((marker) => marker.scene === edit.scene);
+    if (!current || !activeScenes.has(edit.scene)) return null;
+    const marker = patchContinuityMarker(current, edit.patch);
+    if (!marker) return null;
+    next = { ...stream, markers: stream.markers.map((entry) => entry === current ? marker : entry) };
   } else {
     if (edit.kind !== "reattach" && edit.expected !== undefined &&
       !sameMarker(stream.markers.find((marker) => marker.scene === edit.scene), edit.expected ?? undefined)) return null;

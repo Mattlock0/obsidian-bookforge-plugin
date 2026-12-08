@@ -4707,6 +4707,10 @@ button.inkswell-continuity-point.is-highlighted::before {
   min-width: 0;
 }
 
+.inkswell-continuity-create[hidden] {
+  display: none;
+}
+
 .inkswell-inspector__textarea.inkswell-continuity-content {
   min-height: 0;
 }

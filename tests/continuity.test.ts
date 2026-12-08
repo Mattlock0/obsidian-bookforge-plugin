@@ -131,6 +131,17 @@ describe("persisted continuity streams", () => {
     expect(history()?.markers).toEqual([{ scene: alpha, type: "numeric" }]);
   });
 
+  it("keeps independent autosaves from two open marker rows", async () => {
+    const { edit, addStream, mark, history } = fixture();
+    await addStream();
+    await mark(alpha, original);
+    const description = { type: "text", description: "" } as const;
+    const direction = { type: "text", direction: "stable" } as const;
+    expect(await edit({ kind: "patchMarker", id: "map", scene: alpha, patch: description })).toBe(true);
+    expect(await edit({ kind: "patchMarker", id: "map", scene: alpha, patch: direction })).toBe(true);
+    expect(history()?.markers).toEqual([{ scene: alpha, ...description, ...direction }]);
+  });
+
   it("keeps a marker saved from another surface while an assignment is open", async () => {
     const { edit, addStream, mark, history } = fixture();
     await addStream();
