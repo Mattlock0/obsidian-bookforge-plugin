@@ -52,6 +52,19 @@ describe("continuity history", () => {
     expect(continuityGraphMinWidth([{ number: 1 }, { number: 101 }], 101)).toBe(3.25);
     expect(continuityGraphMinWidth([{ number: 1 }, { number: 3 }, { number: 101 }], 101)).toBe(162.5);
   });
+
+  it("keeps blank numeric markers in history and compares across them", () => {
+    const stream: ContinuityStream = {
+      id: "cash", name: "Cash", type: "numeric",
+      markers: [
+        { scene: "flashback", type: "numeric", value: 12 },
+        { scene: "gap", type: "numeric" },
+        { scene: "later", type: "numeric", value: 9 },
+      ],
+    };
+    expect(continuityHistory(stream, scenes).map(({ number, value, direction }) =>
+      [number, value, direction])).toEqual([[1, 12, undefined], [2, undefined, undefined], [4, 9, "falling"]]);
+  });
 });
 
 const root = "Books/The Map";
@@ -94,6 +107,30 @@ inkswell:
 }
 
 describe("persisted continuity streams", () => {
+  it("creates a stream with a blank marker and moves it without overwriting another marker", async () => {
+    const { edit, addStream, mark, read } = fixture();
+    const marker = { scene: alpha, type: "text", description: "", direction: "stable" } as const;
+    await addStream();
+    expect(await edit({ kind: "create", id: "clock", name: "Clock", type: "text", marker })).toBe(true);
+    expect(read().continuity?.[1].markers).toEqual([marker]);
+    await mark(alpha, original);
+    const move = { kind: "moveMarker", id: "clock", to: "map", marker } as const;
+    expect(await edit(move)).toBe(false);
+    await edit({ kind: "removeMarker", id: "map", scene: alpha });
+    expect(await edit(move)).toBe(true);
+    expect(read().continuity?.map((stream) => stream.markers)).toEqual([[marker], []]);
+    expect(await edit({ kind: "moveMarker", id: "map", to: "new", name: "New clue", marker })).toBe(true);
+    expect(read().continuity?.map((stream) => stream.markers)).toEqual([[], [], [marker]]);
+  });
+
+  it("clears a numeric marker's content while retaining the marker", async () => {
+    const { edit, mark, history } = fixture();
+    await edit({ kind: "create", id: "cash", name: "Cash", type: "numeric" });
+    await mark(alpha, { type: "numeric", value: 12 }, "cash");
+    expect(await mark(alpha, { type: "numeric" }, "cash")).toBe(true);
+    expect(history()?.markers).toEqual([{ scene: alpha, type: "numeric" }]);
+  });
+
   it("keeps a marker saved from another surface while an assignment is open", async () => {
     const { edit, addStream, mark, history } = fixture();
     await addStream();

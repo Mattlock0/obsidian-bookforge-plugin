@@ -1,7 +1,7 @@
 export type Direction = "rising" | "falling" | "stable";
 export type MarkerValue =
   | { type: "text"; direction: Direction; description: string }
-  | { type: "numeric"; value: number; description?: string };
+  | { type: "numeric"; value?: number; description?: string };
 export type ContinuityMarker = MarkerValue & { scene: string; cutFrom?: string };
 export interface ContinuityStream {
   id: string;
@@ -31,9 +31,9 @@ export function continuityHistory<T extends ContinuityScene>(
     const value = marker.type === "numeric" ? marker.value :
       previous === undefined ? 0 : previous + steps[marker.direction];
     const direction = marker.type === "text" ? marker.direction :
-      previous === undefined ? undefined : value > previous ? "rising" :
+      previous === undefined || value === undefined ? undefined : value > previous ? "rising" :
         value < previous ? "falling" : "stable";
-    previous = value;
+    if (value !== undefined) previous = value;
     return [{ scene, number: position + 1, marker, value, direction }];
   });
 }
@@ -85,11 +85,12 @@ export function continuityStreams(raw: unknown): ContinuityStream[] {
   return Array.isArray(raw) ? (raw as ContinuityStream[]) : [];
 }
 export type ContinuityEdit =
-  | { kind: "create"; id: string; name: string; type: ContinuityStream["type"]; unit?: string }
+  | { kind: "create"; id: string; name: string; type: ContinuityStream["type"]; unit?: string; marker?: ContinuityMarker }
   | { kind: "edit"; id: string; patch: Partial<Pick<ContinuityStream, "name" | "type" | "unit">> }
   | { kind: "delete"; id: string; expectedCount: number }
   | { kind: "saveMarker"; id: string; scene: string; value: MarkerValue; expected?: ContinuityMarker | null }
   | { kind: "removeMarker"; id: string; scene: string; expected?: ContinuityMarker }
+  | { kind: "moveMarker"; id: string; to: string; marker: ContinuityMarker; name?: string }
   | { kind: "reattach"; id: string; from: ContinuityMarker; to?: ContinuityMarker; scene: string; value: MarkerValue };
 
 function sameMarker(a: ContinuityMarker | undefined, b: ContinuityMarker | undefined): boolean {
@@ -99,8 +100,8 @@ function sameMarker(a: ContinuityMarker | undefined, b: ContinuityMarker | undef
 }
 
 function validValue(value: MarkerValue): boolean {
-  return value.type === "text" ? !!value.description.trim() && value.direction in steps :
-    Number.isFinite(value.value);
+  return value.type === "text" ? value.direction in steps :
+    value.value === undefined || Number.isFinite(value.value);
 }
 
 /** Return null if the operation became invalid while its UI was open. */
@@ -112,10 +113,28 @@ export function editContinuity(
   const stream = streams.find((entry) => entry.id === edit.id);
   if (edit.kind === "create") {
     if (stream || !edit.name.trim()) return null;
-    const { id, name, type, unit } = edit;
-    return [...streams, { id, name: name.trim(), type, ...(type === "numeric" && unit?.trim() ? { unit: unit.trim() } : {}), markers: [] }];
+    const { id, name, type, unit, marker } = edit;
+    if (marker && (!activeScenes.has(marker.scene) || marker.type !== type || !validValue(marker) ||
+      streams.some((entry) => entry.name.toLowerCase() === name.trim().toLowerCase()))) return null;
+    return [...streams, { id, name: name.trim(), type, ...(type === "numeric" && unit?.trim() ? { unit: unit.trim() } : {}), markers: marker ? [marker] : [] }];
   }
   if (!stream) return null;
+  if (edit.kind === "moveMarker") {
+    const { marker } = edit;
+    let target = streams.find((entry) => entry.id === edit.to);
+    let destination = streams;
+    const source = stream.markers.find((entry) => entry.scene === marker.scene);
+    const name = edit.name?.trim();
+    if (!target && name && source?.type === "text" &&
+      !streams.some((entry) => entry.name.toLowerCase() === name.toLowerCase())) {
+      target = { id: edit.to, type: "text", name, markers: [] };
+      destination = [...streams, target];
+    }
+    if (!source || !target || target.type !== source.type || !activeScenes.has(source.scene) ||
+      !sameMarker(source, marker) || target.markers.some((entry) => entry.scene === source.scene)) return null;
+    return destination.map((entry) => entry === stream ? { ...entry, markers: entry.markers.filter((item) => item !== source) } :
+      entry === target ? { ...entry, markers: [...entry.markers, source] } : entry);
+  }
   if (edit.kind === "delete") {
     if (edit.expectedCount !== stream.markers.length) return null;
     return streams.filter((entry) => entry.id !== stream.id);
