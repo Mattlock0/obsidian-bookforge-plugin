@@ -76,11 +76,11 @@ export class SceneInspector {
       sceneStatuses(this.plugin.settings.listOverrides["scene.status"]),
       inspectorFields(this.plugin.settings.listOverrides["scene.fields"]),
       {
+        beforeArchived: () => this.continuity.render(container, this.app, ctx.project, file.path),
         peekChip: (chip, entity, visible) =>
           attachChipPeek(chip, this.plugin, () => ({ entity, entities: visible })),
       }
     );
-    this.continuity.render(container, this.app, ctx.project, file.path);
 
     // Revision audit — collapsed by default so it doesn't crowd the drafting
     // metadata. The 14-point scene checklist (Revise → Audit) lives here too.

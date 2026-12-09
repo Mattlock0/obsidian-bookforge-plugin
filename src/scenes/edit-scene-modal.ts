@@ -51,8 +51,6 @@ export class EditSceneModal extends Modal {
     // Reuse the inspector classes so the field rows pick up existing styles.
     this.form = contentEl.createDiv({ cls: "inkswell-inspector inkswell-edit-scene" });
     this.renderForm();
-    this.continuityEl = contentEl.createDiv({ cls: "inkswell-inspector" });
-    this.renderContinuity();
     this.unsubscribe = this.plugin?.store.subscribe((_, changed) => {
       if (this.project && (!changed || changed.has(this.project.vaultPath))) this.renderContinuity();
     });
@@ -103,6 +101,12 @@ export class EditSceneModal extends Modal {
       this.plugin?.store.getProjects() ?? (this.project ? [this.project] : []),
       sceneStatuses(this.plugin?.settings.listOverrides["scene.status"]),
       inspectorFields(this.plugin?.settings.listOverrides["scene.fields"]),
+      {
+        beforeArchived: () => {
+          this.continuityEl = form.createDiv();
+          this.renderContinuity();
+        },
+      },
     );
   }
 

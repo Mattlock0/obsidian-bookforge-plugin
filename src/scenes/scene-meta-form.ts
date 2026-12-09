@@ -134,6 +134,7 @@ export function renderSceneMetaFields(
   extra: {
     /** Give a Characters / Location chip the Codex peek (the Scene inspector does). */
     peekChip?: (chip: HTMLElement, entity: CodexEntity, visible: readonly CodexEntity[]) => void;
+    beforeArchived?: () => void;
   } = {}
 ): void {
   const meta = readSceneMeta(app, file);
@@ -382,7 +383,16 @@ export function renderSceneMetaFields(
     });
   });
 
-  for (const f of fields) if (!f.hidden) render[f.id](f.label);
+  let continuityPlaced = false;
+  for (const f of fields) {
+    if (f.hidden) continue;
+    if (f.id === "inactive") {
+      extra.beforeArchived?.();
+      continuityPlaced = true;
+    }
+    render[f.id](f.label);
+  }
+  if (!continuityPlaced) extra.beforeArchived?.();
 }
 
 /**
