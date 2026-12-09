@@ -574,6 +574,7 @@ export class SceneContinuitySection {
       type: "button", cls: "clickable-icon",
       attr: { "aria-label": t("continuity.select"), "aria-haspopup": "menu" },
     });
+    tag(dropdown, "stream-dropdown");
     setIcon(dropdown, "chevron-down");
     dropdown.onclick = () => {
       const menu = new Menu();

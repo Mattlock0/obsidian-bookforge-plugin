@@ -15,7 +15,7 @@ time the version bump renames that section to the new version and date.
 - Add entries of the same type and scope in succession from the Codex panel. The buttons show their shortcuts: Create (Enter) and Create another (Ctrl+Enter).
 
 ### Changed
-- Continuity scene cards now match the Plan beat cards, and the inset Assign a scene button follows the active theme accent.
+- Continuity scene cards now match the Plan beat cards, with actions that wrap in narrow panes. The inset Assign a scene button follows the active theme accent.
 - Scene details now have a clickable Continuity stream dropdown, and the Plan chart has clearer axis labels and ticks.
 - Continuity uses the standard autosaving fields in scene details, supports inline stream creation and markers with blank Content, and shows numbered graph axes and matching card and point highlights.
 - Assign scenes and edit markers inline in Plan → Continuity and in the selected draft’s scene details. The Plan graph now has scene cards that show how many manuscript scenes pass between developments.

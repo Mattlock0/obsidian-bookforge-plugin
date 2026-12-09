@@ -4712,8 +4712,12 @@ button.inkswell-continuity-point.is-highlighted::before {
 }
 
 .inkswell-continuity-card__header {
-  justify-content: space-between;
   flex-wrap: wrap;
+}
+
+.inkswell-continuity-card__header > .inkswell-continuity-actions {
+  justify-content: flex-end;
+  margin-inline-start: auto;
 }
 
 .inkswell-continuity-card__title {
