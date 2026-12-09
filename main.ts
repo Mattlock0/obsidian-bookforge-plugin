@@ -49,7 +49,6 @@ import { ProjectStats } from "./src/projects/project-stats";
 import { ProjectStore } from "./src/projects/project-store";
 import { SelfWriteRegistry } from "./src/lib/self-write";
 import { Project, isMultiScene } from "./src/projects/types";
-import { promptNewScene } from "./src/outliner/create-scene";
 import { sortProjectByChapter } from "./src/outliner/sort-actions";
 import { RevisionModal } from "./src/revisions/revision-modal";
 import { FeatureId, featureEnabled } from "./src/features";
@@ -106,6 +105,7 @@ import { TodosCompanionView } from "./src/companions/todos-companion";
 import { TrackCompanionView } from "./src/companions/track-companion";
 import { CurrentScene } from "./src/scenes/current-scene";
 import { MarkerPicker, SceneHighlight, ScenePlaces, navigateScene, openSceneNote } from "./src/scenes/native-editor";
+import { createFromEditor } from "./src/scenes/create-from-editor";
 import { queryContinuityFromScene, updateContinuityFromScene } from "./src/continuity/ui";
 import { EditorPlaces } from "./src/views/editor-place";
 import { quickCodexFromEditor } from "./src/scenes/native-quick-codex";
@@ -419,20 +419,6 @@ export default class InkswellPlugin extends Plugin {
       },
     });
     this.addCommand({
-      id: "new-scene",
-      name: t("app.command.newScene"),
-      checkCallback: (checking) => {
-        const project = resolveActive(this.store.getProjects(), this.activeProject.get());
-        if (!project || !isMultiScene(project.draft)) return false;
-        if (!checking) {
-          promptNewScene(this.app, this.store, this.settings, project, {
-            onCreated: (file) => this.openManuscriptScene(file.path),
-          });
-        }
-        return true;
-      },
-    });
-    this.addCommand({
       id: "sort-scenes-by-chapter",
       name: t("app.command.sortByChapter"),
       checkCallback: (checking) => {
@@ -519,6 +505,20 @@ export default class InkswellPlugin extends Plugin {
         void navigateScene(this, view, unit, direction, places)
           .catch(() => new Notice(t("app.sceneNavigation.missing")))
           .finally(() => { navigating = false; });
+      });
+    }
+    let creatingScene = false;
+    for (const [id, name, unit] of [
+      ["new-scene-after-current", t("app.command.newScene"), "scene"],
+      ["new-chapter", t("app.command.newChapter"), "chapter"],
+    ] as const) {
+      this.addManuscriptCommand(id, name, (_view, file) => {
+        if (creatingScene) return;
+        creatingScene = true;
+        void createFromEditor(this, file, unit).finally(() => { creatingScene = false; });
+      }, (file) => {
+        const draft = this.store.findSceneByPath(file.path)?.project.draft;
+        return draft?.format === "scenes";
       });
     }
     this.addManuscriptCommand("insert-todo", t("app.command.insertTodo"), (view) => new MarkerPicker(this, view).open());
@@ -1051,13 +1051,18 @@ export default class InkswellPlugin extends Plugin {
     this.registerEvent(this.app.vault.on("delete", (file) => this.currentScene.deleted(file.path)));
   }
 
-  private addManuscriptCommand(id: string, name: string, run: (view: MarkdownView, file: TFile) => void): void {
+  private addManuscriptCommand(
+    id: string,
+    name: string,
+    run: (view: MarkdownView, file: TFile) => void,
+    available?: (file: TFile) => boolean
+  ): void {
     this.addCommand({
       id, name,
       editorCheckCallback: (checking, editor, context) => {
         const view = this.app.workspace.getActiveViewOfType(MarkdownView);
         if (!view?.file || view.editor !== editor || view.file.path !== context.file?.path ||
-            !this.store.findSceneByPath(view.file.path)) return false;
+            !this.store.findSceneByPath(view.file.path) || (available && !available(view.file))) return false;
         const root = view.leaf.getRoot();
         if (root === this.app.workspace.leftSplit || root === this.app.workspace.rightSplit) return false;
         if (!checking) run(view, view.file);

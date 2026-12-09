@@ -26,6 +26,7 @@ export const app = {
   "app.command.setUpChallenge": "Set up writing challenge",
   "app.command.exportStoryBible": "Export story bible",
   "app.command.newScene": "New scene",
+  "app.command.newChapter": "New chapter",
   "app.command.sortByChapter": "Sort scenes by chapter number",
   "app.command.openBeats": "Open beat sheet (Plan)",
   "app.command.openBoard": "Open board (Plan)",

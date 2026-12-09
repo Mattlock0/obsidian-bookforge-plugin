@@ -168,6 +168,8 @@ async function replaceSceneTitle(
   await app.fileManager.processFrontMatter(indexFile, (fm: Record<string, unknown>) => {
     const draft = currentDraft(fm, indexFile);
     if (draft && draft.format === "scenes") {
+      if (!draft.scenes.some((s) => s.title === oldTitle) ||
+          draft.scenes.some((s) => s.title === newTitle)) return;
       writeDraftToFrontmatter(fm, {
         ...draft,
         scenes: draft.scenes.map((s) => (s.title === oldTitle ? { ...s, title: newTitle } : s)),

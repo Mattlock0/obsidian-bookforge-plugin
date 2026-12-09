@@ -6,11 +6,12 @@
  * frontmatter + the index only.
  */
 
-import { App, Modal, Notice, Setting, TFile, normalizePath } from "obsidian";
+import { App, Modal, Notice, Setting, TFile } from "obsidian";
 import { t } from "../i18n";
 import { updateScenes } from "../projects/index-writer";
 import { ProjectStore } from "../projects/project-store";
 import { Project, isMultiScene } from "../projects/types";
+import { sceneNotePath } from "../projects/scene-paths";
 import { SceneMeta, defaultNewSceneStatus, writeSceneMeta } from "../scenes/scene-meta";
 import { StructureGroup } from "./structure";
 import { FolderSettings, sanitizeSegment } from "../settings/folders";
@@ -31,6 +32,7 @@ export interface CreateSceneOptions {
    *  `firstScene` in the same index transaction, so the scene can't fold into a
    *  same-named chapter just before it (#58). */
   anchorChapter?: string;
+  updateChapters?: NonNullable<Parameters<typeof updateScenes>[3]>;
 }
 
 /** Create a scene with the metadata supplied by the caller. */
@@ -86,7 +88,7 @@ export async function createScene(
     }
   }
 
-  const path = normalizePath(folder === "/" ? `${title}.md` : `${folder}/${title}.md`);
+  const path = sceneNotePath(folder, title);
   if (app.vault.getAbstractFileByPath(path)) {
     new Notice(t("outline.newScene.exists", { name: title }));
     return null; // name taken
@@ -111,7 +113,8 @@ export async function createScene(
         }
         return [...scenes, { title, indent: opts.indent ?? 0 }];
       },
-      opts.anchorChapter ? (cur) => anchorChapter(cur, opts.anchorChapter!, title) : undefined
+      opts.updateChapters ??
+        (opts.anchorChapter ? (cur) => anchorChapter(cur, opts.anchorChapter!, title) : undefined)
     );
 
     return file;

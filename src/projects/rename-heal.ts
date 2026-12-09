@@ -40,19 +40,18 @@ export interface RenamePlan {
 export function planSceneRename(
   projects: Project[],
   oldPath: string,
-  newPath: string
+  newPath: string,
+  createdIn?: string
 ): RenamePlan | null {
   if (dirOf(oldPath) !== dirOf(newPath)) return null;
   const oldTitle = baseNoMd(oldPath);
   const newTitle = baseNoMd(newPath);
   if (!newTitle || oldTitle === newTitle) return null;
 
-  for (const p of projects) {
-    if (!p.scenes.some((s) => s.path === oldPath)) continue;
-    if (p.scenes.some((s) => s.title === newTitle)) return null; // collision — don't clobber
-    return { indexPath: p.vaultPath, oldTitle, newTitle };
-  }
-  return null;
+  const project = (createdIn ? projects.find((p) => p.vaultPath === createdIn) : undefined) ??
+    projects.find((p) => p.scenes.some((s) => s.path === oldPath));
+  if (!project || project.scenes.some((s) => s.title === newTitle)) return null;
+  return { indexPath: project.vaultPath, oldTitle, newTitle };
 }
 
 export interface ReconcileSuggestions {

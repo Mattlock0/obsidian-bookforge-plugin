@@ -3,7 +3,7 @@
  * (e.g. chapters named for their POV character), even side by side; `firstScene`
  * anchors keep them apart across serialize → rebuild round-trips.
  */
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   OutlineTree,
   buildOutline,
@@ -21,6 +21,7 @@ import type { CompileScene } from "../src/compile/types";
 import { removeSceneFromIndex, renameSceneInIndex, updateScenes } from "../src/projects/index-writer";
 import { ProjectStore } from "../src/projects/project-store";
 import { createScene } from "../src/outliner/create-scene";
+import { createFromEditor } from "../src/scenes/create-from-editor";
 import { FakeApp, flushAsync } from "./fakes/fake-app";
 
 const scene = (title: string, chapter?: string, act?: string) => ({
@@ -411,6 +412,43 @@ inkswell:
     });
     const fm = app.metadataCache.getFileCache(app.file(PATH))?.frontmatter as Record<string, never>;
     expect((fm["inkswell"] as { chapters: StructureGroup[] }).chapters[0].firstScene).toBe("s1");
+    store.unload();
+  });
+});
+
+describe("manuscript creation commands", () => {
+  it.each(["scene", "chapter"] as const)("creates a %s and opens its first new note for native rename", async (unit) => {
+    const folder = "Books/Book/Scenes";
+    const app = new FakeApp({
+      [INDEX_PATH]: INDEX.split("inkswell:")[0] + "---\n",
+      [`${folder}/s1.md`]: "---\nchapter: Chapter 1\n---\nOpening.\n",
+      [`${folder}/s2.md`]: "---\nchapter: Chapter 1\n---\nMiddle.\n",
+      [`${folder}/s3.md`]: "---\nchapter: Chapter 2\n---\nEnding.\n",
+      [`${folder}/Scene 1.md`]: "Already taken.",
+    });
+    const opened = vi.fn();
+    const getLeaf = () => ({ openFile: opened });
+    Object.assign(app.workspace, { getLeaf });
+    const store = new ProjectStore(app.asApp());
+    store.load();
+    await flushAsync();
+    const settings = { baseFolder: "Inkswell", codexFolder: "Codex", coLocateCodex: true };
+    await createFromEditor({ app: app.asApp(), store, settings }, app.file(`${folder}/s1.md`), unit);
+    const file = app.file(`${folder}/Scene 2.md`);
+    expect(opened).toHaveBeenCalledWith(file, { active: true, eState: { rename: "all" } });
+    await app.asApp().vault.rename(file, `${folder}/Replacement.md`);
+    await flushAsync();
+    const project = store.getProject(INDEX_PATH)!;
+    const scenes = project.scenes.map((entry) => ({
+      title: entry.title,
+      chapter: app.metadataCache.getFileCache(app.file(entry.path!))?.frontmatter?.["chapter"] as string,
+    }));
+    const { runs } = chapterRuns(scenes, project.inkswell?.chapters);
+    expect(runs.map((run) => [run.title, run.indices.map((i) => scenes[i].title)])).toEqual(
+      unit === "scene"
+        ? [["Chapter 1", ["s1", "Replacement", "s2"]], ["Chapter 2", ["s3"]]]
+        : [["Chapter 1", ["s1", "s2"]], ["Chapter 2", ["Replacement"]], ["Chapter 2", ["s3"]]]
+    );
     store.unload();
   });
 });

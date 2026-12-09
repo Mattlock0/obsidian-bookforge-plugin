@@ -11,6 +11,7 @@ time the version bump renames that section to the new version and date.
 ## [Unreleased]
 
 ### Added
+- Assign hotkeys to New scene and New chapter. New scene inserts after the current scene and opens the note with its title selected, replacing the command's title popup. New chapter starts a numbered chapter and opens its first scene with the title selected.
 - Track developments by draft in Plan → Continuity. Record text or numeric markers from the manuscript editor, query what the draft has established through the current scene, and explore points in a scrollable chart. Reattach markers explicitly when a missing scene is relinked to a different file.
 - Add entries of the same type and scope in succession from the Codex panel. The buttons show their shortcuts: Create (Enter) and Create another (Ctrl+Enter).
 

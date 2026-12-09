@@ -74,6 +74,7 @@ export class ProjectStore extends Component {
   private unreadable: UnreadableIndex[] = [];
   /** Diagnoses of notes whose frontmatter didn't parse, keyed by path. */
   private unparsedCache = new Map<string, UnparsedNote>();
+  private readonly createdScenes = new WeakMap<TFile, string>();
   /** Per-path fingerprint of the last notified state (key = `C|path` /
    *  `I|path` / `P|path`); an unchanged map ⇒ notify is skipped, and the
    *  diff of the two maps becomes the notify's `changed` path set. */
@@ -161,6 +162,11 @@ export class ProjectStore extends Component {
     void this.doRefresh();
   }
 
+  /** Native title editing can rename a new scene before the index cache catches up. */
+  trackCreatedScene(file: TFile, indexPath: string): void {
+    this.createdScenes.set(file, indexPath);
+  }
+
   /**
    * Tier 1 self-heal: when a scene file is renamed in place (e.g. via Obsidian's
    * file explorer), rewrite its title in the index so the scene doesn't drop out
@@ -171,7 +177,8 @@ export class ProjectStore extends Component {
   private async healRename(file: TAbstractFile, oldPath: string): Promise<void> {
     if (!(file instanceof TFile) || file.extension !== "md") return;
     if (consumeExpectedRename(file.path)) return;
-    const plan = planSceneRename(this.projects, oldPath, file.path);
+    const createdIn = this.createdScenes.get(file);
+    const plan = planSceneRename(this.projects, oldPath, file.path, createdIn);
     if (!plan) return;
     const indexFile = this.app.vault.getAbstractFileByPath(plan.indexPath);
     if (indexFile instanceof TFile) {
