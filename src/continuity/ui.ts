@@ -586,7 +586,7 @@ export class SceneContinuitySection {
         return;
       }
       const at = picker.getBoundingClientRect();
-      menu.showAtPosition({ x: at.left, y: at.bottom });
+      menu.showAtPosition({ x: at.left, y: at.bottom }, picker.doc);
     };
     header.createEl("button", { type: "button", text: t("common.delete") }).onclick = () => {
       if (!stream) {
@@ -713,9 +713,12 @@ function renderGraph(
     ticks.add(max);
   }
   for (const level of ticks) {
+    const magnitude = Math.abs(level);
+    const scientific = magnitude >= 1e7 || (magnitude > 0 && magnitude < 1e-3);
     const tick = graph.createSpan({
       cls: "inkswell-continuity-y-tick",
-      text: formatNumber(level, { maximumSignificantDigits: 8 }),
+      text: formatNumber(level, scientific ? { notation: "scientific", maximumSignificantDigits: 4 } :
+        { maximumSignificantDigits: 8 }),
     });
     tick.setCssProps({ "--inkswell-continuity-tick": `${yAt(level)}%` });
   }
