@@ -47,9 +47,7 @@ export interface CustomizeEntry {
 export const CUSTOMIZE_CATALOG: CustomizeEntry[] = [
   { id: "codex-types", labelKey: "customize.entry.codexTypes", icon: "book-marked", group: "codex" },
   { id: "beat-templates", labelKey: "customize.entry.beatTemplates", icon: "list-ordered", group: "plan", feature: "beats" },
-  { id: "scene-template", labelKey: "customize.entry.sceneTemplate", icon: "file-plus", group: "write" },
   { id: "scene-statuses", labelKey: "customize.entry.sceneStatuses", icon: "tag", group: "write" },
-  { id: "scene-fields", labelKey: "customize.entry.sceneFields", icon: "panel-right", group: "write" },
   { id: "writing-prompts", labelKey: "customize.entry.writingPrompts", icon: "lightbulb", group: "write", feature: "prompts" },
   { id: "todo-markers", labelKey: "customize.entry.todoMarkers", icon: "list-todo", group: "write" },
   { id: "revision-checklists", labelKey: "customize.entry.revisionChecklists", icon: "list-checks", group: "revise", feature: "audit" },

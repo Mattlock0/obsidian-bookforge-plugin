@@ -32,13 +32,13 @@ export class SceneRows {
   private plugin: InkswellPlugin;
   private stats: ProjectStats;
   /** Called when a scene row is clicked — selects it (the host drives the Inspector). */
-  private onSelectScene: (file: TFile) => void;
+  private onSelectScene: (file: TFile, project: Project) => void;
 
   constructor(
     app: App,
     plugin: InkswellPlugin,
     stats: ProjectStats,
-    onSelectScene: (file: TFile) => void
+    onSelectScene: (file: TFile, project: Project) => void
   ) {
     this.app = app;
     this.plugin = plugin;
@@ -83,7 +83,7 @@ export class SceneRows {
       }
     }
 
-    if (this.plugin.settings.showWordCounts && scene.path) {
+    if (scene.path) {
       const wc = row.createSpan({ cls: "inkswell-scene__count" });
       void this.stats.sceneWords(scene.path).then((w) => wc.setText(`${w}`));
     }
@@ -93,7 +93,7 @@ export class SceneRows {
     row.onclick = () => {
       if (!scene.path) return;
       const file = this.app.vault.getAbstractFileByPath(scene.path);
-      if (file instanceof TFile) this.onSelectScene(file);
+      if (file instanceof TFile) this.onSelectScene(file, project);
     };
     openSceneOnModClick(row, this.app, scene.path);
 

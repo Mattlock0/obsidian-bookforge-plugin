@@ -1,6 +1,6 @@
 /**
  * Never-clobbering backup notes for displaced prose. Used at the two forced-
- * displacement moments (Write-editor conflict resolution, compile overwrite)
+ * displacement moments (compile overwrite and generated note replacement)
  * and when a teardown save fails: whichever version of the text is about to be
  * replaced is first written to a visible vault folder, so no resolution choice
  * can silently destroy words. A visible folder (not `.trash`) — nothing was

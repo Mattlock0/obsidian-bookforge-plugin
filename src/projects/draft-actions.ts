@@ -12,8 +12,9 @@ import { t, tp } from "../i18n";
 import { tryFileOp } from "../lib/notify";
 import { confirmDelete } from "../scenes/scene-actions";
 import { DraftDeletePlan, planDraftCopy, planDraftDelete } from "./draft-plan";
-import { persistDraft, persistDraftCreated, updateDraftFields } from "./index-writer";
+import { persistDraft, persistDraftCreated, rebindCopiedContinuity, updateDraftFields } from "./index-writer";
 import { Project } from "./types";
+import { continuitySceneRef } from "../continuity/model";
 
 /** Create a folder and any missing ancestors (mkdir -p), swallowing races. */
 async function ensureFolderDeep(app: App, path: string): Promise<void> {
@@ -61,6 +62,7 @@ export async function createDraft(
   for (const folder of plan.folders) await ensureFolderDeep(app, folder);
 
   const newIndex = await tryFileOp(async () => {
+    const createdAt = Date.now();
     // Copy the index note first: this brings its `inkswell` planning block and body
     // with it. persistDraft then overwrites only the `longform` block for the copy.
     // (read+create rather than Vault.copy, which needs Obsidian 1.8.7 > our floor.)
@@ -68,25 +70,28 @@ export async function createDraft(
     await persistDraft(app, index, plan.newDraft);
     // The copy inherited the source's `inkswell` block (byte copy above), so overwrite
     // draftCreated with *now* — otherwise the new draft would carry the source's stamp.
-    await persistDraftCreated(app, index, new Date().toISOString());
+    await persistDraftCreated(app, index, new Date(createdAt).toISOString());
 
     // Copy each scene file (prose + scene frontmatter preserved verbatim).
     for (const c of plan.sceneCopies) {
       const f = app.vault.getAbstractFileByPath(c.from);
       if (f instanceof TFile) await app.vault.create(c.to, await app.vault.read(f));
     }
+    await rebindCopiedContinuity(app, index, new Map(plan.sceneCopies.map(({ from, to }) => [
+      continuitySceneRef(plan.indexFrom, from), continuitySceneRef(plan.indexPath, to),
+    ])));
 
     // First split: give the original a name so both drafts read clearly in the switcher.
     if (plan.renameOriginalTo) {
-      await persistDraft(app, sourceIndex, {
-        ...source.draft,
+      await updateDraftFields(app, sourceIndex, (current) => ({
+        ...current,
         draftTitle: plan.renameOriginalTo,
         titleInFrontmatter: true,
-      });
-      // Backfill the original's creation stamp only if it never had one — never
-      // clobber a real earlier value. Absent stays absent (pre-existing/unknown).
+      }));
+      // The original must stay earlier than the copy, including on synced files.
       if (!source.inkswell?.draftCreated) {
-        await persistDraftCreated(app, sourceIndex, new Date().toISOString());
+        const originalCreated = Math.min(sourceIndex.stat.ctime, createdAt - 1);
+        await persistDraftCreated(app, sourceIndex, new Date(originalCreated).toISOString());
       }
     }
     return index;

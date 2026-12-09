@@ -9,16 +9,12 @@ export const settings: Catalog = {
   "settings.customize.button": "カスタマイズを開く",
   "settings.defaultCompileFormat.name": "既定のコンパイル形式",
   "settings.defaultCompileFormat.desc": "コンパイルダイアログを開いたときに最初から選ばれている形式です。",
-  "settings.showWordCounts.name": "語数を表示",
-  "settings.showWordCounts.desc": "エクスプローラーにシーンごと・プロジェクトごとの語数を表示します。",
   "settings.hideArchived.name": "アーカイブした本をシリーズから隠す",
   "settings.hideArchived.desc":
     "アーカイブした本はシリーズの棚とホームのシリーズ表紙から外れ、「アーカイブ済み」セクションのシリーズ名の下に移ります。発表を終えてアーカイブする短編などに便利です。オフにすると、アーカイブした本は薄く表示されたままシリーズの棚に残ります。",
   "settings.syncHistory.name": "執筆履歴をデバイス間で同期",
   "settings.syncHistory.desc":
     "語数は入力したデバイスで数えられます。オンにすると、ベースフォルダーの「Writing log」フォルダーにデバイスごとの小さな記録ノートを置き、記録画面でそれらを統合します。連続記録や合計にすべてのデバイスの分が含まれるようになります。ノートは保管庫の同期（Obsidian Sync、iCloud など）で運ばれます。",
-  "settings.sceneHeadingLevel.name": "シーン見出しのレベル",
-  "settings.sceneHeadingLevel.desc": "コンパイル時の任意ステップ「タイトルを先頭に追加」で使う見出しレベル（1〜6）です。",
 
   // --- Settings → Manuscript -------------------------------------------------
   "settings.manuscript.heading": "原稿",
@@ -39,31 +35,6 @@ export const settings: Catalog = {
   "settings.interfaceLanguage.auto": "Obsidian と同じ",
   "settings.interfaceLanguage.draft": "{name}（下書き — レビューにご協力ください）",
   "settings.interfaceLanguage.applied": "言語を変更しました。コマンド名、この設定タブ、スマートフォンのタブバーは Obsidian を再起動すると切り替わります。",
-  "settings.companionSceneTarget.name": "サイドバーからシーンを開く場所",
-  "settings.companionSceneTarget.desc":
-    "サイドバーのコンパニオンでシーンをクリックしたときに開く場所です。Ctrl/Cmd を押しながらクリックすると、常に新しいタブで開きます。",
-  "settings.companionSceneTarget.write": "Inkswell の執筆画面",
-  "settings.companionSceneTarget.tab": "通常のタブ",
-
-  // --- Settings → Write editor -----------------------------------------------
-  "settings.writeEditor.heading": "執筆エディター",
-  "settings.typewriterMode.name": "タイプライターモード",
-  "settings.typewriterMode.desc":
-    "執筆エディターで入力中の行を常に縦方向の中央に保ち、視線を一か所にとどめます。マウスでクリックしたときは中央に戻しません。コマンド「タイプライターモードの切り替え（執筆エディター）」からも使えます。",
-  "settings.manuscriptTypography.name": "原稿風の組版",
-  "settings.manuscriptTypography.desc":
-    "執筆エディターを本のようなレイアウトにします。段落の 1 行目を字下げし（見出しやシーン区切りの直後の段落を除く）、見出しを中央に揃えます。見た目だけの変更で、本文は変わりません。フォントは Obsidian の 外観 → テキストフォント に従います。",
-  "settings.smartDashes.name": "スマートダッシュ",
-  "settings.smartDashes.desc":
-    "執筆エディターで -- と入力すると en ダッシュ（–）に、さらに - を入力すると em ダッシュ（—）になります。ダッシュだけの行（---）はそのままです。Inkswell の執筆エディターだけに適用され、Obsidian のノートには影響しません。",
-  "settings.smartQuotes.name": "スマート引用符",
-  "settings.smartQuotes.desc":
-    "執筆エディターで入力したストレート引用符を、カーリー引用符（“ ” と ‘ ’）に変換します。アポストロフィは ’ になります。コードとリンクの中では変換しません。",
-  "settings.smartEllipsis.name": "スマート三点リーダー",
-  "settings.smartEllipsis.desc": "執筆エディターでピリオドを 3 つ入力すると三点リーダー（…）になります。",
-  "settings.milestoneWords.name": "マイルストーンタグの間隔",
-  "settings.milestoneWords.desc":
-    "シーンの累計語数がこの数の倍数を超えた行に、執筆エディターの余白で小さなタグを付けます（例：500 → 500、1k、1.5k…にタグ）。0 でオフ、最小値は 100 です。",
 
   // --- Settings → Goals & sprints --------------------------------------------
   "settings.goals.heading": "目標とスプリント",
@@ -153,9 +124,6 @@ export const settings: Catalog = {
   "feature.launch.desc": "予約販売のタイムラインと発売準備の管理です（出版 → 発売）。",
   "feature.prompts.label": "執筆プロンプト",
   "feature.prompts.desc": "執筆ツールバーにある、執筆プロンプト／アイデア出し用のボタンです。",
-  "feature.stream.label": "シーンストリーム",
-  "feature.stream.desc":
-    "執筆画面のストリーム表示です。本のシーンを 1 枚の続いたページとして読み書きできます。スマートフォンでは表示されません。",
   "feature.tracking.label": "記録",
   "feature.tracking.desc":
     "目標語数、執筆スプリント、ステータスバーのカウンター、記録ダッシュボードです。非表示の間も語数は記録されるので、オンに戻すと全履歴が表示されます。",
@@ -208,7 +176,6 @@ export const settings: Catalog = {
   "customize.group.inkswell": "Inkswell",
   "customize.entry.codexTypes": "設定集の種類と項目",
   "customize.entry.beatTemplates": "ビートテンプレート",
-  "customize.entry.sceneTemplate": "シーンテンプレート",
   "customize.entry.sceneStatuses": "シーンのステータス",
   "customize.entry.sceneFields": "シーンインスペクターの項目",
   "customize.entry.writingPrompts": "執筆プロンプト",
@@ -414,16 +381,6 @@ export const settings: Catalog = {
     "表示名だけが変わります。テンプレート ID（およびそれを使うすべてのプロジェクト）は変わりません。",
 
   // --- Customize → Scene template ----------------------------------------------
-  "customize.sceneTemplate.using": "Templates/Scene.md を使用中",
-  "customize.sceneTemplate.default": "既定（空のシーン）",
-  "customize.sceneTemplate.intro":
-    "Inkswell が作成するシーンは、すべてこのノートから始まります。フロントマターと本文がコピーされ、{{title}} はシーン名に置き換わります。このノートがなければ、新しいシーンは空で始まります。",
-  "customize.sceneTemplate.projectOwn":
-    "アクティブなプロジェクトは独自のテンプレートを使っています：{template}（インデックスノートの sceneTemplate キー）。",
-  "customize.sceneTemplate.card": "初期内容",
-  "customize.sceneTemplate.hint":
-    "{{title}} はシーン名に置き換わります。ここに status: キーを書くと既定のステータスになります（書かなければ新しいシーンは status: idea になります）。Inkswell が自動で入れるあらすじは常に優先されます。",
-  "customize.sceneTemplate.none": "テンプレートノートはまだありません（{path}）。新しいシーンは空で始まります。",
 
   // --- Customize → Scene statuses ----------------------------------------------
   "customize.statuses.defaults": "アイデア → 完成（既定）",

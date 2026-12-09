@@ -5,6 +5,8 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { attachOpenInTab } from "../src/lib/row-menu";
+import { sceneNoteLink } from "../src/scenes/scene-actions";
+import { FakeApp } from "./fakes/fake-app";
 
 function row(): { el: HTMLElement; own: ReturnType<typeof vi.fn>; open: ReturnType<typeof vi.fn> } {
   const el = document.createElement("div");
@@ -54,8 +56,44 @@ describe("attachOpenInTab", () => {
 
   it("adds the hint to an existing label on desktop", () => {
     const el = document.createElement("div");
-    el.setAttribute("aria-label", "Open in Write");
+    el.setAttribute("aria-label", "Open scene");
     attachOpenInTab(el, () => {});
-    expect(el.getAttribute("aria-label")).toBe("Open in Write · Ctrl/Cmd-click to open in a new tab");
+    expect(el.getAttribute("aria-label")).toBe("Open scene · Ctrl/Cmd-click to open in a new tab");
+  });
+});
+
+describe("Plan sidebar scene links", () => {
+  function sceneLink() {
+    const path = "Book/Opening.md";
+    const app = new FakeApp({ [path]: "Opening prose." });
+    const openFile = vi.fn();
+    const openLinkText = vi.fn();
+    const getLeaf = vi.fn(() => ({ openFile }));
+    Object.assign(app.workspace, { getLeaf, getMostRecentLeaf: () => ({ openFile }), openLinkText });
+    const anchor = document.createElement("a");
+    const host = Object.assign(document.createElement("div"), { createEl: () => anchor });
+    sceneNoteLink(host, app.asApp(), path, "Opening", "scene", true);
+    return { anchor, app, path, getLeaf, openFile, openLinkText };
+  }
+
+  it("lets Obsidian select a reusable tab on plain click", () => {
+    const { anchor, app, path, getLeaf, openFile, openLinkText } = sceneLink();
+    anchor.dispatchEvent(new MouseEvent("click", { cancelable: true }));
+    expect(getLeaf).toHaveBeenCalledTimes(1);
+    expect(getLeaf).toHaveBeenCalledWith(false);
+    expect(openFile).toHaveBeenCalledWith(app.file(path), { active: true });
+    expect(openLinkText).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["click", { ctrlKey: true }],
+    ["click", { metaKey: true }],
+    ["auxclick", { button: 1 }],
+  ] as const)("opens a new tab for %s with modifier or middle button", (type, options) => {
+    const { anchor, path, getLeaf, openFile, openLinkText } = sceneLink();
+    anchor.dispatchEvent(new MouseEvent(type, { ...options, cancelable: true }));
+    expect(openLinkText).toHaveBeenCalledWith(path, "", "tab");
+    expect(getLeaf).not.toHaveBeenCalled();
+    expect(openFile).not.toHaveBeenCalled();
   });
 });

@@ -39,7 +39,7 @@ import { awaitCacheUpdate } from "./codex-template-io";
 import { PLACE_CATEGORY, buildPlaceTree, placeDescendants, placePath, placesInside } from "./places";
 import { firstMentionOffset } from "./codex";
 import { stripFrontmatter } from "../lib/frontmatter";
-import type { SceneHighlight } from "../views/write-panel";
+import type { SceneHighlight } from "../scenes/native-editor";
 import {
   ScopeContext,
   applyBookPicks,
@@ -118,11 +118,11 @@ export class CodexPanel {
    */
   onSelect?: (path: string) => boolean;
   /**
-   * Open a scene in Write (never as a raw note), optionally flashing a body hit.
+   * Open a scene note, optionally selecting a prose hit.
    * Wired by the host to the same cross-panel navigation Search and the revision log use, so an
    * "Appears in" link lands in the manuscript editor rather than Obsidian's file.
    */
-  onOpenInWrite?: (path: string, highlight?: SceneHighlight) => void;
+  onOpenSceneNote?: (path: string, highlight?: SceneHighlight) => void;
 
   constructor(app: App, plugin: InkswellPlugin) {
     this.app = app;
@@ -724,15 +724,15 @@ export class CodexPanel {
   }
 
   /**
-   * Open an "Appears in" scene in the Write editor (not as a raw note) and flash
+   * Open an "Appears in" scene note and select
    * the entity's first appearance in the prose. The body is read fresh at click
-   * time, so the offsets are current; `verify` lets Write re-locate the literal if
+   * time, so the offsets are current; `verify` locates the literal again if
    * the file shifted in between. A scene that only links the entity via frontmatter
    * (no name in the prose) opens without a flash. Falls back to opening the note
    * directly if the host wired no navigation callback.
    */
   private async openReferencingScene(file: TFile, entity: CodexEntity): Promise<void> {
-    if (!this.onOpenInWrite) {
+    if (!this.onOpenSceneNote) {
       openScene(this.app, file);
       return;
     }
@@ -740,7 +740,7 @@ export class CodexPanel {
     const body = stripFrontmatter(await this.app.vault.cachedRead(file));
     const hit = firstMentionOffset(body, entity);
     if (hit) highlight = { from: hit.from, to: hit.to, verify: body.slice(hit.from, hit.to) };
-    this.onOpenInWrite(file.path, highlight);
+    this.onOpenSceneNote(file.path, highlight);
   }
 
   /**
@@ -1043,10 +1043,10 @@ export class CodexPanel {
     });
   }
 
-  /** A linked scene opens in Write (like "Appears in"); any other file in Obsidian's own view for it. */
+  /** Open a linked scene note or another vault file in its native view. */
   private openLinkedFile(target: TFile): void {
-    if (this.onOpenInWrite && this.plugin.store.findSceneByPath(target.path)) {
-      this.onOpenInWrite(target.path);
+    if (this.onOpenSceneNote && this.plugin.store.findSceneByPath(target.path)) {
+      this.onOpenSceneNote(target.path);
       return;
     }
     openFileInTab(this.app, target);

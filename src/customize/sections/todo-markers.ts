@@ -86,8 +86,6 @@ export const todoMarkersSection: CustomizeSection = {
           t("common.remove")
         ),
       removeNotice: (it) => t("customize.markers.removed", { label: it.label, keyword: it.extra.keyword }),
-      // Live Write editors re-highlight with the new list (no panel rebuild).
-      onSaved: () => ctx.plugin.applyEditorPrefs(),
     });
   },
 };

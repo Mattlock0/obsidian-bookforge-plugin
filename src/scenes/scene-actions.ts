@@ -123,6 +123,33 @@ export function confirmDestructive(app: App, message: string, cta: string): Prom
   return new Promise((resolve) => new ConfirmModal(app, message, resolve, cta).open());
 }
 
+/** A scene note link that can use Obsidian's standard tab selection on plain click. */
+export function sceneNoteLink(
+  parent: HTMLElement, app: App, path: string, title: string, cls: string, reuseCurrentTab = false
+): HTMLAnchorElement {
+  const link = parent.createEl("a", {
+    cls: cls + " internal-link",
+    text: title,
+    attr: { href: path, "data-href": path, draggable: "false" },
+  });
+  const open = (event: MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const file = app.vault.getAbstractFileByPath(path);
+    if (!(file instanceof TFile)) return;
+    if (reuseCurrentTab && event.button === 0 && !event.ctrlKey && !event.metaKey) {
+      void app.workspace.getLeaf(false).openFile(file, { active: true });
+    } else {
+      void app.workspace.openLinkText(path, "", "tab");
+    }
+  };
+  link.onclick = open;
+  link.onauxclick = (event) => {
+    if (event.button === 1) open(event);
+  };
+  return link;
+}
+
 /**
  * Open a scene/note for plain editing. If it's already open in a tab, just focus
  * that tab; otherwise open it in a new, focused tab (like Ctrl/Cmd-clicking a
@@ -194,7 +221,7 @@ export async function editSynopsis(
 /**
  * Rename a scene (prompt → file rename + index/beat title rewrite). Returns the
  * new vault path on success, or null if cancelled / unchanged / name-taken — so
- * a caller keyed on the scene's path (e.g. the Write editor) can re-point itself.
+ * a caller keyed on the scene's path can re-point itself.
  */
 export async function renameScene(
   app: App,

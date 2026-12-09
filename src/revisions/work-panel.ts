@@ -1,16 +1,4 @@
-/**
- * Revise → Revision log: ONE list of everything left to revise in the active project —
- * inline to-do markers left in the prose (`[TODO: …]`, `[RESEARCH: …]`, …) and
- * logged revision decisions — grouped by scene, exactly like the Write sidebar's
- * Revision panel (same shared grouping and row renderers), filterable by a
- * single chip row across both facets.
- *
- * Markers are jump-only (resolve one by editing the prose in Write); decisions
- * are interactive (tick applied, click to edit, menu to delete). Decision
- * writes are marked as self-writes so the host softens the resulting store
- * notify into `softRefresh()` — the row updates in place, no pane teardown
- * (which is what makes this panel fully usable on phones).
- */
+/** Project revision log with inline markers and logged decisions grouped by scene. */
 
 import { App, setIcon } from "obsidian";
 import { t } from "../i18n";
@@ -34,18 +22,16 @@ import {
 import { SceneTodos, scanProjectTodos } from "./todos-scan";
 import type InkswellPlugin from "../../main";
 
-/** Highlight target handed to the Write panel: a token's offsets in the body. */
-export interface TodoHighlight {
-  from: number;
-  to: number;
-}
+/** Optional prose selection in the scene note. */
+import type { SceneHighlight } from "../scenes/native-editor";
+export type TodoHighlight = SceneHighlight;
 
 export class RevisionWorkPanel {
   private app: App;
   private plugin: InkswellPlugin;
   private store: ProjectStore;
   private active: ActiveProject;
-  private onOpenInWrite: (path: string, highlight?: TodoHighlight) => void;
+  private onOpenSceneNote: (path: string, highlight?: TodoHighlight) => void;
 
   private filter: WorkFilter = { facet: "all" };
   private showApplied = false;
@@ -61,13 +47,13 @@ export class RevisionWorkPanel {
     app: App,
     plugin: InkswellPlugin,
     store: ProjectStore,
-    onOpenInWrite: (path: string, highlight?: TodoHighlight) => void
+    onOpenSceneNote: (path: string, highlight?: TodoHighlight) => void
   ) {
     this.app = app;
     this.plugin = plugin;
     this.store = store;
     this.active = plugin.activeProject;
-    this.onOpenInWrite = onOpenInWrite;
+    this.onOpenSceneNote = onOpenSceneNote;
   }
 
   /** Focus a specific project (used when opened from a command on an active file). */
@@ -241,18 +227,17 @@ export class RevisionWorkPanel {
         cls: "inkswell-revision__groupcount",
         text: String(g.todos.length + g.decisions.length),
       });
-      // Navigation lives on the scene header — the one clear "go to this scene
-      // in Write" action. The Whole-project group has no scene to open.
+      // A scene header opens its note. The whole-project header has no note.
       if (g.path) {
         const path = g.path;
         header.addClass("is-link");
-        header.setAttribute("aria-label", t("revise.work.openInWrite", { title: g.title }));
+        header.setAttribute("aria-label", t("revise.work.openSceneNote", { title: g.title }));
         title.addClass("inkswell-revision__scenelink");
-        header.onclick = () => this.onOpenInWrite(path);
+        header.onclick = () => this.onOpenSceneNote(path);
         openSceneOnModClick(header, this.app, path);
       }
-      renderRevisionGroupItems(list, project, g, ctx, (path, from, to) =>
-        this.onOpenInWrite(path, { from, to })
+      renderRevisionGroupItems(list, project, g, ctx, (path, from, to, verify) =>
+        this.onOpenSceneNote(path, { from, to, verify })
       );
     }
   }

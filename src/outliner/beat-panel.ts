@@ -20,8 +20,7 @@ import { updateBeats } from "../projects/index-writer";
 import { tryFileOp } from "../lib/notify";
 import { ProjectStore } from "../projects/project-store";
 import { Project } from "../projects/types";
-import { EditSceneModal } from "../scenes/edit-scene-modal";
-import { addSceneMenuItems, openSceneOnModClick } from "../scenes/scene-actions";
+import { addSceneMenuItems, sceneNoteLink } from "../scenes/scene-actions";
 import { readSceneMeta, statusLabel } from "../scenes/scene-meta";
 import { renderEmptyStateAction } from "../views/panel-kit";
 import { BeatSheet, DEFAULT_TEMPLATE, beatBlurb, beatName } from "./beat-templates";
@@ -246,15 +245,9 @@ export class BeatPanel {
     const chips = sceneRow.createDiv({ cls: "inkswell-beat__chips" });
     for (const title of attached) {
       const chip = chips.createSpan({ cls: "inkswell-chip" });
-      // The label opens the scene's metadata window; the × unlinks the scene.
-      const label = chip.createSpan({ cls: "inkswell-beat__chiplabel", text: title });
-      label.setAttribute("aria-label", t("beats.scene.openMeta", { name: title }));
-      label.onclick = () => this.openSceneMeta(project, title);
-
-      // Status badge for the linked scene.
       const file = this.sceneFile(project, title);
-      openSceneOnModClick(label, this.app, file?.path);
       if (file) {
+        sceneNoteLink(chip, this.app, file.path, title, "inkswell-beat__chiplabel");
         const status = readSceneMeta(this.app, file).status;
         if (status) {
           chip.createSpan({
@@ -262,7 +255,7 @@ export class BeatPanel {
             text: statusLabel(status, this.plugin.settings.listOverrides["scene.status"]),
           });
         }
-      }
+      } else chip.createSpan({ cls: "inkswell-beat__chiplabel", text: title });
 
       const x = chip.createSpan({ cls: "inkswell-chip__x", text: "×" });
       x.setAttribute("aria-label", t("beats.scene.remove", { name: title }));
@@ -325,17 +318,6 @@ export class BeatPanel {
     const scene = project.scenes.find((s) => s.title === title);
     const file = scene?.path ? this.app.vault.getAbstractFileByPath(scene.path) : null;
     return file instanceof TFile ? file : null;
-  }
-
-  /** Open a beat-attached scene's metadata window, if the scene file exists. */
-  private openSceneMeta(project: Project, title: string): void {
-    const scene = project.scenes.find((s) => s.title === title);
-    const file = scene?.path ? this.app.vault.getAbstractFileByPath(scene.path) : null;
-    if (file instanceof TFile) {
-      new EditSceneModal(this.app, file, project, this.plugin).open();
-    } else {
-      new Notice(t("beats.scene.noFile", { name: title }));
-    }
   }
 
   /**

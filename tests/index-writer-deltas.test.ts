@@ -10,7 +10,6 @@ import {
   persistChapterChecklistItem,
   persistChecklistItem,
   persistGoalsPatch,
-  updateArcTracked,
   updateBeats,
   updateDecisions,
   updateNextUp,
@@ -19,6 +18,7 @@ import {
 } from "../src/projects/index-writer";
 import { setAssignment } from "../src/outliner/beats";
 import { renameSceneInBeats } from "../src/outliner/beats";
+import { writeSceneAudit } from "../src/revisions/audit-meta";
 import { upsertDecision, removeDecision, setDecisionStatus } from "../src/revisions/decisions";
 import type { RevisionDecision } from "../src/revisions/types";
 import type { BeatSheet } from "../src/outliner/beat-templates";
@@ -262,22 +262,30 @@ describe("inkswell delta writers (stale-snapshot regression)", () => {
     expect("styleSheet" in inkswellOf(app)).toBe(false);
   });
 
-  it("arc tracked: add + add + remove compose through the wikilink codec", async () => {
-    const file = app.file(INDEX_PATH);
-    const codec = {
-      parse: (raw: unknown) =>
-        Array.isArray(raw)
-          ? raw
-              .filter((x): x is string => typeof x === "string")
-              .map((x) => x.replace(/^\[\[|\]\]$/g, ""))
-          : [],
-      serialize: (names: string[]) => names.map((n) => `[[${n}]]`),
-    };
-    await updateArcTracked(app.asApp(), file, (names) => [...names, "Mara"], codec);
-    await updateArcTracked(app.asApp(), file, (names) => [...names, "Teo"], codec);
-    expect(inkswellOf(app)["arcTracked"]).toEqual(["[[Mara]]", "[[Teo]]"]);
-    await updateArcTracked(app.asApp(), file, (names) => names.filter((n) => n !== "Mara"), codec);
-    expect(inkswellOf(app)["arcTracked"]).toEqual(["[[Teo]]"]);
+  it("keeps retired arc fields and scene prose through unrelated index and audit edits", async () => {
+    app = new FakeApp({
+      [INDEX_PATH]: INDEX.replace(
+        "  ignoredFiles: []\n",
+        '  ignoredFiles: []\ninkswell:\n  arcTracked: ["[[Mara]]", Teo]\n'
+      ),
+      [SCENE_PATH]: SCENE.replace("status: draft\n", "status: draft\nrevArc:\n  Mara:\n    internal: Doubt\n"),
+    });
+    const scene = app.file(SCENE_PATH);
+
+    await updateNextUp(app.asApp(), app.file(INDEX_PATH), "Finish the bridge scene");
+    await writeSceneAudit(app.asApp(), scene, { note: "Keep the transition." });
+
+    expect(inkswellOf(app)).toMatchObject({
+      nextUp: "Finish the bridge scene",
+      arcTracked: ["[[Mara]]", "Teo"],
+    });
+    expect(app.metadataCache.getFileCache(scene)?.frontmatter).toMatchObject({
+      revSceneNote: "Keep the transition.",
+      revArc: { Mara: { internal: "Doubt" } },
+    });
+    expect(app.vault.raw(SCENE_PATH).split("---\n").at(-1)).toBe(
+      "The lamplighter came at dusk.\n"
+    );
   });
 
   it("cross-key interleave: concurrent writes to three keys all land; bodies untouched", async () => {

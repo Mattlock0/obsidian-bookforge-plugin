@@ -20,6 +20,7 @@ import { persistScaffoldIndex } from "../projects/index-writer";
 import { ProjectStore } from "../projects/project-store";
 import { Project, isMultiScene } from "../projects/types";
 import { readSceneMeta, writeSceneMeta } from "../scenes/scene-meta";
+import type { ListOverrideSettings } from "../settings/overridable-lists";
 import { FolderSettings, sanitizeSegment } from "../settings/folders";
 import { BeatAssignment, templateActs } from "./beat-templates";
 import { BeatTemplateDef, resolveTemplate } from "./custom-templates";
@@ -134,7 +135,7 @@ const NOTHING: ScaffoldResult = { scenes: 0, chapters: 0, acts: 0, structured: f
 export async function scaffoldFromTemplate(
   app: App,
   store: ProjectStore,
-  settings: FolderSettings,
+  settings: FolderSettings & Partial<ListOverrideSettings>,
   project: Project,
   templateId: string,
   customs: BeatTemplateDef[],
@@ -162,7 +163,7 @@ export async function scaffoldFromTemplate(
       ? { chapter: item.chapterTitle, act: item.actTitle }
       : {};
     if (!item.exists) {
-      await createSceneFile(app, settings, draft, item.path, item.title, {
+      await createSceneFile(app, settings, item.path, {
         synopsis: item.synopsis,
         ...structurePatch,
       });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { App } from "obsidian";
+import type { App, TFile } from "obsidian";
 import { FakeApp } from "./fakes/fake-app";
 import { WritingTracker } from "../src/tracking/writing-tracker";
 import { WritingLogData, dateKey, emptyLog, noteBaseline } from "../src/tracking/types";
@@ -10,6 +10,14 @@ const words = (n: number): string => Array.from({ length: n }, (_, i) => `w${i}`
 /** A tracker over the fake vault: every path is a "scene", nothing disabled. */
 function setup(seed: Record<string, string>) {
   const app = new FakeApp(seed);
+  let onEdit: ((editor: { getValue: () => string }, view: { file: TFile }) => void) | undefined;
+  Object.assign(app.workspace, {
+    on: (event: string, callback: typeof onEdit) => {
+      if (event === "editor-change") onEdit = callback;
+      return { detach: () => { onEdit = undefined; } };
+    },
+  });
+  const edit = (path: string, text: string) => onEdit?.({ getValue: () => text }, { file: app.file(path) });
   const log: WritingLogData = emptyLog();
   let persisted = 0;
   const tracker = new WritingTracker(
@@ -22,7 +30,7 @@ function setup(seed: Record<string, string>) {
   tracker.load();
   const deltas: number[] = [];
   tracker.onDelta((d) => deltas.push(d));
-  return { app, log, tracker, deltas, persisted: () => persisted };
+  return { app, edit, log, tracker, deltas, persisted: () => persisted };
 }
 
 describe("noteBaseline (pure)", () => {
@@ -51,13 +59,13 @@ describe("WritingTracker attribution (#44: disk events never count as typing)", 
   });
 
   it("typing (the live path) attributes the delta measured from the moved baseline", async () => {
-    const { app, log, tracker, deltas } = setup({ "Book/Scene.md": words(10) });
+    const { app, edit, log, tracker, deltas } = setup({ "Book/Scene.md": words(10) });
     await tracker.warmBaselines(["Book/Scene.md"]);
     const file = app.file("Book/Scene.md");
     await app.vault.modify(file, words(60));
     await new Promise((r) => setTimeout(r, 0));
 
-    tracker.noteLiveContent("Book/Scene.md", words(80)); // 20 typed here
+    edit("Book/Scene.md", words(80)); // 20 typed here
     expect(log.daily[TODAY]).toBe(20);
     expect(deltas).toEqual([20]);
 
@@ -69,35 +77,18 @@ describe("WritingTracker attribution (#44: disk events never count as typing)", 
   });
 
   it("a brand-new file's creation is its baseline; the first typing counts (gotcha 5 intact)", async () => {
-    const { app, log, tracker } = setup({});
+    const { app, edit, log } = setup({});
     await app.vault.create("Book/New.md", words(0));
     await new Promise((r) => setTimeout(r, 0));
     expect(log.baselines["Book/New.md"]).toBe(0);
-    tracker.noteLiveContent("Book/New.md", words(7));
+    edit("Book/New.md", words(7));
     expect(log.daily[TODAY]).toBe(7);
   });
 
   it("a file first seen with text is baselined, never logged as today's words", async () => {
-    const { log, tracker } = setup({});
-    tracker.noteLiveContent("Book/Old.md", words(12_000));
+    const { edit, log } = setup({ "Book/Old.md": words(12_000) });
+    edit("Book/Old.md", words(12_000));
     expect(log.baselines["Book/Old.md"]).toBe(12_000);
     expect(log.daily).toEqual({});
-  });
-});
-
-describe("noteMovedContent (Split scene, #54)", () => {
-  it("moving text out of a scene re-baselines it without logging a negative day", async () => {
-    const { log, tracker, deltas } = setup({ "Book/Scene.md": words(100) });
-    await tracker.warmBaselines(["Book/Scene.md"]);
-    tracker.noteLiveContent("Book/Scene.md", words(120)); // 20 typed today
-    expect(log.daily[TODAY]).toBe(20);
-
-    tracker.noteMovedContent("Book/Scene.md", words(70)); // 50 moved to a new scene
-    expect(log.baselines["Book/Scene.md"]).toBe(70);
-    expect(log.daily[TODAY]).toBe(20); // not 20 − 50
-    expect(deltas).toEqual([20]);
-
-    tracker.noteLiveContent("Book/Scene.md", words(75)); // typing continues from the new baseline
-    expect(log.daily[TODAY]).toBe(25);
   });
 });

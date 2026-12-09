@@ -4,7 +4,7 @@
  * Each prompt is tagged with a `phase` (draft = generative nudges for the scene
  * you're writing; revise = surgical nudges for prose you already have) and a
  * `category` (POV / dialogue / setting / character / structure / tension /
- * constraint). The Write panel filters on these. A few prompts carry a `{pov}`
+ * constraint). The prompt picker filters on these. A few prompts carry a `{pov}`
  * token that's substituted from the active scene's POV when known — and filtered
  * out when it isn't, so a raw token is never shown.
  *

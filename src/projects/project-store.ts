@@ -16,13 +16,13 @@ import {
   TAbstractFile,
   TFile,
   TFolder,
-  normalizePath,
   parseYaml,
 } from "obsidian";
 import { t } from "../i18n";
 import { tryFileOp } from "../lib/notify";
 import { parseDraft } from "./draft-serialization";
 import { renameSceneInIndex } from "./index-writer";
+import { sceneFolderPath, sceneNotePath } from "./scene-paths";
 import { consumeExpectedRename, planSceneRename } from "./rename-heal";
 import {
   Draft,
@@ -122,11 +122,21 @@ export class ProjectStore extends Component {
   findSceneByPath(
     path: string
   ): { project: Project; scene: ResolvedScene } | null {
-    for (const p of this.projects) {
-      const scene = p.scenes.find((s) => s.path === path);
-      if (scene) return { project: p, scene };
+    let latest: { project: Project; scene: ResolvedScene } | null = null;
+    let latestCreated = -Infinity;
+    for (const project of this.projects) {
+      const scene = project.scenes.find((entry) => entry.path === path);
+      if (!scene) continue;
+      const index = this.app.vault.getAbstractFileByPath(project.vaultPath);
+      const stamped = Date.parse(project.inkswell?.draftCreated ?? "");
+      const created = Number.isFinite(stamped) ? stamped : index instanceof TFile ? index.stat.ctime : 0;
+      if (!latest || created > latestCreated ||
+          (created === latestCreated && project.vaultPath < latest.project.vaultPath)) {
+        latest = { project, scene };
+        latestCreated = created;
+      }
     }
-    return null;
+    return latest;
   }
 
   /** Subscribe to project-list changes. Returns an unsubscribe function. */
@@ -386,16 +396,11 @@ export class ProjectStore extends Component {
 
   /** Resolve the scene folder relative to the index note's folder. */
   resolveSceneFolder(indexFile: TFile, sceneFolder: string): string {
-    const base = indexFile.parent ? indexFile.parent.path : "";
-    const rel = (sceneFolder || "/").replace(/^\/+/, "").replace(/\/+$/, "");
-    if (!rel) return base || "/";
-    return normalizePath(base ? `${base}/${rel}` : rel);
+    return sceneFolderPath(indexFile, sceneFolder);
   }
 
   private resolveScenePath(folderPath: string, title: string): string | null {
-    const candidate = normalizePath(
-      folderPath === "/" ? `${title}.md` : `${folderPath}/${title}.md`
-    );
+    const candidate = sceneNotePath(folderPath, title);
     const file = this.app.vault.getAbstractFileByPath(candidate);
     return file instanceof TFile ? file.path : null;
   }

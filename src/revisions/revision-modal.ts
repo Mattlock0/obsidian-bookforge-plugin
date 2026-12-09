@@ -10,6 +10,7 @@ import { t } from "../i18n";
 import { Project } from "../projects/types";
 import { persistRevisions, upsertDecision } from "./revisions";
 import {
+  DEFAULT_REVISION_TYPE,
   RevisionDecision,
   RevisionPriority,
   RevisionType,
@@ -21,7 +22,7 @@ export class RevisionModal extends Modal {
   private project: Project;
   private sceneTitle: string | null;
   private text: string;
-  private type: RevisionType = "continuity";
+  private type: RevisionType = DEFAULT_REVISION_TYPE;
   private priority: RevisionPriority | "" = "";
   /** The decision being edited, or null when logging a new one. */
   private existing: RevisionDecision | null;
@@ -29,12 +30,13 @@ export class RevisionModal extends Modal {
   constructor(
     app: App,
     project: Project,
-    sceneTitle: string | null,
+    private originalScene: string | null,
     initialText = "",
     existing: RevisionDecision | null = null,
     /** Called with the index path just before saving — lets the opening surface
      *  mark the write as its own (selfWrites) so the host softens the notify. */
-    private markWrite?: (path: string) => void
+    private markWrite?: (path: string) => void,
+    private passage?: RevisionDecision["passage"]
   ) {
     super(app);
     this.project = project;
@@ -44,10 +46,10 @@ export class RevisionModal extends Modal {
       // the anchor dropdown (null = project-wide).
       this.sceneTitle = existing.scene;
       this.text = existing.text;
-      this.type = existing.type ?? "continuity";
+      this.type = existing.type ?? DEFAULT_REVISION_TYPE;
       this.priority = existing.priority ?? "";
     } else {
-      this.sceneTitle = sceneTitle;
+      this.sceneTitle = originalScene;
       this.text = initialText.trim();
     }
   }
@@ -126,6 +128,10 @@ export class RevisionModal extends Modal {
       type: this.type,
       priority: this.priority || undefined,
     };
+    if (this.sceneTitle === (this.existing ? this.existing.scene : this.originalScene)) {
+      const passage = this.existing?.passage ?? this.passage;
+      if (passage) decision.passage = passage;
+    }
     this.markWrite?.(this.project.vaultPath);
     // Upsert by id against the CURRENT stored list — this modal can sit open
     // for a long time, so its construction-time snapshot must never be written.

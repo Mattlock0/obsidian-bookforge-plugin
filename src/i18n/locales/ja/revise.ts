@@ -13,7 +13,6 @@ export const revise: Catalog = {
   "audit.section.prose": "文章レベル（{done}/{total}）",
   "audit.section.scenes": "シーン（{total} 中 {done} 完了）",
   "audit.section.openings": "シーンの書き出し",
-  "audit.section.arc": "人物アーク",
   "audit.section.roster": "脇役の一覧",
   "audit.section.style": "表記ルール",
   "audit.notePlaceholder": "メモを追加…",
@@ -29,19 +28,6 @@ export const revise: Catalog = {
   "audit.openings.none": "分析するシーンがありません。",
   "audit.openings.variety": "変化に富んでいます。同じ書き出しの連続はありません。",
   "audit.openings.run": "{count} シーン続けて「{type}」で始まっています（シーン {from}〜{to}）。",
-  "audit.arc.track": "+ 人物を追跡",
-  "audit.arc.empty":
-    "人物を追跡すると、そのアークをグラフにできます。シーンごとの内面／外面の状態は、シーンインスペクターで記録します（先にその人物をシーンにリンクしてください）。",
-  "audit.arc.noData": "データなし",
-  "audit.arc.transforms.one": "変化あり · {count} シーン",
-  "audit.arc.transforms.other": "変化あり · {count} シーン",
-  "audit.arc.flat.one": "変化なし · {count} シーン",
-  "audit.arc.flat.other": "変化なし · {count} シーン",
-  "audit.arc.cellNoData": "{title} — データなし",
-  "audit.arc.flatStretch": "変化のない区間（{count} シーン）：{list}",
-  "audit.arc.internal": "内面：{text}",
-  "audit.arc.external": "外面：{text}",
-  "audit.arc.saveFailed": "追跡する人物を保存できませんでした。",
   "audit.roster.empty": "設定集に人物はまだいません。設定集で人物を追加すると、一覧ができます。",
   "audit.roster.intro":
     "脇役はそれぞれ、物語上の機能を担い、目的と欠点、そして印象的な特徴を持つべきです。フィールドは設定集で編集します。",
@@ -63,8 +49,6 @@ export const revise: Catalog = {
   "audit.style.needEntry": "先に表記ルールを 1 つ以上追加してください。",
   "audit.style.scanning": "走査しています…",
   "audit.style.none": "表記ルールからの逸脱は見つかりませんでした。",
-  "audit.style.open": "「{title}」を執筆画面で開く",
-  "audit.style.goLine": "執筆画面で {line} 行目へ移動",
   "audit.style.saveFailed": "表記ルールを保存できませんでした。",
   "audit.style.group": "{title}（{count}）",
 
@@ -163,7 +147,7 @@ export const revise: Catalog = {
   "audit.styleKind.format": "書式",
 
   // --- Revision decisions: types (src/revisions/types.ts) -------------------
-  "revision.type.continuity": "整合性",
+  "revision.type.continuity": "???",
   "revision.type.plotHole": "プロットの穴",
   "revision.type.rewrite": "書き直し",
   "revision.type.character": "人物",
@@ -214,12 +198,9 @@ export const revise: Catalog = {
 
   // --- Revise → Revision log panel (src/revisions/work-panel.ts) ------------
   "revise.work.noProjects": "プロジェクトが見つかりません。",
-  "revise.work.intro":
-    "推敲が残っているものすべて — 本文中のマーカー（{todo}、{research} など）と記録した決定を、シーンごとにまとめています。マーカーをクリックすると執筆画面のその位置へ移動します。決定は反映したらチェックを入れてください。",
   "revise.work.chip": "{label}（{count}）",
   "revise.work.empty": "推敲することはまだありません。下書き中に {todo} マーカーを置くか、あとで対応する決定を記録しましょう。",
   "revise.work.noMatch": "このフィルターに一致するものはありません。",
-  "revise.work.openInWrite": "「{title}」を執筆画面で開く",
 
   // --- Customize → Revision checklists ---------------------------------------
   "customize.revision.defaults": "物語 {story} · 章 {chapter} · シーン {scene} · 文章 {prose}（既定）",

@@ -1,13 +1,6 @@
-/**
- * What a reference body needs from whatever shows it.
- *
- * The Codex list and the Plan digest are each ONE renderer with two homes: a
- * sidebar companion (companion-view.ts) and a panel in Write's side column
- * (src/views/side-panels.ts). The body draws into an element it is handed and
- * asks its host for everything else, so the two homes can't drift apart.
- */
+/** Shared context and collapsible sections for companion references. */
 
-import type { App, TFile } from "obsidian";
+import type { App } from "obsidian";
 import type InkswellPlugin from "../../main";
 
 export interface ReferenceHost {
@@ -17,7 +10,6 @@ export interface ReferenceHost {
    *  a focused field across the redraw. */
   requestRender(): void;
   /** Open a scene the way this host does (Write, or a regular tab). */
-  openScene(file: TFile, newTab: boolean): void;
 }
 
 /** Collapsible sections whose open/closed state outlives a redraw. */

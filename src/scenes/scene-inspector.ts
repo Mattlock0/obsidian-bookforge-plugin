@@ -7,18 +7,18 @@
 
 import { attachChipPeek } from "../codex/peek";
 import { App, TFile } from "obsidian";
+import { SceneContinuitySection } from "../continuity/ui";
 import { featureEnabled } from "../features";
 import { t } from "../i18n";
 import { ProjectStore } from "../projects/project-store";
-import { RightPanel } from "../views/right-panel";
+import type { Project } from "../projects/types";
 import { openScene } from "./scene-actions";
 import { renderSceneAuditFields, renderSceneMetaFields } from "./scene-meta-form";
 import { inspectorFields, sceneStatuses } from "./scene-meta";
-import { sceneFieldExtras } from "./scene-template-io";
 import { sceneCheckpoints } from "../revisions/audit";
 import type InkswellPlugin from "../../main";
 
-export class SceneInspector implements RightPanel {
+export class SceneInspector {
   readonly id = "scene";
   /** Resolved per read: the catalog is picked in `onload`, after construction may happen. */
   get label(): string {
@@ -27,6 +27,7 @@ export class SceneInspector implements RightPanel {
   private app: App;
   private plugin: InkswellPlugin;
   private store: ProjectStore;
+  private continuity = new SceneContinuitySection();
 
   constructor(app: App, plugin: InkswellPlugin, store: ProjectStore) {
     this.app = app;
@@ -34,12 +35,15 @@ export class SceneInspector implements RightPanel {
     this.store = store;
   }
 
-  render(container: HTMLElement, file: TFile | null): void {
+  render(container: HTMLElement, file: TFile | null, draft?: Project | null): void {
     container.empty();
     container.addClass("inkswell-inspector");
 
-    const ctx = file ? this.store.findSceneByPath(file.path) : null;
+    const scene = draft?.scenes.find((entry) => entry.path === file?.path);
+    const ctx = draft === undefined ? (file ? this.store.findSceneByPath(file.path) : null) :
+      (draft && scene ? { project: draft, scene } : null);
     if (!file || !ctx) {
+      this.continuity.render(container, this.app, undefined, "");
       container.createDiv({
         cls: "inkswell-inspector__empty",
         text: t("scene.inspector.empty"),
@@ -53,8 +57,6 @@ export class SceneInspector implements RightPanel {
       text: ctx.project.draft.title,
     });
 
-    // Opening the scene's note is now explicit (Home no longer auto-opens on
-    // click), and Write surfaces it here too — one consistent place.
     const open = container.createEl("button", {
       cls: "inkswell-inspector__open",
       text: t("scene.openInTab"),
@@ -74,7 +76,7 @@ export class SceneInspector implements RightPanel {
       sceneStatuses(this.plugin.settings.listOverrides["scene.status"]),
       inspectorFields(this.plugin.settings.listOverrides["scene.fields"]),
       {
-        ...sceneFieldExtras(this.app, this.plugin.settings),
+        beforeArchived: () => this.continuity.render(container, this.app, ctx.project, file.path),
         peekChip: (chip, entity, visible) =>
           attachChipPeek(chip, this.plugin, () => ({ entity, entities: visible })),
       }

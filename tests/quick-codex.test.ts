@@ -10,7 +10,7 @@ import {
 } from "../src/codex/quick-codex";
 import { CodexEntity } from "../src/codex/types";
 
-/** Fixture notation: `|` = collapsed cursor, `⟦…⟧` = selection (as in inline-format tests). */
+/** Fixture notation: `|` = collapsed cursor, `⟦…⟧` = selection. */
 function parse(fixture: string): { doc: string; from: number; to: number } {
   const cursor = fixture.indexOf("|");
   if (cursor !== -1) {

@@ -4,13 +4,7 @@ import type { Catalog } from "../types";
 export const help: Catalog = {
   // --- Topic: write ---
   "help.write.title": "So funktionieren Schreiben & To-do-Markierungen",
-  "help.write.columns": "Schreiben ist ein konzentrierter Editor: Wähle links eine Szene, schreib in der Mitte und behalte rechts in der Spalte, was du brauchst. Diese Spalte hat vier Tabs – Szene (Details der aktuellen Szene), Codex (wer und was darin vorkommt), Planen (die Szenen und Beats dieses Kapitels und deine Planungsnotiz) und Überarbeitungsprotokoll (die offenen To-do-Markierungen und festgehaltenen Überarbeitungsentscheidungen dieses Projekts, die aktuelle Szene zuerst – klicke auf eine Markierung, um dorthin zu springen). Änderungen werden gespeichert, wenn ein Feld den Fokus verliert und wenn du die Szene wechselst – nie mitten beim Tippen.",
-  "help.write.room": "Schaff Platz für die Seite: Die Schaltflächen an beiden Enden der Werkzeugleiste blenden die Szenenliste und die rechte Spalte aus, und mit der Linie neben der Spalte kannst du ihre Breite ziehen. Fokus (die Schaltfläche mit den Pfeilen) blendet alles außer Editor und Werkzeugleiste aus; ein zweiter Klick holt alles zurück. Die Notiz „Als Nächstes“ klappst du mit dem Pfeil an ihrem Ende ein. Ein Rechtsklick in den Text bietet Formatierung, Nachschlagen im Codex, Szene teilen und Überarbeitungsentscheidung festhalten.",
-  "help.write.stream": "Schalte oben in Schreiben von „Szene“ auf „Fluss“ (nicht auf Smartphones), um das ganze Buch als eine Seite in der richtigen Reihenfolge zu sehen. Klicke irgendwo hinein, um die Szene direkt dort zu bearbeiten; mit den Pfeiltasten geht es nahtlos in die nächste Szene. Springe über das Menü oben oder die Kapitelnamen links zwischen den Kapiteln und beschränke die Seite auf ein Kapitel, einen POV, einen Handlungsstrang, eine Figur oder einen Status. Jede Szene wird weiterhin in ihrer eigenen Notiz gespeichert.",
-  "help.write.markers": "Unterbrich dich nicht, um zu recherchieren oder eine schwierige Stelle zu perfektionieren. Setz eine Markierung in eckigen Klammern und schreib weiter – sie werden im Editor hervorgehoben und später unter Überarbeiten → Protokoll eingesammelt. Groß- und Kleinschreibung des Schlüsselworts spielen keine Rolle, und der Teil „: Text“ ist optional.",
   "help.write.markerPicker": "Führe „To-do-Markierung einfügen …“ aus, um eine Auswahl zu öffnen, die eine Markierung am Cursor einfügt.",
-  "help.write.peek": "Prüfe ein Detail, ohne die Seite zu verlassen: Halte Strg (auf dem Mac Cmd) gedrückt und zeige im Text auf den Namen einer Figur oder eines Ortes, um seine Codex-Karte zu sehen. Fahre über einen Namen in der Szenenspalte oder tippe darauf, um dieselbe Karte zu sehen, oder führe „Im Codex nachschlagen“ aus (auch im Kontextmenü). Esc schließt die Karte, und dein Cursor bleibt, wo er war.",
-  "help.write.companions": "Behalte beim Schreiben Dinge neben dir im Blick: Klicke in der linken Leiste mit der rechten Maustaste auf Codex, Planen, Fortschritt oder Start und wähle „In Seitenleiste öffnen“, oder führe „Begleitansicht in der Seitenleiste öffnen …“ aus. Begleitansichten folgen der Szene, an der du schreibst: Codex listet, wer und was darin vorkommt, Planen zeigt die Szenen, Synopsen und Beats dieses Kapitels samt deiner Planungsnotiz, Szenen ist die ganze Gliederung, und das Überarbeitungsprotokoll listet, was in dieser Szene noch offen ist. Zieh sie, wohin du willst; Obsidian merkt es sich. Ein Klick auf eine Szene dort öffnet sie in Schreiben – oder in einem normalen Tab, wenn du das in den Einstellungen wählst.",
   "help.write.customMarkers": "Du willst ein eigenes Wort, etwa [CHECK: ] oder [TK: ]? Füge es unter Anpassen → To-do-Markierungen hinzu; dort kannst du auch die integrierten ausblenden.",
 
   // --- Topic: track/sync ---
@@ -31,7 +25,6 @@ export const help: Catalog = {
   "help.beats.custom": "Du kannst unter Anpassen → Beat-Vorlagen auch eigene Strukturen hinzufügen – sie erscheinen im Auswahlmenü neben den integrierten.",
   "help.beats.perBeat": "Jeder Beat hat einen Zweck, eine Planungsnotiz, optional eine verknüpfte Szene und einen Erledigt-Schalter; der Balken oben zeigt, wie viele fertig sind. Du kannst die Vorlage jederzeit wechseln – jede behält ihre eigenen Notizen und Verknüpfungen, sodass nichts verloren geht, wenn du zurückwechselst.",
   "help.beats.tip.inline": "Tippe direkt in die Planungsnotiz eines Beats – sie steht im Beat Sheet selbst, nicht in einer eigenen Datei.",
-  "help.beats.tip.link": "Verknüpfe einen Beat mit der Szene, die ihn umsetzt, damit Planen und Schreiben im Einklang bleiben.",
   "help.beats.tip.scaffold": "„Struktur anlegen“ erzeugt in einem Schritt Szenengerüste für alle nicht verknüpften Beats.",
 
   // --- Topic: plan/board ---
@@ -50,10 +43,8 @@ export const help: Catalog = {
   // --- Topic: plan/outline ---
   "help.outline.title": "So funktioniert die Gliederung",
   "help.outline.tree": "Die Baumansicht von Struktur: Gliedere dein Buch in Akte, die Kapitel enthalten, die Szenen enthalten. Zieh eine Szene in ein Kapitel (oder ein Kapitel in einen Akt) und lass sie über oder unter einer Zeile los, um umzusortieren. Dieser Baum ist maßgeblich – seine Anordnung legt auch die Lesereihenfolge des Manuskripts fest, sodass die Szenen eines Kapitels zusammenbleiben. Klicke mit der rechten Maustaste auf eine Szene (oder tippe auf ⋯), um sie umzubenennen, ihre Details oder Synopsis zu bearbeiten oder sie in ein anderes Kapitel zu verschieben. Die Ansichten Board und Raster (oben im Tab) zeigen dieselben Szenen auf andere Weise.",
-  "help.outline.order": "Struktur steht in Planen mit Absicht an letzter Stelle. Der übliche Weg: Skizziere zuerst deine Beats, leite daraus Szenen ab und schreibe sie in Schreiben – die Struktur kann warten. Sobald du echte Szenen hast, komm hierher zurück, um sie in Akte und Kapitel zu gliedern.",
   "help.outline.tip.nesting": "Verschachteln ist optional – eine Szene kann außerhalb jedes Kapitels stehen und ein Kapitel außerhalb jedes Akts (die Bereiche „Kapitel ohne Akt“ / „Nicht zugeordnete Szenen“).",
   "help.outline.tip.targets": "Gib einem Kapitel ein Wortziel, um seinen Fortschritt zu verfolgen; dieselben Ziele erscheinen unter Fortschritt.",
-  "help.outline.tip.open": "Klicke auf eine Szene, um sie in Schreiben zu öffnen; über das ⋯-Menü (oder Rechtsklick) kannst du sie umbenennen, verschieben oder löschen.",
 
   // --- Topic: codex ---
   "help.codex.title": "So funktioniert der Codex",
@@ -62,7 +53,6 @@ export const help: Catalog = {
   "help.codex.scope.global": "Global (Standard) – in jedem Projekt verfügbar.",
   "help.codex.scope.project": "Projekt – setze codex-project in der Notiz; nur dieses Buch sieht den Eintrag. Klicke unter „Geltungsbereich“ auf „Ändern …“, wähle „Bücher“ und hake die Bücher an, um einen Eintrag mit einigen Büchern einer Reihe zu teilen, ohne ihn für die ganze Reihe freizugeben.",
   "help.codex.scope.series": "Reihe – setze codex-series; gemeinsam für alle Bücher einer Reihe.",
-  "help.codex.pins": "Hefte deine Hauptfiguren an: Klicke mit der rechten Maustaste auf einen Eintrag (oder tippe auf ⋯) und wähle „In diesem Buch anheften“. Angeheftete Einträge stehen in ihrer Gruppe oben, mit einer Pinnadel markiert, und erscheinen zuerst, wenn du in Schreiben [[ tippst. Anheftungen gehören zum geöffneten Buch, daher kann eine Figur einer Reihe in einem Buch angeheftet sein und im nächsten nicht. Das Suchfeld durchsucht auch die Rolle einer Figur und die Art eines Ortes oder Gegenstands: Tippe „antag“, um deine Antagonisten zu finden.",
   "help.codex.appearsIn": "Die Liste „Kommt vor in“ jedes Eintrags aktualisiert sich selbst: Sie zeigt jede Szene, deren Text den Eintrag mit Namen oder Alias erwähnt, plus jede Szene, die ihn in ihren Metadaten verknüpft (Figuren, Ort, POV), für jede Kategorie – ein neuer Eintrag findet seine Szenen also ganz ohne Taggen. Gefüllte Kärtchen sind verknüpfte Szenen (du hast den Eintrag dort eingetragen); umrandete sind reine Erwähnungen im Text (jemand spricht über ihn). Die Zeile pro Buch zählt beides, plus POV-Szenen.",
   "help.codex.places": "Orte lassen sich verschachteln: Setze „Liegt in“ eines Ortes auf eine Welt oder einen anderen Ort, und die Liste der Orte zeigt sie als Baum (Welt › Region › Stadt). Bei einer Welt oder einem Ort erstellt „Neuer Ort darin …“ einen Ort, der schon richtig eingeordnet ist und denselben Geltungsbereich hat.",
   "help.codex.links": "Links führen irgendwohin: Klicke in einem Linkfeld (Beziehungen, Verbündete …) auf einen Namen, um diesen Eintrag zu öffnen, oder auf den Pfeil neben einer Einzelauswahl wie „Besitzer“. Strg/Cmd-Klick öffnet die Notiz stattdessen in einem neuen Tab. „Verknüpfte Dateien“ listet, worauf die Notiz des Eintrags außerhalb des Codex verlinkt (ein Moodboard-Canvas, ein PDF, eine Recherchenotiz), plus jedes Canvas, das die Karte des Eintrags enthält. Füge einen Link wie [[Moodboard.canvas]] in den Text der Notiz oder in eine Eigenschaft ein; ein Link auf ein Canvas oder PDF braucht die Dateiendung.",
@@ -76,18 +66,15 @@ export const help: Catalog = {
   "help.audit.tier.scene": "Szene – ein Durchgang mit 14 Punkten pro Szene (im Frontmatter jeder Szene gespeichert).",
   "help.audit.tier.prose": "Text – 32 Prüfungen auf Satzebene, gruppiert.",
   "help.audit.customize": "Prüfpunkte umbenennen, umsortieren, ausblenden oder hinzufügen kannst du unter Anpassen → Überarbeitungs-Checklisten.",
-  "help.audit.opening": "Der Durchgang pro Szene stuft jeden Szenenanfang automatisch ein (Handlung / Dialog / Gedanke / Reflexion) – überschreibe die Einstufung, wenn sie falsch ist. Klicke auf eine Szene, um ihre Checkliste aufzuklappen und direkt zu bearbeiten, oder springe in Schreiben zu ihr.",
 
   // --- Topic: revise/todos ---
   "help.todos.title": "So funktioniert das Überarbeitungsprotokoll",
   "help.todos.intro": "Alles, was noch zu überarbeiten ist, in einer nach Szenen gruppierten Liste: die Markierungen in eckigen Klammern, die du beim Schreiben gesetzt hast, und die Überarbeitungsentscheidungen, die du unterwegs festgehalten hast. Mit den Filterchips filterst du nach Art der Markierung oder der Entscheidung.",
-  "help.todos.jump": "Klicke auf eine Markierung, um in Schreiben direkt zu dieser Stelle zu springen – sie blinkt kurz auf, damit du sie schnell erledigen kannst; bearbeite den Text, um sie zu entfernen, und die Liste aktualisiert sich beim nächsten Durchsuchen.",
   "help.todos.decisions": "Entscheidungen sind Festlegungen auf Ebene der Geschichte („ab jetzt ist der Bruder tot“): Halte eine mit „Entscheidung festhalten“ fest, gib ihr eine Art und verknüpfe sie mit einer Szene oder dem ganzen Projekt. Hake sie als umgesetzt ab, sobald du die Änderung vorgenommen hast; klicke auf ihren Text, um sie zu bearbeiten. Für Rechercheprobleme und fehlende Szenen ist eine [RESEARCH: ]- oder [SCENE: ]-Markierung besser – sie markiert die genaue Stelle im Text.",
 
   // --- Topic: search ---
   "help.search.title": "So funktioniert die Suche",
   "help.search.scope": "Volltextsuche im Text deiner Szenen und in ihren Synopsen. Wähle einen Bereich – diese Fassung, die ganze Geschichte, die Reihe oder den ganzen Tresor – und grenze mit den Metadatenfiltern ein (Status, POV, Kapitel, Handlungsstrang, Figur).",
-  "help.search.results": "Die Ergebnisse sind nach Szenen gruppiert. Klicke auf einen Treffer, um in Schreiben direkt dorthin zu springen; er blinkt kurz auf, damit du ihn schnell findest. Ein Treffer in der Synopsis öffnet die Szene ohne Aufblinken (die Synopsis gehört nicht zum bearbeitbaren Text). Setze nur einen Filter ohne Suchbegriff, um alle passenden Szenen aufzulisten – ein schneller, strukturierter Finder.",
   "help.search.matching": "Die Suche ist wörtlich (keine Platzhalter oder regulären Ausdrücke), optional mit den Schaltern „Groß-/Kleinschreibung“ und „Ganzes Wort“; archivierte Szenen werden nur einbezogen, wenn du „Archivierte einbeziehen“ anhakst.",
 
   // --- Topic: publish/compile ---
@@ -123,7 +110,6 @@ export const help: Catalog = {
 
   // --- Help index section: write ---
   "help.section.write.phase": "Schreiben",
-  "help.section.write.summary": "Der konzentrierte Manuskript-Editor und To-do-Markierungen.",
 
   // --- Help index section: codex ---
   "help.section.codex.phase": "Codex",
@@ -161,7 +147,6 @@ export const help: Catalog = {
   "help.section.data.phase": "Deine Daten & Sicherungen",
   "help.section.data.summary": "Wo alles gespeichert ist und wie du es wiederherstellst.",
   "help.data.storage": "Alles, was Inkswell speichert, ist reiner Text. Der Text der Szenen steht in gewöhnlichen Notizen im Szenenordner deines Projekts. Planungsdaten – Beats, Gliederung, Ziele, das Überarbeitungsprotokoll, Prüf-Checklisten, Einstellungen fürs Kompilieren und Veröffentlichen – stehen im Frontmatter deiner PROJEKT-INDEXNOTIZ: der Notiz, die nach deinem Projekt benannt ist und neben deinen Szenen liegt. Codex-Einträge sind gewöhnliche Notizen mit einem codex-Schlüssel. Plugin-Einstellungen, Schreibverlauf, Sprints und der Ideen-Eingang stehen in der data.json des Plugins.",
-  "help.data.history": "Der Schreibverlauf zählt die Wörter, die du in Obsidian tippst – in seinen Editoren und im Bereich Schreiben. Eine Datei, die sich außerhalb von Obsidian ändert oder per Synchronisierung von einem anderen Gerät kommt, setzt nur den Ausgangspunkt dieser Datei zurück; diese Wörter werden nie als auf diesem Gerät geschrieben erfasst.",
   "help.data.sync": "Um den Verlauf aller Geräte zusammen zu sehen, schalte in den Einstellungen „Schreibverlauf zwischen Geräten synchronisieren“ ein. Jedes Gerät führt dann eine kleine, automatisch geschriebene Protokollnotiz (mit einem inkswell-log-Schlüssel im Frontmatter) im Ordner „Writing log“ deines Basisordners, und Fortschritt führt sie zusammen. Ein Gerät benennst du über die Eigenschaft device dieser Notiz um; gibt es ein Gerät nicht mehr, lösch seine Notiz.",
   "help.data.recoveryHeading": "Wenn etwas schiefgeht",
   "help.data.fileRecovery": "Obsidians Dateiwiederherstellung (Einstellungen → Dateiwiederherstellung → Anzeigen) erstellt regelmäßig Schnappschüsse jeder Notiz, die sich ändert, auch der Notizen, die Inkswell schreibt. Die Suche dort findet DATEINAMEN: Für Planungsdaten suchst du nach dem Namen deines Projekts und öffnest die Schnappschüsse der Indexnotiz; für Text suchst du nach dem Namen der Szene.",
@@ -185,7 +170,6 @@ export const help: Catalog = {
   "welcome.phase.plan.name": "Planen",
   "welcome.phase.plan.blurb": "Überblick, Beat Sheet und Struktur der Geschichte.",
   "welcome.phase.write.name": "Schreiben",
-  "welcome.phase.write.blurb": "Konzentrierter Editor mit To-do-Markierungen.",
   "welcome.phase.revise.name": "Überarbeiten",
   "welcome.phase.revise.blurb": "Prüfung, Entscheidungsprotokoll und Durchgänge.",
   "welcome.phase.publish.name": "Publizieren",

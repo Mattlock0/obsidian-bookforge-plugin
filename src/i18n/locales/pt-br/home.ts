@@ -272,9 +272,6 @@ export const home: Catalog = {
   "scene.audit.ifRemovedPlaceholder": "Quais cenas posteriores quebram se esta for cortada?",
   "scene.audit.opening": "Abertura",
   "scene.audit.auto": "— automático —",
-  "scene.audit.arc": "Arco do personagem",
-  "scene.audit.arcInternal": "interno / falha",
-  "scene.audit.arcExternal": "externo / problema",
   "scene.audit.note": "Nota de revisão",
   "scene.audit.notePlaceholder": "Do que esta cena precisa na revisão…",
 
@@ -294,7 +291,6 @@ export const home: Catalog = {
   // --- Scenes → edit dialog and inspector (edit-scene-modal.ts, scene-inspector.ts)
   "scene.edit.heading": "Editar cena — {name}",
   "scene.openInTab": "Abrir em aba",
-  "scene.edit.openInWrite": "Abrir em Escrever",
   "scene.inspector.label": "Cena",
   "scene.inspector.empty": "Abra uma cena para editar os detalhes dela.",
   "scene.inspector.audit": "Auditoria de revisão",

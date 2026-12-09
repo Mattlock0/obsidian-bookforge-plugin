@@ -1,9 +1,4 @@
-/**
- * Locate a literal in text after the text may have shifted (pure, no Obsidian).
- * Shared by the Write panel's highlight re-location (Search / Style-sheet hits)
- * and Quick Codex's link insertion (the selection may move while a dialog is
- * open — an autosave reload, a sync reseed).
- */
+/** Locate the occurrence of a passage closest to its earlier position. */
 
 /**
  * Find the occurrence of `needle` in `haystack` closest to `near` (by start

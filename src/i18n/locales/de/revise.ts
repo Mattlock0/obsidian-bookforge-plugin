@@ -13,7 +13,6 @@ export const revise: Catalog = {
   "audit.section.prose": "Ebene Text ({done}/{total})",
   "audit.section.scenes": "Szenen ({done}/{total} vollständig)",
   "audit.section.openings": "Szenenanfänge",
-  "audit.section.arc": "Figurenbögen",
   "audit.section.roster": "Übersicht der Nebenfiguren",
   "audit.section.style": "Stilblatt",
   "audit.notePlaceholder": "Notiz hinzufügen …",
@@ -29,19 +28,6 @@ export const revise: Catalog = {
   "audit.openings.none": "Keine Szenen zum Analysieren.",
   "audit.openings.variety": "Gute Abwechslung – keine Folgen gleichartiger Anfänge.",
   "audit.openings.run": "{count} Szenen hintereinander beginnen mit {type} (Szenen {from}–{to}).",
-  "audit.arc.track": "+ Figur verfolgen",
-  "audit.arc.empty":
-    "Verfolge eine Figur, um ihren Bogen darzustellen. Halte den inneren und äußeren Zustand pro Szene im Szenen-Inspektor fest (verknüpfe die Figur zuerst mit der Szene).",
-  "audit.arc.noData": "Keine Daten",
-  "audit.arc.transforms.one": "Wandelt sich · {count} Szene",
-  "audit.arc.transforms.other": "Wandelt sich · {count} Szenen",
-  "audit.arc.flat.one": "Flach · {count} Szene",
-  "audit.arc.flat.other": "Flach · {count} Szenen",
-  "audit.arc.cellNoData": "{title} – keine Daten",
-  "audit.arc.flatStretch": "Flache Strecke ({count} Szenen): {list}",
-  "audit.arc.internal": "Innerlich: {text}",
-  "audit.arc.external": "Äußerlich: {text}",
-  "audit.arc.saveFailed": "Die verfolgten Figuren konnten nicht gespeichert werden.",
   "audit.roster.empty": "Noch keine Figuren im Codex. Lege Figuren im Codex an, um eine Übersicht aufzubauen.",
   "audit.roster.intro":
     "Jede Nebenfigur sollte eine Funktion erfüllen, ein Ziel und eine Schwäche haben und ein markantes Merkmal. Bearbeite die Felder im Codex.",
@@ -63,8 +49,6 @@ export const revise: Catalog = {
   "audit.style.needEntry": "Füge zuerst mindestens einen Eintrag zum Stilblatt hinzu.",
   "audit.style.scanning": "Wird geprüft …",
   "audit.style.none": "Keine Abweichungen vom Stilblatt gefunden.",
-  "audit.style.open": "„{title}“ in Schreiben öffnen",
-  "audit.style.goLine": "In Schreiben zu Zeile {line} springen",
   "audit.style.saveFailed": "Das Stilblatt konnte nicht gespeichert werden.",
   "audit.style.group": "{title} ({count})",
 
@@ -163,7 +147,7 @@ export const revise: Catalog = {
   "audit.styleKind.format": "Format",
 
   // --- Revision decisions: types (src/revisions/types.ts) -------------------
-  "revision.type.continuity": "Kontinuität",
+  "revision.type.continuity": "Konsistenz",
   "revision.type.plotHole": "Logikloch",
   "revision.type.rewrite": "Neufassung",
   "revision.type.character": "Figur",
@@ -214,12 +198,9 @@ export const revise: Catalog = {
 
   // --- Revise → Revision log panel (src/revisions/work-panel.ts) ------------
   "revise.work.noProjects": "Keine Projekte gefunden.",
-  "revise.work.intro":
-    "Alles, was noch zu überarbeiten ist – Markierungen im Text ({todo}, {research}, …) und festgehaltene Entscheidungen, nach Szenen gruppiert. Klicke auf eine Markierung, um in Schreiben dorthin zu springen; hake eine Entscheidung ab, sobald du sie umgesetzt hast.",
   "revise.work.chip": "{label} ({count})",
   "revise.work.empty": "Noch nichts zu überarbeiten. Setze beim Schreiben eine {todo}-Markierung oder halte eine Entscheidung fest, die du später umsetzt.",
   "revise.work.noMatch": "Nichts entspricht diesem Filter.",
-  "revise.work.openInWrite": "„{title}“ in Schreiben öffnen",
 
   // --- Customize → Revision checklists ---------------------------------------
   "customize.revision.defaults": "Geschichte {story} · Kapitel {chapter} · Szene {scene} · Text {prose} (Standard)",

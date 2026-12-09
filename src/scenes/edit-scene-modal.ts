@@ -13,6 +13,7 @@
  */
 
 import { App, EventRef, Modal, Setting, TFile } from "obsidian";
+import { SceneContinuitySection } from "../continuity/ui";
 import { t } from "../i18n";
 import { commitFocusedField } from "../lib/focus-preserve";
 import { preserveUi, tagScroller } from "../lib/scroll-preserve";
@@ -20,7 +21,6 @@ import { Project } from "../projects/types";
 import { openScene } from "./scene-actions";
 import { renderSceneMetaFields } from "./scene-meta-form";
 import { inspectorFields, sceneStatuses } from "./scene-meta";
-import { sceneFieldExtras } from "./scene-template-io";
 import type InkswellPlugin from "../../main";
 
 export class EditSceneModal extends Modal {
@@ -29,6 +29,9 @@ export class EditSceneModal extends Modal {
   private plugin: InkswellPlugin | null;
   private form: HTMLElement | null = null;
   private metaRef: EventRef | null = null;
+  private continuity = new SceneContinuitySection();
+  private continuityEl?: HTMLElement;
+  private unsubscribe?: () => void;
 
   constructor(
     app: App,
@@ -48,6 +51,9 @@ export class EditSceneModal extends Modal {
     // Reuse the inspector classes so the field rows pick up existing styles.
     this.form = contentEl.createDiv({ cls: "inkswell-inspector inkswell-edit-scene" });
     this.renderForm();
+    this.unsubscribe = this.plugin?.store.subscribe((_, changed) => {
+      if (this.project && (!changed || changed.has(this.project.vaultPath))) this.renderContinuity();
+    });
     // Rebuild on the metadataCache event, not when the write resolves: the
     // cache is still stale at that point, so the new chip wouldn't be in it.
     // The modal scrolls on short screens, and the rebuild measures layout while
@@ -67,18 +73,18 @@ export class EditSceneModal extends Modal {
           openScene(this.app, this.file);
         })
       )
-      .then((s) => {
-        // Cross-panel jump to the in-plugin Write editor (only when wired).
-        if (this.plugin) {
-          s.addButton((b) =>
-            b.setButtonText(t("scene.edit.openInWrite")).onClick(() => {
-              this.close();
-              this.plugin?.openSceneInWrite(this.file.path);
-            })
-          );
-        }
-      })
       .addButton((b) => b.setButtonText(t("common.done")).setCta().onClick(() => this.close()));
+  }
+
+  private renderContinuity(): void {
+    const parent = this.continuityEl;
+    const original = this.project;
+    if (!parent || !original || !this.plugin) return;
+    const project = this.plugin.store.getProject(original.vaultPath);
+    preserveUi(parent, () => {
+      parent.empty();
+      this.continuity.render(parent, this.app, project, this.file.path);
+    });
   }
 
   private renderForm(): void {
@@ -95,7 +101,12 @@ export class EditSceneModal extends Modal {
       this.plugin?.store.getProjects() ?? (this.project ? [this.project] : []),
       sceneStatuses(this.plugin?.settings.listOverrides["scene.status"]),
       inspectorFields(this.plugin?.settings.listOverrides["scene.fields"]),
-      this.plugin ? sceneFieldExtras(this.app, this.plugin.settings) : {}
+      {
+        beforeArchived: () => {
+          this.continuityEl = form.createDiv();
+          this.renderContinuity();
+        },
+      },
     );
   }
 
@@ -108,6 +119,9 @@ export class EditSceneModal extends Modal {
     commitFocusedField(this.contentEl);
     if (this.metaRef) this.app.metadataCache.offref(this.metaRef);
     this.metaRef = null;
+    this.unsubscribe?.();
+    this.unsubscribe = undefined;
+    this.continuityEl = undefined;
     this.form = null;
     this.contentEl.empty();
   }

@@ -9,16 +9,12 @@ export const settings: Catalog = {
   "settings.customize.button": "Anpassen öffnen",
   "settings.defaultCompileFormat.name": "Standardformat zum Kompilieren",
   "settings.defaultCompileFormat.desc": "Format, das beim Öffnen des Kompilieren-Dialogs vorausgewählt ist.",
-  "settings.showWordCounts.name": "Wortzahlen anzeigen",
-  "settings.showWordCounts.desc": "Wortzahlen pro Szene und pro Projekt im Explorer anzeigen.",
   "settings.hideArchived.name": "Archivierte Bücher in ihrer Reihe ausblenden",
   "settings.hideArchived.desc":
     "Ein archiviertes Buch verschwindet aus dem Regal seiner Reihe und von den Reihen-Covern auf Start und wartet unter dem Namen der Reihe im Bereich „Archiviert“ – praktisch für Kurzgeschichten, die du archivierst, sobald sie erschienen sind. Ist die Option aus, bleiben archivierte Bücher abgeblendet im Regal der Reihe.",
   "settings.syncHistory.name": "Schreibverlauf zwischen Geräten synchronisieren",
   "settings.syncHistory.desc":
     "Wörter werden auf dem Gerät gezählt, auf dem du sie tippst. Schalte dies ein, um pro Gerät eine kleine Protokollnotiz im Ordner „Writing log“ deines Basisordners zu führen und sie unter Fortschritt zusammenzuführen – so enthalten Serien und Summen alle Geräte. Die Synchronisierung deines Tresors (Obsidian Sync, iCloud, …) überträgt die Notizen.",
-  "settings.sceneHeadingLevel.name": "Überschriftenebene für Szenen",
-  "settings.sceneHeadingLevel.desc": "Überschriftenebene (1–6) für den optionalen Kompilierschritt „Titel voranstellen“.",
 
   // --- Settings → Manuscript -------------------------------------------------
   "settings.manuscript.heading": "Manuskript",
@@ -39,31 +35,6 @@ export const settings: Catalog = {
   "settings.interfaceLanguage.auto": "Wie Obsidian",
   "settings.interfaceLanguage.draft": "{name} (Entwurf – hilf beim Prüfen)",
   "settings.interfaceLanguage.applied": "Sprache geändert. Befehlsnamen, dieser Einstellungs-Tab und die Tableiste auf dem Smartphone wechseln nach einem Neustart von Obsidian.",
-  "settings.companionSceneTarget.name": "Szenen aus der Seitenleiste öffnen in",
-  "settings.companionSceneTarget.desc":
-    "Wo sich eine Szene öffnet, wenn du sie in einer Begleitansicht der Seitenleiste anklickst. Strg/Cmd-Klick öffnet immer einen neuen Tab.",
-  "settings.companionSceneTarget.write": "Inkswell Schreiben",
-  "settings.companionSceneTarget.tab": "Einem normalen Tab",
-
-  // --- Settings → Write editor -----------------------------------------------
-  "settings.writeEditor.heading": "Schreibeditor",
-  "settings.typewriterMode.name": "Schreibmaschinenmodus",
-  "settings.typewriterMode.desc":
-    "Hält die Zeile, in der du tippst, im Schreibeditor vertikal mittig, damit deine Augen an einer Stelle bleiben. Mausklicks zentrieren nicht neu. Auch als Befehl „Schreibmaschinenmodus ein/aus (Schreibeditor)“ verfügbar.",
-  "settings.manuscriptTypography.name": "Manuskript-Typografie",
-  "settings.manuscriptTypography.desc":
-    "Buchähnliches Layout im Schreibeditor: Absätze erhalten einen Erstzeileneinzug (außer dem ersten Absatz nach einer Überschrift oder einem Szenenwechsel), und Überschriften werden zentriert. Rein optisch – dein Text bleibt unverändert. Die Schrift folgt Obsidians Darstellung → Textschrift.",
-  "settings.smartDashes.name": "Intelligente Striche",
-  "settings.smartDashes.desc":
-    "Im Schreibeditor wird -- zum Halbgeviertstrich (–) und ein drittes - zum Geviertstrich (—). Eine Zeile aus Strichen (---) bleibt unverändert. Gilt nur für den Schreibeditor von Inkswell, nicht für Obsidians Notizen.",
-  "settings.smartQuotes.name": "Typografische Anführungszeichen",
-  "settings.smartQuotes.desc":
-    "Gerade Anführungszeichen, die du im Schreibeditor tippst, werden zu typografischen (“ ” und ‘ ’); Apostrophe werden zu ’. In Code und Links nicht angewendet.",
-  "settings.smartEllipsis.name": "Intelligente Auslassungspunkte",
-  "settings.smartEllipsis.desc": "Drei im Schreibeditor getippte Punkte werden zu Auslassungspunkten (…).",
-  "settings.milestoneWords.name": "Meilenstein-Marken alle …",
-  "settings.milestoneWords.desc":
-    "Setzt im Rand des Schreibeditors eine kleine Marke an die Zeile, an der die laufende Wortzahl der Szene ein Vielfaches dieser Zahl überschreitet (z. B. 500 → Marken bei 500, 1k, 1,5k …). 0 = aus; mindestens 100.",
 
   // --- Settings → Goals & sprints --------------------------------------------
   "settings.goals.heading": "Ziele & Sprints",
@@ -153,9 +124,6 @@ export const settings: Catalog = {
   "feature.launch.desc": "Der Vorbestellungs-Zeitplan und die Launch-Tracker (Publizieren → Launch).",
   "feature.prompts.label": "Schreibimpulse",
   "feature.prompts.desc": "Die Schaltfläche für Schreibimpulse und Ideenfindung in der Werkzeugleiste von Schreiben.",
-  "feature.stream.label": "Szenenfluss",
-  "feature.stream.desc":
-    "Die Fluss-Ansicht von Schreiben: Lies und bearbeite die Szenen eines Buchs als eine durchgehende Seite. Nicht auf Smartphones.",
   "feature.tracking.label": "Tracking",
   "feature.tracking.desc":
     "Wortziele, Schreibsprints, der Zähler in der Statusleiste und das Fortschritt-Dashboard. Wörter werden auch im ausgeblendeten Zustand erfasst, sodass beim Wiedereinschalten der vollständige Verlauf erscheint.",
@@ -208,7 +176,6 @@ export const settings: Catalog = {
   "customize.group.inkswell": "Inkswell",
   "customize.entry.codexTypes": "Codex-Typen & Felder",
   "customize.entry.beatTemplates": "Beat-Vorlagen",
-  "customize.entry.sceneTemplate": "Szenenvorlage",
   "customize.entry.sceneStatuses": "Szenenstatus",
   "customize.entry.sceneFields": "Felder im Szenen-Inspektor",
   "customize.entry.writingPrompts": "Schreibimpulse",
@@ -414,16 +381,6 @@ export const settings: Catalog = {
     "Nur der Anzeigename – die Vorlagen-ID (und jedes Projekt, das sie nutzt) bleibt unverändert.",
 
   // --- Customize → Scene template ----------------------------------------------
-  "customize.sceneTemplate.using": "Verwendet Templates/Scene.md",
-  "customize.sceneTemplate.default": "Standard (leere Szene)",
-  "customize.sceneTemplate.intro":
-    "Jede Szene, die Inkswell erstellt, beginnt mit dieser Notiz: Frontmatter und Inhalt werden übernommen, und {{title}} wird zum Namen der Szene. Ohne Vorlage beginnen neue Szenen leer.",
-  "customize.sceneTemplate.projectOwn":
-    "Das aktive Projekt verwendet stattdessen eine eigene Vorlage: {template} (der Schlüssel sceneTemplate in seiner Indexnotiz).",
-  "customize.sceneTemplate.card": "Startinhalt",
-  "customize.sceneTemplate.hint":
-    "{{title}} wird zum Namen der Szene. Ein status:-Schlüssel hier legt den Standardstatus fest (sonst erhalten neue Szenen status: idea); eine Synopsis, die Inkswell selbst einsetzt, hat immer Vorrang.",
-  "customize.sceneTemplate.none": "Noch keine Vorlagennotiz ({path}) – neue Szenen beginnen leer.",
 
   // --- Customize → Scene statuses ----------------------------------------------
   "customize.statuses.defaults": "Idee → Fertig (Standard)",

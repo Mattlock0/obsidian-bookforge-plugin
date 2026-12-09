@@ -13,7 +13,6 @@ export const revise: Catalog = {
   "audit.section.prose": "Nivel de prosa ({done}/{total})",
   "audit.section.scenes": "Escenas ({done}/{total} completas)",
   "audit.section.openings": "Aperturas de escena",
-  "audit.section.arc": "Arcos de personaje",
   "audit.section.roster": "Reparto secundario",
   "audit.section.style": "Hoja de estilo",
   "audit.notePlaceholder": "Añade una nota…",
@@ -29,19 +28,6 @@ export const revise: Catalog = {
   "audit.openings.none": "No hay escenas que analizar.",
   "audit.openings.variety": "Buena variedad: no hay rachas de aperturas repetidas.",
   "audit.openings.run": "{count} escenas seguidas empiezan con {type} (escenas {from}–{to}).",
-  "audit.arc.track": "+ seguir personaje",
-  "audit.arc.empty":
-    "Sigue a un personaje para trazar su arco. Registra su estado interno/externo en cada escena desde el inspector de escena (primero enlaza el personaje con la escena).",
-  "audit.arc.noData": "Sin datos",
-  "audit.arc.transforms.one": "Se transforma · {count} escena",
-  "audit.arc.transforms.other": "Se transforma · {count} escenas",
-  "audit.arc.flat.one": "Plano · {count} escena",
-  "audit.arc.flat.other": "Plano · {count} escenas",
-  "audit.arc.cellNoData": "{title}: sin datos",
-  "audit.arc.flatStretch": "Tramo plano ({count} escenas): {list}",
-  "audit.arc.internal": "Interno: {text}",
-  "audit.arc.external": "Externo: {text}",
-  "audit.arc.saveFailed": "No se pudieron guardar los personajes seguidos.",
   "audit.roster.empty": "Aún no hay personajes en el códice. Añade personajes en el códice para crear un reparto.",
   "audit.roster.intro":
     "Cada personaje secundario debería cumplir una función, tener un objetivo y un defecto, y un rasgo memorable. Edita los campos en el códice.",
@@ -63,8 +49,6 @@ export const revise: Catalog = {
   "audit.style.needEntry": "Primero añade al menos una entrada de estilo.",
   "audit.style.scanning": "Analizando…",
   "audit.style.none": "No se encontraron desviaciones de estilo.",
-  "audit.style.open": "Abrir «{title}» en Escribir",
-  "audit.style.goLine": "Ir a la línea {line} en Escribir",
   "audit.style.saveFailed": "No se pudo guardar la hoja de estilo.",
   "audit.style.group": "{title} ({count})",
 
@@ -163,7 +147,7 @@ export const revise: Catalog = {
   "audit.styleKind.format": "Formato",
 
   // --- Revision decisions: types (src/revisions/types.ts) -------------------
-  "revision.type.continuity": "Continuidad",
+  "revision.type.continuity": "Consistencia",
   "revision.type.plotHole": "Agujero de trama",
   "revision.type.rewrite": "Reescritura",
   "revision.type.character": "Personaje",
@@ -214,12 +198,9 @@ export const revise: Catalog = {
 
   // --- Revise → Revision log panel (src/revisions/work-panel.ts) ------------
   "revise.work.noProjects": "No se encontraron proyectos.",
-  "revise.work.intro":
-    "Todo lo que queda por revisar: marcadores en línea ({todo}, {research}…) y decisiones registradas, agrupados por escena. Haz clic en un marcador para ir a él en Escribir; marca una decisión cuando la hayas aplicado.",
   "revise.work.chip": "{label} ({count})",
   "revise.work.empty": "Aún no hay nada que revisar. Deja un marcador {todo} mientras redactas, o registra una decisión para aplicarla más tarde.",
   "revise.work.noMatch": "Nada coincide con este filtro.",
-  "revise.work.openInWrite": "Abrir «{title}» en Escribir",
 
   // --- Customize → Revision checklists ---------------------------------------
   "customize.revision.defaults": "Historia {story} · Capítulo {chapter} · Escena {scene} · Prosa {prose} (predeterminado)",

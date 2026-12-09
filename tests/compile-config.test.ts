@@ -140,7 +140,6 @@ describe("applyStepToggle", () => {
     "prepend-title",
     "group-by-chapter",
   ] as const;
-  const DEFAULTS = { sceneHeadingLevel: 2 };
 
   function cfg(stepIds: string[]): CompileConfig {
     return {
@@ -154,22 +153,22 @@ describe("applyStepToggle", () => {
 
   it("enables a step in registry order and seeds heading defaults", () => {
     const c = cfg(["remove-todos"]);
-    applyStepToggle(c, "sceneSteps", SCENE_IDS, "prepend-title", true, DEFAULTS);
+    applyStepToggle(c, "sceneSteps", SCENE_IDS, "prepend-title", true);
     expect(c.sceneSteps.map((s) => s.id)).toEqual(["remove-todos", "prepend-title"]);
-    expect(c.sceneSteps[1].options).toEqual({ level: 2 });
+    expect(c.sceneSteps[1].options).toEqual({ level: 1 });
   });
 
   it("heading steps are mutually exclusive — enabling one disables the other", () => {
     const c = cfg(["strip-frontmatter", "prepend-title"]);
-    applyStepToggle(c, "sceneSteps", SCENE_IDS, "group-by-chapter", true, DEFAULTS);
+    applyStepToggle(c, "sceneSteps", SCENE_IDS, "group-by-chapter", true);
     expect(c.sceneSteps.map((s) => s.id)).toEqual(["strip-frontmatter", "group-by-chapter"]);
-    expect(c.sceneSteps[1].options).toEqual({ level: 2, sceneBreak: "* * *" });
+    expect(c.sceneSteps[1].options).toEqual({ level: 1, sceneBreak: "* * *" });
   });
 
   it("two toggles applied to the SAME current config compose (the delta contract)", () => {
     const c = cfg(["strip-frontmatter"]);
-    applyStepToggle(c, "sceneSteps", SCENE_IDS, "remove-comments", true, DEFAULTS);
-    applyStepToggle(c, "sceneSteps", SCENE_IDS, "remove-todos", true, DEFAULTS);
+    applyStepToggle(c, "sceneSteps", SCENE_IDS, "remove-comments", true);
+    applyStepToggle(c, "sceneSteps", SCENE_IDS, "remove-todos", true);
     expect(c.sceneSteps.map((s) => s.id)).toEqual([
       "strip-frontmatter",
       "remove-comments",
@@ -180,7 +179,7 @@ describe("applyStepToggle", () => {
   it("disabling preserves the other steps' existing options", () => {
     const c = cfg(["strip-frontmatter", "prepend-title"]);
     c.sceneSteps[1].options = { level: 4 };
-    applyStepToggle(c, "sceneSteps", SCENE_IDS, "strip-frontmatter", false, DEFAULTS);
+    applyStepToggle(c, "sceneSteps", SCENE_IDS, "strip-frontmatter", false);
     expect(c.sceneSteps).toEqual([{ id: "prepend-title", options: { level: 4 } }]);
   });
 });

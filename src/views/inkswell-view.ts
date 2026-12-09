@@ -1,7 +1,7 @@
 /**
  * The single Inkswell host view: one tab in the main content area, organized as a
  * phase-centric workspace. A left icon rail switches between goal-bounded
- * destinations (Home · Plan · Write · Track · Revise · Publish); each destination
+ * destinations (Home · Plan · Track · Revise · Publish); each destination
  * does one job, with depth behind ≤3 sub-tabs. All entry points reuse this one
  * view (the one-tab constraint).
  *
@@ -9,11 +9,10 @@
  * change; panels are created once and keep their own state across switches.
  */
 
-import { ItemView, Menu, Notice, Platform, TFile, WorkspaceLeaf, setIcon } from "obsidian";
+import { ViewStateResult, ItemView, Menu, Notice, Platform, TFile, WorkspaceLeaf, setIcon } from "obsidian";
 import { isMobileApp, isPhone, renderPhoneRedirect } from "../lib/platform";
 import { preserveFocus } from "../lib/focus-preserve";
 import { preserveScroll, preserveUi, tagScroller } from "../lib/scroll-preserve";
-import { MarkKind } from "../lib/inline-format";
 import { KeyboardWatcher } from "./phone/keyboard-watch";
 import { createDraft, deleteDraft, renameDraft } from "../projects/draft-actions";
 import {
@@ -34,6 +33,8 @@ import { CodexPanel } from "../codex/codex-panel";
 import { AnalysisPanel } from "../insight/analysis-panel";
 import { BeatPanel } from "../outliner/beat-panel";
 import { OverviewPanel } from "../plan/overview-panel";
+import { ContinuityPanel } from "../continuity/ui";
+import { resolveActive } from "../projects/active-project";
 import { StructurePanel, StructureView } from "../plan/structure-panel";
 import { ProjectStats } from "../projects/project-stats";
 import { ProjectStore } from "../projects/project-store";
@@ -45,7 +46,7 @@ import { StatsPanel } from "../stats/stats-view";
 import { WritingTracker } from "../tracking/writing-tracker";
 import { ExplorerPanel } from "./explorer/explorer-view";
 import { CompilePanel } from "./compile-panel";
-import { WritePanel, SceneHighlight } from "./write-panel";
+import type { SceneHighlight } from "../scenes/native-editor";
 import { SearchPanel } from "./search-panel";
 import { SceneInspector } from "../scenes/scene-inspector";
 import { HelpPanel } from "../help/help-panel";
@@ -67,6 +68,7 @@ import {
   RailLayout,
   RailSection,
   destinationEnabled,
+  restoredDestination,
   enabledSubtabs,
   isDefaultRailLayout,
   moveRailItem,
@@ -86,10 +88,10 @@ export class InkswellView extends ItemView {
   private plugin: InkswellPlugin;
   private explorer: ExplorerPanel;
   private overview: OverviewPanel;
+  private continuity: ContinuityPanel;
   private beats: BeatPanel;
   private structure: StructurePanel;
   private codex: CodexPanel;
-  private write: WritePanel;
   private stats: StatsPanel;
   private todos: RevisionWorkPanel;
   private audit: AuditPanel;
@@ -119,6 +121,7 @@ export class InkswellView extends ItemView {
   private inspectorEl: HTMLElement | null = null;
   /** Scene the Home inspector tracks. Driven by file-open (authoritative). */
   private activeFile: TFile | null = null;
+  private homeScene?: { path: string; draft: string };
   private unsubs: Array<() => void> = [];
   /** Set while a body rebuild is deferred because an input is focused. */
   private pendingRender = false;
@@ -145,15 +148,17 @@ export class InkswellView extends ItemView {
   ) {
     super(leaf);
     this.plugin = plugin;
-    this.explorer = new ExplorerPanel(this.app, plugin, store, stats, (file) => {
+    this.explorer = new ExplorerPanel(this.app, plugin, store, stats, (file, project) => {
       // Clicking a Home scene drives the Inspector directly — no note is opened,
       // so we set the tracked file ourselves rather than waiting on file-open.
       this.activeFile = file;
+      this.homeScene = { path: file.path, draft: project.vaultPath };
       // Phone: the inspector is a drill-down screen, not a side column.
       if (isPhone()) this.pushDetail("home", file.path);
       else this.updateInspector();
     });
     this.overview = new OverviewPanel(this.app, plugin, store, plugin.activeProject);
+    this.continuity = new ContinuityPanel(this.app);
     this.beats = new BeatPanel(this.app, plugin, store, plugin.activeProject);
     this.structure = new StructurePanel(this.app, plugin, store, plugin.activeProject);
     this.codex = new CodexPanel(this.app, plugin);
@@ -164,20 +169,17 @@ export class InkswellView extends ItemView {
       this.pushDetail("codex", path);
       return true;
     };
-    // An "Appears in" scene opens in the Write editor (flashing the first mention),
-    // never as a raw note — matching Search / revision-log navigation.
-    this.codex.onOpenInWrite = (path, hl) => this.openSceneInWrite(path, hl);
-    this.write = new WritePanel(this.app, plugin, store, plugin.sprints);
+    this.codex.onOpenSceneNote = (path, hl) => this.openSceneNote(path, hl);
     this.stats = new StatsPanel(this.app, plugin, tracker, store, stats);
     this.todos = new RevisionWorkPanel(this.app, plugin, store, (path, hl) =>
-      this.openSceneInWrite(path, hl)
+      this.openSceneNote(path, hl)
     );
     this.audit = new AuditPanel(
       this.app,
       store,
       plugin.activeProject,
       (path) => plugin.selfWrites.mark(path),
-      (path, hl) => this.openSceneInWrite(path, hl),
+      (path, hl) => this.openSceneNote(path, hl),
       () => plugin.settings.listOverrides
     );
     this.analysis = new AnalysisPanel(this.app, store, plugin.activeProject);
@@ -185,17 +187,8 @@ export class InkswellView extends ItemView {
     this.checklist = new ChecklistPanel(this.app, plugin, store);
     this.launch = new LaunchPanel(this.app, plugin, store);
     this.search = new SearchPanel(this.app, store, plugin.activeProject, {
-      onOpenInWrite: (path, hl) => this.openSceneInWrite(path, hl),
-      // Flush the open scene's unsaved text before replace re-reads from disk.
-      beforeReplace: () => this.write.flushPendingSave(),
-      // If the editor is bound to a scene that just changed, hand the change to
-      // its session: a clean editor reloads in place (lossless); one the user
-      // typed into during the replace raises the conflict banner instead of
-      // silently discarding their words.
-      afterReplace: (changedPaths) => {
-        const open = this.write.currentScenePath();
-        if (open && changedPaths.includes(open)) this.write.handleExternalChange(open);
-      },
+      onOpenSceneNote: (path, hl) => this.openSceneNote(path, hl),
+      beforeReplace: (paths) => plugin.saveOpenScenes(paths),
       getListOverrides: () => plugin.settings.listOverrides,
     });
     this.help = new HelpPanel(this.app, plugin);
@@ -315,6 +308,7 @@ export class InkswellView extends ItemView {
     this.activeFile = this.app.workspace.getActiveFile();
     this.registerEvent(
       this.app.workspace.on("file-open", (file) => {
+        if (this.homeScene?.path !== file?.path && !this.detail["home"]) this.homeScene = undefined;
         this.activeFile = file;
         this.updateInspector();
       })
@@ -489,17 +483,30 @@ export class InkswellView extends ItemView {
     this.plugin.activeProject.set(sibling ? sibling.vaultPath : null);
   }
 
-  async onClose(): Promise<void> {
+  onClose(): Promise<void> {
     this.unsubs.forEach((u) => u());
     this.unsubs = [];
-    // Await the Write editor's final save — the vault API outlives the view, so
-    // even a close-during-typing lands its last write instead of abandoning it.
-    await this.write.dispose();
+    return Promise.resolve();
+  }
+
+  override getState(): Record<string, unknown> {
+    return { mode: this.mode, subtab: this.effectiveSubtab(this.mode) };
+  }
+
+  override setState(state: unknown, result: ViewStateResult): Promise<void> {
+    const saved = state as { mode?: string; subtab?: string } | null;
+    this.mode = restoredDestination(saved?.mode);
+    if (saved?.mode === this.mode && typeof saved.subtab === "string") {
+      this.subtab[this.mode] = saved.subtab;
+    }
+    this.renderActive();
+    return super.setState(state, result);
   }
 
   /** Switch destination (and optionally a sub-tab within it). */
   setMode(mode: InkswellMode, subtab?: string): void {
     this.mode = mode;
+    void this.app.workspace.requestSaveLayout();
     if (subtab) this.subtab[mode] = subtab;
     this.renderActive();
   }
@@ -545,6 +552,7 @@ export class InkswellView extends ItemView {
     // effectiveSubtab (not the raw remembered value) so a remembered subtab
     // that's been disabled or removed can't strand the phone on a redirect.
     if (mode === "revise") return this.effectiveSubtab("revise") !== "todos";
+    if (mode === "plan") return this.effectiveSubtab("plan") !== "continuity";
     return false;
   }
 
@@ -564,10 +572,8 @@ export class InkswellView extends ItemView {
     hdr.createSpan({ cls: "inkswell-phonehdr__title", text: title });
   }
 
-  /** Select a scene in the Write panel and switch to it (cross-panel navigation). */
-  openSceneInWrite(path: string, highlight?: SceneHighlight): void {
-    this.write.selectScene(path, highlight);
-    this.setMode("write");
+  openSceneNote(path: string, highlight?: SceneHighlight): void {
+    this.plugin.openManuscriptScene(path, highlight);
   }
 
   /** Show a codex entry in the Codex panel (phones drill into its detail screen). */
@@ -575,16 +581,6 @@ export class InkswellView extends ItemView {
     if (isPhone()) this.detail["codex"] = path;
     else this.codex.setSelected(path);
     this.setMode("codex");
-  }
-
-  /** Follow the wikilink under the Write editor's cursor (command / phone path). */
-  openLinkAtCursor(): void {
-    this.write.openLinkAtCursor();
-  }
-
-  /** Create a codex entry from the Write editor's selection (command path). */
-  quickCodex(): void {
-    this.write.quickCodex();
   }
 
   /** "Open in sidebar" for a rail destination that has a companion. */
@@ -635,16 +631,6 @@ export class InkswellView extends ItemView {
     }
   }
 
-  /** Look up in Codex: peek at the name under Write's cursor (false = none). */
-  lookUpAtCursor(): boolean {
-    return this.mode === "write" && this.write.lookUpAtCursor();
-  }
-
-  /** Write's cursor position on screen, for anchoring a looked-up card. */
-  cursorRect(): DOMRect | null {
-    return this.mode === "write" ? this.write.cursorRect() : null;
-  }
-
   /** Open Plan → Structure on a specific view (deep link for board/grid commands). */
   openPlanStructure(view: StructureView): void {
     this.structure.setView(view);
@@ -653,104 +639,6 @@ export class InkswellView extends ItemView {
 
   getRevisionPanel(): RevisionWorkPanel {
     return this.todos;
-  }
-
-  /** True when Write is active with a live editor (gates the insert-todo command). */
-  canInsertTodo(): boolean {
-    return this.mode === "write" && this.write.hasEditor();
-  }
-
-  /** Open the to-do picker for the active Write editor. */
-  insertTodo(): void {
-    this.write.promptInsertTodo();
-  }
-
-  /** Split the scene in the active Write editor (#54). */
-  splitScene(mode: "cursor" | "selection"): void {
-    void this.write.splitScene(mode);
-  }
-
-  /** True when Write may show the stream here (not a phone, feature on). */
-  canToggleStream(): boolean {
-    return this.write.canStream();
-  }
-
-  /** Switch Write between one scene at a time and the stream, and show Write. */
-  toggleStream(): void {
-    this.write.toggleStream();
-    if (this.mode !== "write") this.setMode("write");
-  }
-
-  /** True when the side column can be shown or hidden right now (Write is up). */
-  canToggleSidePanel(): boolean {
-    return this.mode === "write" && this.write.canUseSidePanel();
-  }
-
-  /** Show or hide Write's side column. */
-  toggleSidePanel(): void {
-    this.write.toggleSidePanel();
-  }
-
-  /** True when Write is the destination showing (gates its layout commands). */
-  isWriting(): boolean {
-    return this.mode === "write";
-  }
-
-  /** Show or hide Write's scene list. */
-  toggleSceneList(): void {
-    this.write.toggleSceneList();
-  }
-
-  /** Enter or leave Write's focus mode. */
-  toggleFocus(): void {
-    this.write.toggleFocus();
-  }
-
-  /** Log a revision decision for the scene open in Write. */
-  logDecision(): void {
-    this.write.logDecision();
-  }
-
-  /** Bring a panel up beside the Write editor (and show Write if it isn't). */
-  showSidePanel(id: string): void {
-    this.write.showSidePanel(id);
-    if (this.mode !== "write") this.setMode("write");
-  }
-
-  /** True when Write is showing the stream (gates the chapter-jump commands). */
-  isStreaming(): boolean {
-    return this.mode === "write" && this.write.isStreaming();
-  }
-
-  /** Scroll the stream to the next / previous chapter. */
-  jumpChapter(dir: 1 | -1): void {
-    this.write.jumpChapter(dir);
-  }
-
-  /** Pick a chapter to scroll the stream to. */
-  promptJumpToChapter(): void {
-    this.write.promptJumpToChapter();
-  }
-
-  /** True when Write is active with a live editor (gates the toggle-* commands). */
-  canFormat(): boolean {
-    return this.mode === "write" && this.write.hasEditor();
-  }
-
-  /** Toggle bold / italic / strikethrough in the active Write editor. */
-  format(kind: MarkKind): void {
-    this.write.toggleMark(kind);
-  }
-
-  /** Push changed Write-editor preferences (typewriter, typography) onto a live editor. */
-  applyEditorPrefs(): void {
-    this.write.applyEditorPrefs();
-  }
-
-  /** Flush unsaved Write-editor text to disk (quit-time safety). The editor
-   *  stays live — this only drains the pending save. */
-  flushWrites(): Promise<void> {
-    return this.write.flushBeforeQuit();
   }
 
   /** Force a re-render (e.g. after a settings change). */
@@ -817,31 +705,6 @@ export class InkswellView extends ItemView {
       this.phone.alignAboveNavbar();
     }
 
-    // Write fast path: when Write is already built and the refresh doesn't
-    // change what the editor is bound to, let the panel absorb it in place —
-    // a body teardown here would destroy the live CM6 editor (undo history,
-    // scroll, cursor) for a background metadata change.
-    if (
-      this.mode === "write" &&
-      this.renderedMode === "write" &&
-      !(isPhone() && this.isRedirected("write")) &&
-      this.write.update()
-    ) {
-      return;
-    }
-
-    // Leaving Write: capture + flush the live editor BEFORE body.empty()
-    // orphans its DOM. Programmatic navigation (openTodos, phone tabs, deep
-    // links) doesn't blur the editor, so without this the typed text lived only
-    // in a detached EditorView until the next visit — gone on quit/reload.
-    if (this.renderedMode === "write" && this.mode !== "write") {
-      this.write.flushForNavigation();
-    } else if (this.renderedMode === "write") {
-      // Rebuilding Write in place: note where the writer is while the editor
-      // is still on the page (a detached editor reports no scroll position).
-      this.write.notePlace();
-    }
-
     // Safety net for a rebuild that fires while a field is somehow still
     // focused (the guard above depends on activeElement, which mobile webviews
     // report unreliably): carry focus, caret, and un-committed text across.
@@ -850,7 +713,6 @@ export class InkswellView extends ItemView {
     // elsewhere still lands at the top.
     // Write's focus mode hides the rail and the header: only while Write shows.
     // (Write sets the class itself when it renders or toggles.)
-    if (this.mode !== "write") this.contentEl.removeClass("is-write-focus");
 
     preserveUi(this.body, () => {
       this.renderedMode = this.mode;
@@ -1138,13 +1000,10 @@ export class InkswellView extends ItemView {
         } else if (isPhone() && this.detail["home"]) {
           const host = this.body.querySelector<HTMLElement>(".inkswell-panelhost");
           const file = this.fileAt(this.detail["home"]);
-          if (host && file) preserveFocus(host, () => this.inspector.render(host, file));
+          if (host && file) preserveFocus(host, () => this.inspector.render(host, file, this.homeSceneDraft(file)));
         }
         return true;
       }
-      case "write":
-        // The Write fast path already absorbs metadata changes in place.
-        return this.write.update();
       case "plan": {
         // Each Plan sub-tab's own writes (all marked as self-writes) re-render
         // that panel in its own container so the scrolling ancestor — and, via
@@ -1203,7 +1062,7 @@ export class InkswellView extends ItemView {
         return false;
       }
       case "customize":
-        // Template-note writes from the Codex/Scene-template editors are
+        // Template-note writes from the Codex editor are
         // self-marked; refresh the catalog + editor in place, never a teardown.
         this.customize.softRefresh();
         return true;
@@ -1215,9 +1074,14 @@ export class InkswellView extends ItemView {
   /** Re-render the inspector for the active scene file (if the column is shown). */
   private updateInspector(): void {
     if (!this.inspectorEl) return;
-    this.inspector.render(this.inspectorEl, this.activeFile);
+    this.inspector.render(this.inspectorEl, this.activeFile, this.homeSceneDraft(this.activeFile));
     // Keep the Home scene list highlight in sync with the Inspector.
     this.explorer.setActiveScene(this.activeFile?.path ?? null);
+  }
+
+  private homeSceneDraft(file: TFile | null): Project | null | undefined {
+    const selected = this.homeScene;
+    if (selected && selected.path === file?.path) return this.plugin.store.getProject(selected.draft) ?? null;
   }
 
   private renderContent(content: HTMLElement): void {
@@ -1266,13 +1130,16 @@ export class InkswellView extends ItemView {
 
     switch (this.mode) {
       case "home":
-        if (homeFile) this.inspector.render(panel, homeFile);
+        if (homeFile) this.inspector.render(panel, homeFile, this.homeSceneDraft(homeFile));
         else this.explorer.render(panel);
         break;
       case "plan": {
         const sub = this.effectiveSubtab("plan") ?? "overview";
         if (sub === "beats") this.beats.render(panel);
         else if (sub === "structure") this.structure.render(panel);
+        else if (sub === "continuity") {
+          this.continuity.render(panel, resolveActive(this.plugin.store.getProjects(), this.plugin.activeProject.get()));
+        }
         else this.overview.render(panel);
         break;
       }
@@ -1281,9 +1148,6 @@ export class InkswellView extends ItemView {
         this.codex.render(panel);
         // Phone: drilled into an entry → CSS hides the list, shows the detail.
         if (codexDetail) panel.addClass("is-codex-detail");
-        break;
-      case "write":
-        this.write.render(panel);
         break;
       case "search":
         this.search.render(panel);

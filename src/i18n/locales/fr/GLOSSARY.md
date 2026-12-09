@@ -19,7 +19,6 @@ Brouillon traduit par machine, à relire. Les termes ci-dessous sont utilisés p
 |---------|----------|
 | Home | Accueil |
 | Plan | Planifier |
-| Write | Écrire |
 | Revise | Réviser |
 | Publish | Publier |
 | Codex | Codex |
@@ -33,7 +32,6 @@ Brouillon traduit par machine, à relire. Les termes ci-dessous sont utilisés p
 | Compile / Checklist / Launch | Compiler / Liste de contrôle / Lancement |
 | Stream (vue d'Écrire) | Fil (fil des scènes) |
 | Focus mode | Mode concentration |
-| Typewriter mode | Mode machine à écrire |
 
 ## Écriture et structure
 

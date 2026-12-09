@@ -13,10 +13,9 @@ import { ItemView, TFile, WorkspaceLeaf, setIcon } from "obsidian";
 import type InkswellPlugin from "../../main";
 import { featureEnabled } from "../features";
 import { t } from "../i18n";
-import { preserveFocus } from "../lib/focus-preserve";
+import { commitFocusedField, preserveFocus } from "../lib/focus-preserve";
 import { resolveActive } from "../projects/active-project";
 import { Project } from "../projects/types";
-import { openFileInTab } from "../scenes/scene-actions";
 import { ReferenceHost, Sections, renderReferenceEmpty } from "./reference";
 import { CompanionDef, CompanionId, companionById } from "./registry";
 
@@ -24,6 +23,8 @@ export abstract class CompanionView extends ItemView {
   protected body: HTMLElement | null = null;
   private queued = false;
   private closed = false;
+  private renderedProject: string | undefined;
+  private renderedScene: string | null = null;
 
   constructor(
     leaf: WorkspaceLeaf,
@@ -94,19 +95,28 @@ export abstract class CompanionView extends ItemView {
     const body = this.body;
     if (!body) return;
     const scrollTop = body.scrollTop;
-    preserveFocus(body, () => {
+    const project = this.project();
+    const scene = this.plugin.currentScene.get();
+    const render = () => {
       body.empty();
       if (this.def.feature && !featureEnabled(this.plugin.settings.disabledFeatures, this.def.feature)) {
         this.empty(body, t("companion.featureOff"));
         return;
       }
-      const project = this.project();
       if (!project) {
         this.empty(body, t("companion.noProject"));
         return;
       }
       this.renderBody(body, project);
-    });
+    };
+    if (project?.vaultPath === this.renderedProject && scene === this.renderedScene) {
+      preserveFocus(body, render);
+    } else {
+      commitFocusedField(body);
+      this.renderedProject = project?.vaultPath;
+      this.renderedScene = scene;
+      render();
+    }
     body.scrollTop = scrollTop;
   }
 
@@ -132,20 +142,12 @@ export abstract class CompanionView extends ItemView {
     return file instanceof TFile ? file : null;
   }
 
-  /** Open a scene where the writer asked (Settings), Ctrl/Cmd = always a new tab.
-   *  A companion never edits a scene itself. */
-  protected openScene(file: TFile, newTab: boolean): void {
-    if (newTab || this.plugin.settings.companionSceneTarget === "tab") openFileInTab(this.app, file);
-    else this.plugin.openSceneInWrite(file.path);
-  }
-
   /** This companion as the host of a shared reference body (reference.ts). */
   protected referenceHost(): ReferenceHost {
     return {
       app: this.app,
       plugin: this.plugin,
       requestRender: () => this.requestRender(),
-      openScene: (file, newTab) => this.openScene(file, newTab),
     };
   }
 

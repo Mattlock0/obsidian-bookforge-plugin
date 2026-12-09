@@ -11,12 +11,27 @@ time the version bump renames that section to the new version and date.
 ## [Unreleased]
 
 ### Added
+- Track developments by draft in Plan → Continuity. Record text or numeric markers from the manuscript editor, query what the draft has established through the current scene, and explore points in a scrollable chart. Reattach markers explicitly when a missing scene is relinked to a different file.
 - Add entries of the same type and scope in succession from the Codex panel. The buttons show their shortcuts: Create (Enter) and Create another (Ctrl+Enter).
 
 ### Changed
+- Continuity scene cards now match the Plan beat cards, with actions that wrap in narrow panes. The inset Assign a scene button follows the active theme accent.
+- Scene details now have a clickable Continuity stream dropdown, and the Plan chart has clearer axis labels and ticks, including for very large or small values.
+- Continuity uses the standard autosaving fields in scene details, supports inline stream creation and markers with blank Content, and shows numbered graph axes and matching card and point highlights.
+- Assign scenes and edit markers inline in Plan → Continuity and in the selected draft’s scene details. The Plan graph now has scene cards that show how many manuscript scenes pass between developments.
+- The default revision decision is now called Consistency. Existing decisions keep their category.
+- Draft scenes in Obsidian's Markdown editor. Plan opens scene notes directly, and the Scenes, Plan, Scene Info, Codex, and Revision log companions follow the focused manuscript. Next up is at the top of the Plan companion.
+- Navigate with Previous scene, Next scene, Previous chapter, and Next chapter. The commands reuse the current tab by default and can open a new tab through Settings.
+- Use rebindable commands in the native editor to insert markers, capture revisions, and look up Codex entries. Revision entries can jump back to the selected passage.
+
+### Removed
+- Retired per-character arc snapshots in scene details and Audit. Existing snapshots and tracked characters stay in your vault.
+- Removed the retired editor’s command aliases, formatting commands, and stored preference definitions. Previous chapter and Next chapter have new command IDs.
+- Removed Write and Stream, including their editor-specific preferences. Old Write workspaces open Plan. Scene creation no longer applies Inkswell templates, and existing notes are preserved.
 - Inkswell hides a page’s sub-tab bar when only one sub-tab is enabled, such as Compile in Publish or Revision log in Revise.
 
 ### Fixed
+- Plan sidebar scene links reuse a tab the same way Obsidian's file explorer does. Ctrl/Cmd-click, middle-click, and the row menu open a new tab. Scene Info has its own book icon.
 - Revise and the Write revision sidebar now highlight the text inside each to-do marker, with surrounding prose in grey underneath when available.
 
 ## [1.26.3] - 2026-12-03

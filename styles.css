@@ -632,19 +632,6 @@ body.inkswell-phone .inkswell-codex__portrait {
   letter-spacing: 0.04em;
   color: var(--text-accent);
 }
-/* Write navigator: a one-scene chapter shown as a single row. */
-.inkswell-write__scenechapter {
-  color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
-  flex: 0 0 auto;
-  max-width: 40%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.inkswell-write__scenechapter::after {
-  content: " ·";
-}
 /* Rail: a feature-gated destination (Track) hidden by the writer. */
 .inkswell-rail__item.is-hidden {
   display: none;
@@ -782,7 +769,7 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
   min-height: 44px;
 }
 
-/* --- Writing prompt (Write topbar button + modal) --- */
+/* Writing prompt modal */
 .inkswell-prompt-card__filters {
   display: flex;
   gap: var(--size-4-2);
@@ -799,21 +786,8 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
   justify-content: flex-end;
   margin-top: var(--size-4-3);
 }
-/* Chosen prompt shown next to the topbar "Prompt" button. */
-.inkswell-write__prompt {
-  font-style: italic;
-  color: var(--text-muted);
-  min-width: 0;
-  flex: 1 1 auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.inkswell-write__prompt:not(:empty) {
-  cursor: pointer;
-}
 
-/* --- To-do marker rows + kind badges/chips (shared: Revise → To-dos, Write sidebar) --- */
+/* To-do marker rows and kind badges */
 .inkswell-todos {
   padding: var(--size-4-3);
 }
@@ -1145,69 +1119,13 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
 .inkswell-audit__runs {
   margin-top: var(--size-4-2);
 }
-/* Character-arc tracker */
-.inkswell-audit__arcpicker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--size-4-1);
-  margin-bottom: var(--size-4-3);
-}
-.inkswell-audit__arcblock {
-  margin-bottom: var(--size-4-3);
-}
-.inkswell-audit__archead {
-  display: flex;
-  align-items: baseline;
-  gap: var(--size-4-2);
-}
-.inkswell-audit__arcname {
-  font-weight: var(--font-semibold);
-}
-.inkswell-audit__arcbadge {
-  font-size: var(--font-ui-smaller);
-}
-.inkswell-audit__arcbadge.is-transforms {
-  color: var(--text-success, var(--text-accent));
-}
-.inkswell-audit__arcstrip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 3px;
-  margin: var(--size-4-1) 0;
-}
-.inkswell-audit__arccell {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  background: var(--background-modifier-border);
-}
-.inkswell-audit__arccell.has-data {
-  background: var(--interactive-accent);
-}
-.inkswell-audit__arccell.is-flat {
-  outline: 1px solid var(--text-warning, var(--text-accent));
-}
-/* Per-scene arc editing rows (Inspector) */
-.inkswell-audit__arcrow {
-  display: flex;
-  align-items: center;
-  gap: var(--size-4-1);
-  margin-bottom: 2px;
-}
-.inkswell-audit__arcrow .inkswell-audit__arcname {
-  min-width: 6em;
-  font-weight: var(--font-normal);
-  font-size: var(--font-ui-small);
-}
-.inkswell-audit__arcfield {
-  flex: 1;
-  font-size: var(--font-ui-small);
-}
 /* Side-character roster */
 .inkswell-audit__rosterrow {
   padding: var(--size-4-1) 0;
   border-top: 1px solid var(--background-modifier-border);
+}
+.inkswell-audit__rostername {
+  font-weight: var(--font-semibold);
 }
 .inkswell-audit__rosterhead {
   display: flex;
@@ -1333,21 +1251,6 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
   display: flex;
   align-items: center;
   gap: var(--size-4-2);
-}
-/* Write: "next up" breadcrumb card */
-.inkswell-write__nextup {
-  display: flex;
-  align-items: center;
-  gap: var(--size-4-2);
-  padding: var(--size-4-1) var(--size-4-2);
-  margin: 0 auto var(--size-4-2);
-  max-width: 90ch;
-  width: 100%;
-  border: 1px dashed var(--background-modifier-border);
-  border-radius: var(--radius-s);
-}
-.inkswell-write__nextupinput {
-  flex: 1;
 }
 
 /* --- Publishing (Publish → Checklist / Launch) --- */
@@ -1906,330 +1809,8 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
   align-items: center;
   gap: var(--size-4-1);
 }
-
-/* Write — manuscript editor */
-.inkswell-write {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-.inkswell-write__topbar {
-  display: flex;
-  align-items: center;
-  /* The bar's own width drives whether the Insert row collapses to a dropdown. */
-  container: inkswell-topbar / inline-size;
-  /* Wrap is a safety net: if the inline row ever can't fit (e.g. a runtime without
-     container-query support) items drop to a second line instead of overlapping. */
-  flex-wrap: wrap;
-  gap: var(--size-4-3);
-  padding: var(--size-4-2) var(--size-4-3);
-  border-bottom: 1px solid var(--background-modifier-border);
-  flex-shrink: 0;
-}
-.inkswell-write__group {
-  display: flex;
-  align-items: center;
-  gap: var(--size-4-2);
-}
-.inkswell-write__group--prompt {
-  flex: 1;
-  min-width: 0;
-  border-left: 1px solid var(--background-modifier-border);
-  padding-left: var(--size-4-3);
-}
-.inkswell-write__count {
-  color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
-  margin-left: auto;
-  font-variant-numeric: tabular-nums;
-}
-/* Collapsed Insert control: hidden while the inline row is shown (wide bar). */
-.inkswell-write__insertmenu {
-  display: none;
-  align-items: center;
-  gap: var(--size-4-1);
-}
-.inkswell-write__insertmenu .inkswell-write__caret {
-  display: inline-flex;
-}
-.inkswell-write__insertmenu .inkswell-write__caret svg {
-  width: var(--icon-s);
-  height: var(--icon-s);
-}
 /* Once the bar is too narrow for the full insert row, swap it for the dropdown.
    Keeps the topbar on a single line down to phone widths. */
-@container inkswell-topbar (max-width: 800px) {
-  .inkswell-write__group--insert {
-    display: none;
-  }
-  .inkswell-write__insertmenu {
-    display: inline-flex;
-  }
-}
-.inkswell-write__main {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: row;
-}
-.inkswell-write__nav {
-  width: 200px;
-  flex-shrink: 0;
-  overflow-y: auto;
-  border-right: 1px solid var(--background-modifier-border);
-  padding: var(--size-4-2);
-}
-.inkswell-write__navhead {
-  display: flex;
-  align-items: center;
-  gap: var(--size-4-1);
-  padding: var(--size-4-1) var(--size-4-1);
-  margin-top: var(--size-4-1);
-  border-radius: var(--radius-s);
-  cursor: pointer;
-  color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
-  font-weight: var(--font-semibold);
-}
-.inkswell-write__navhead:hover {
-  background-color: var(--background-modifier-hover);
-}
-/* The open scene is hidden inside this collapsed chapter. */
-.inkswell-write__navhead.has-active .inkswell-write__navheadname {
-  color: var(--text-accent);
-}
-.inkswell-write__navheadname {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.inkswell-write__navchev {
-  display: inline-flex;
-  align-items: center;
-}
-.inkswell-write__navchev svg {
-  width: 12px;
-  height: 12px;
-}
-.inkswell-write__scene {
-  display: flex;
-  align-items: center;
-  gap: var(--size-4-1);
-  padding: var(--size-4-1) var(--size-4-2);
-  border-radius: var(--radius-s);
-  cursor: pointer;
-}
-/* "+ New scene" at the foot of the Write navigator — quiet until hovered. */
-.inkswell-write__addscene {
-  display: block;
-  width: 100%;
-  margin-top: var(--size-4-2);
-  font-size: var(--font-ui-smaller);
-  color: var(--text-muted);
-  background: transparent;
-  box-shadow: none;
-  border: 1px dashed var(--background-modifier-border);
-}
-.inkswell-write__addscene:hover {
-  color: var(--text-normal);
-  border-color: var(--interactive-accent);
-}
-.inkswell-write__scene:hover {
-  background-color: var(--background-modifier-hover);
-}
-.inkswell-write__scene.is-active {
-  background-color: var(--background-modifier-active-hover);
-}
-.inkswell-write__editor {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  padding: var(--size-4-3);
-}
-.inkswell-write__editorhead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--size-4-2);
-}
-.inkswell-write__editortitle {
-  font-weight: var(--font-semibold);
-}
-/* Conflict banner: the scene changed on disk under unsaved edits. Hidden until
-   the session flips to "conflict"; sits above the CM host so it can't be missed. */
-.inkswell-write__conflict {
-  display: none;
-}
-.inkswell-write__conflict.is-visible {
-  display: flex;
-  flex-direction: column;
-  gap: var(--size-4-1);
-  padding: var(--size-4-2) var(--size-4-3);
-  margin-bottom: var(--size-4-2);
-  border: 1px solid var(--color-orange);
-  border-radius: var(--radius-m);
-  background: color-mix(in srgb, var(--color-orange) 12%, var(--background-primary));
-}
-.inkswell-write__conflicttext {
-  font-weight: var(--font-semibold);
-}
-.inkswell-write__conflictactions {
-  display: flex;
-  gap: var(--size-4-2);
-}
-
-/* CodeMirror manuscript editor surface */
-.inkswell-write__cm {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-}
-.inkswell-write__cm .cm-editor {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  max-width: 90ch;
-  margin: 0 auto;
-  background: transparent;
-}
-.inkswell-write__cm .cm-editor.cm-focused {
-  outline: none;
-}
-.inkswell-write__cm .cm-scroller {
-  font-family: var(--font-text);
-  font-size: var(--font-text-size);
-  line-height: var(--line-height-normal);
-}
-.inkswell-write__cm .cm-content {
-  padding: 0 var(--size-4-2);
-  /* This editor uses the native browser caret (no CM drawSelection extension).
-     Obsidian's app CSS hides it with caret-color: transparent for its own editor,
-     so re-enable it here or the cursor is invisible while typing. */
-  caret-color: var(--caret-color, var(--text-normal));
-}
-
-/* Write → Stream: the book as one page. The page scrolls, not each editor:
-   every scene's editor (the live one and the read-only readers) grows to its
-   text. Undrawn scenes are placeholders of an estimated height. */
-.inkswell-write__editor--stream {
-  padding: 0;
-}
-.inkswell-stream__bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--size-4-2);
-  padding: var(--size-4-2) var(--size-4-3);
-  border-bottom: 1px solid var(--background-modifier-border);
-}
-.inkswell-stream__count {
-  margin-left: auto;
-  color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
-}
-.inkswell-stream {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  position: relative;
-  /* The stream keeps the text in view still itself (scene-stream.ts,
-     restoreAnchor); the browser's own anchoring would double-correct. */
-  overflow-anchor: none;
-  padding: 0 var(--size-4-3);
-}
-.inkswell-stream__list {
-  /* Room for the last line of the book to scroll up to mid-screen. */
-  padding-bottom: 50vh;
-}
-.inkswell-stream__top {
-  max-width: 90ch;
-  margin: 0 auto;
-  padding: 0 var(--size-4-2);
-}
-.inkswell-stream__chapter {
-  margin-top: var(--size-4-8);
-  padding-bottom: var(--size-4-1);
-  border-bottom: 1px solid var(--background-modifier-border);
-  font-size: var(--font-ui-medium);
-  font-weight: var(--font-semibold);
-}
-.inkswell-stream__head {
-  display: flex;
-  align-items: center;
-  gap: var(--size-4-2);
-  margin: var(--size-4-4) 0 var(--size-4-1);
-  color: var(--text-muted);
-  font-size: var(--font-ui-smaller);
-  cursor: pointer;
-}
-.inkswell-stream__title {
-  font-weight: var(--font-semibold);
-}
-.inkswell-stream__head:hover .inkswell-stream__title {
-  color: var(--text-normal);
-}
-.inkswell-stream__section.is-live .inkswell-stream__title {
-  color: var(--text-accent);
-}
-.inkswell-stream__words {
-  margin-left: auto;
-}
-.inkswell-stream__body.is-placeholder {
-  height: var(--inkswell-stream-h);
-}
-.inkswell-write__cm.is-stream {
-  flex: none;
-  display: block;
-  min-height: 0;
-}
-.inkswell-write__cm.is-stream .cm-editor {
-  flex: none;
-  min-height: 0;
-}
-/* A drawn (not live) scene: text cursor, since a click starts editing there.
-   Tab width as CodeMirror sets it on the live editor. */
-.inkswell-stream__static .cm-content {
-  cursor: text;
-  tab-size: 4;
-}
-/* The throwaway editor static-scene.ts reads CodeMirror's class names from. */
-.inkswell-stream__probe {
-  position: absolute;
-  visibility: hidden;
-  pointer-events: none;
-}
-.inkswell-stream__empty {
-  padding: var(--size-4-8) var(--size-4-4);
-  color: var(--text-muted);
-  text-align: center;
-}
-/* The scene at the top of the page, in the navigator. */
-.inkswell-write__scene.is-inview {
-  box-shadow: inset 2px 0 0 var(--interactive-accent);
-}
-
-/* Markdown syntax highlighting (markers stay visible but dimmed) */
-.cm-md-mark {
-  color: var(--text-faint);
-}
-.cm-md-em {
-  font-style: italic;
-}
-.cm-md-strong {
-  font-weight: var(--font-bold);
-}
-.cm-md-strike {
-  text-decoration: line-through;
-  color: var(--text-muted);
-}
-.cm-md-code {
-  font-family: var(--font-monospace);
-  font-size: 0.9em;
-  color: var(--text-accent);
-}
 /* Labeled link chips (Codex → Relationships): "Anna · sister". The label is
    click-to-edit; an unlabeled link shows a faint "+ label" affordance. */
 .inkswell-codex__linklabel {
@@ -2290,199 +1871,6 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
 .setting-item.inkswell-quickcodex__alias.is-hidden {
   display: none;
 }
-
-/* Wikilinks: link-colored content with the brackets collapsed (like other
-   markers). Mod-click follows; a plain click edits, so the cursor stays a
-   text cursor rather than promising a navigation. */
-.cm-md-link {
-  color: var(--link-color);
-  text-decoration: var(--link-decoration);
-  cursor: text;
-}
-.cm-md-link:hover {
-  text-decoration: underline;
-  color: var(--link-color-hover);
-}
-.cm-md-quote {
-  color: var(--text-muted);
-  font-style: italic;
-}
-.cm-md-heading {
-  font-weight: var(--font-bold);
-  line-height: 1.3;
-}
-.cm-md-h1 {
-  font-size: 1.6em;
-}
-.cm-md-h2 {
-  font-size: 1.4em;
-}
-.cm-md-h3 {
-  font-size: 1.2em;
-}
-.cm-md-h4,
-.cm-md-h5,
-.cm-md-h6 {
-  font-size: 1.05em;
-}
-/* Raw HTML alignment blocks (<p align="right">, <div style="text-align: …">,
-   <center>) — the scanner classifies every line of the block; the tags
-   themselves are hidden markers (revealed dimmed via .cm-md-mark). */
-.cm-md-line-align-left {
-  text-align: left;
-}
-.cm-md-line-align-right {
-  text-align: right;
-}
-.cm-md-line-align-center {
-  text-align: center;
-}
-.cm-md-line-align-justify {
-  text-align: justify;
-}
-
-/* [[ link completion popup: CM's autocomplete tooltip, dressed like Obsidian's
-   own suggester. Fixed-positioned by the extension so the scroller can't clip it. */
-.cm-tooltip.inkswell-linkcomplete {
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: var(--radius-m);
-  box-shadow: var(--shadow-s);
-  font-family: var(--font-interface);
-  font-size: var(--font-ui-small);
-  color: var(--text-normal);
-}
-.cm-tooltip.inkswell-linkcomplete > ul {
-  max-height: 16em;
-  min-width: 16em;
-  max-width: 32em;
-  font-family: inherit;
-}
-.cm-tooltip.inkswell-linkcomplete > ul > li {
-  padding: var(--size-4-1) var(--size-4-2);
-  border-radius: var(--radius-s);
-  line-height: 1.4;
-}
-.cm-tooltip.inkswell-linkcomplete > ul > li[aria-selected] {
-  background: var(--background-modifier-hover);
-  color: var(--text-normal);
-}
-.cm-tooltip.inkswell-linkcomplete .cm-completionLabel {
-  color: var(--text-normal);
-}
-.cm-tooltip.inkswell-linkcomplete .cm-completionMatchedText {
-  text-decoration: none;
-  color: var(--text-accent);
-  font-weight: var(--font-semibold);
-}
-.cm-tooltip.inkswell-linkcomplete .cm-completionDetail {
-  margin-left: var(--size-4-2);
-  color: var(--text-muted);
-  font-style: normal;
-  font-size: var(--font-ui-smaller);
-}
-
-/* Milestone gutter (Settings → Write editor → Milestone tags every…). CM's base
-   theme paints gutters grey with a border; inside our host they are just a
-   quiet margin. No markers → no gutter elements → no width. */
-.inkswell-write__cm .cm-gutters {
-  background: transparent;
-  border-right: none;
-  color: var(--text-faint);
-}
-.inkswell-write__cm .cm-milestone-gutter .cm-gutterElement {
-  padding: 0 0.6ch 0 0;
-  text-align: right;
-}
-.cm-milestone {
-  font-size: 0.7em;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-faint);
-  line-height: inherit;
-  vertical-align: top;
-}
-body.inkswell-phone .inkswell-write__cm .cm-milestone-gutter {
-  display: none;
-}
-
-/* Manuscript typography (Settings → Write editor, off by default). Each .cm-line
-   is one paragraph under soft wrap, so a first-line indent per .cm-line is a
-   first-line indent per paragraph. It's an inline-block spacer rather than
-   `text-indent`: the store's CSS lint flags "css-text-indent" as only partially
-   supported on Obsidian 1.7.4 (the `hanging`/`each-line` keywords), and the
-   spacer renders identically — it sits inline at the start of the first line
-   only, outside the text DOM, so the caret and click mapping are unaffected.
-   The cm-md-line-* classes come from the syntax scanner (line decorations):
-   headings center, and the first paragraph of a section — after a heading or a
-   scene break, or at the top — stays flush, as in a typeset book. */
-.inkswell-write__cm.is-manuscript .cm-line::before {
-  content: "";
-  display: inline-block;
-  width: 1.5em;
-}
-.inkswell-write__cm.is-manuscript .cm-line.cm-md-line-heading::before,
-.inkswell-write__cm.is-manuscript .cm-line.cm-md-line-quote::before,
-.inkswell-write__cm.is-manuscript .cm-line.cm-md-line-hr::before,
-.inkswell-write__cm.is-manuscript .cm-line.cm-md-line-first::before,
-.inkswell-write__cm.is-manuscript .cm-line.cm-md-line-align-left::before,
-.inkswell-write__cm.is-manuscript .cm-line.cm-md-line-align-right::before,
-.inkswell-write__cm.is-manuscript .cm-line.cm-md-line-align-center::before,
-.inkswell-write__cm.is-manuscript .cm-line.cm-md-line-align-justify::before {
-  display: none;
-}
-.inkswell-write__cm.is-manuscript .cm-line.cm-md-line-heading {
-  text-align: center;
-  margin-top: 1em;
-}
-.inkswell-write__cm.is-manuscript .cm-line.cm-md-line-hr {
-  text-align: center;
-  letter-spacing: 0.5em;
-  color: var(--text-faint);
-}
-
-/* To-do markers: distinct tinted, rounded chips so unresolved to-dos are obvious
-   at a glance while drafting. */
-.cm-ph-todo,
-.cm-ph-research,
-.cm-ph-note,
-.cm-ph-dialogue,
-.cm-ph-scene,
-.cm-ph-custom {
-  border-radius: 3px;
-  padding: 0 2px;
-  font-size: 0.92em;
-  font-weight: var(--font-medium);
-}
-.cm-ph-todo {
-  background: hsla(0, 80%, 55%, 0.2);
-  color: var(--text-normal);
-}
-.cm-ph-research {
-  background: hsla(45, 90%, 50%, 0.2);
-  color: var(--text-normal);
-}
-.cm-ph-note {
-  background: hsla(150, 60%, 45%, 0.16);
-  color: var(--text-normal);
-}
-.cm-ph-dialogue {
-  background: hsla(210, 80%, 55%, 0.16);
-  color: var(--text-normal);
-}
-.cm-ph-scene {
-  background: hsla(265, 70%, 60%, 0.16);
-  color: var(--text-normal);
-}
-.cm-ph-custom {
-  background: hsla(185, 65%, 42%, 0.18);
-  color: var(--text-normal);
-}
-
-/* Transient flash when navigating to a to-do from the Todos panel. */
-.cm-todo-flash {
-  border-radius: 3px;
-  animation: inkswell-todo-flash 1.2s ease-out;
-}
 @keyframes inkswell-todo-flash {
   0% {
     background: var(--interactive-accent);
@@ -2491,143 +1879,6 @@ body.inkswell-phone .inkswell-write__cm .cm-milestone-gutter {
   100% {
     background: transparent;
   }
-}
-/* The side column. Its width is the writer's (dragged, kept per device in
-   --inkswell-write-side-w) or this default; the cap keeps the prose readable
-   when the window is narrowed after a wide drag. */
-.inkswell-write__inspector {
-  width: var(--inkswell-write-side-w, 260px);
-  max-width: 60%;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-/* The divider between the editor and the side column: a 1px line with a wider
-   invisible grab area, so it reads as a border until you reach for it. */
-.inkswell-write__resizer {
-  position: relative;
-  flex: none;
-  width: 1px;
-  background: var(--background-modifier-border);
-  cursor: col-resize;
-  touch-action: none;
-}
-.inkswell-write__resizer::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -4px;
-  width: 9px;
-  z-index: 1;
-}
-.inkswell-write__resizer:hover,
-.inkswell-write__resizer.is-dragging,
-.inkswell-write__resizer:focus-visible {
-  background: var(--interactive-accent);
-  box-shadow: 0 0 0 1px var(--interactive-accent);
-  outline: none;
-}
-.inkswell-write.is-side-collapsed .inkswell-write__inspector,
-.inkswell-write.is-side-collapsed .inkswell-write__resizer {
-  display: none;
-}
-.inkswell-write__sidetoggle,
-.inkswell-write__focustoggle,
-.inkswell-write__nextupbtn {
-  flex: none;
-}
-/* The scene list, hidden by the writer. Phones keep it: there it's a drawer. */
-body:not(.inkswell-phone) .inkswell-write.is-nav-collapsed .inkswell-write__nav {
-  display: none;
-}
-/* "Next up", folded into its toolbar button. The row stays in the page so
-   folding never rebuilds the editor below it. */
-.inkswell-write.is-nextup-folded .inkswell-write__nextup {
-  display: none;
-}
-.inkswell-write__nextupfold {
-  flex: none;
-}
-.inkswell-write__nextupbtn {
-  position: relative;
-}
-.inkswell-write__nextupbtn.has-note::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  right: 3px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--interactive-accent);
-}
-/* The editor's menu has a toolbar button only where there's no right-click. */
-.inkswell-write__actionsmenu {
-  display: none;
-  flex: none;
-}
-body.is-mobile .inkswell-write__actionsmenu {
-  display: inline-flex;
-}
-/* Touch targets for the toolbar's icon buttons, matching the scene-list button. */
-body.is-mobile .inkswell-write__actionsmenu,
-body.is-mobile .inkswell-write__focustoggle,
-body.is-mobile .inkswell-write__nextupbtn,
-body.is-mobile .inkswell-write__nextupfold {
-  min-width: 44px;
-  min-height: 44px;
-}
-/* Phones: the word count goes last, so the buttons stay together on the first
-   row and only the count wraps under them. */
-body.inkswell-phone .inkswell-write__count {
-  order: 1;
-}
-/* Focus mode: only the editor and the toolbar. The class sits on the host
-   because the rail and the project header are outside the Write panel. Each
-   hidden thing keeps its own setting, so leaving focus puts it all back. */
-.inkswell-host.is-write-focus > .inkswell-rail,
-.inkswell-host.is-write-focus .inkswell-host__header,
-.inkswell-host.is-write-focus .inkswell-bottombar,
-.inkswell-host.is-write-focus .inkswell-hint,
-.inkswell-host.is-write-focus .inkswell-write__nav,
-.inkswell-host.is-write-focus .inkswell-write__backdrop,
-.inkswell-host.is-write-focus .inkswell-write__resizer,
-.inkswell-host.is-write-focus .inkswell-write__inspector,
-.inkswell-host.is-write-focus .inkswell-write__nextup,
-.inkswell-host.is-write-focus .inkswell-write__scenemeta,
-.inkswell-host.is-write-focus .inkswell-write__navtoggle,
-.inkswell-host.is-write-focus .inkswell-write__sidetoggle,
-.inkswell-host.is-write-focus .inkswell-write__nextupbtn {
-  display: none;
-}
-/* Right-column panel slot: a fixed switcher over a scrolling content area. The
-   switcher fills the column and its tabs share the width, so four fit at the
-   narrowest setting. */
-.inkswell-write__insptabs {
-  flex-shrink: 0;
-  padding: var(--size-4-2) var(--size-4-2) 0;
-}
-.inkswell-write__insptabs .inkswell-viewswitch {
-  display: flex;
-}
-.inkswell-write__insptabs .inkswell-viewswitch__btn {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: var(--size-4-1) var(--size-2-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* The Codex and Plan panels (the companions' bodies, hosted in Write). */
-.inkswell-write__reference {
-  padding: var(--size-4-2) var(--size-4-3) var(--size-4-6);
-}
-.inkswell-write__inspcontent {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
 }
 
 /* Revision sidebar (the "Revision" right-column panel). */
@@ -2667,9 +1918,6 @@ body.inkswell-phone .inkswell-write__count {
   color: var(--text-muted);
   font-weight: var(--font-normal);
   font-size: var(--font-ui-smaller);
-}
-.inkswell-write__empty {
-  padding: var(--size-4-4);
 }
 
 .inkswell-publish {
@@ -3730,10 +2978,14 @@ body.inkswell-phone .inkswell-project__right {
   font-size: var(--font-ui-small);
 }
 
-.inkswell-beat {
+.inkswell-beat,
+.inkswell-continuity-card {
   padding: var(--size-4-2);
   border: 1px solid var(--background-modifier-border);
   border-radius: var(--radius-s);
+}
+
+.inkswell-beat {
   margin-bottom: var(--size-4-2);
 }
 
@@ -4108,32 +3360,6 @@ body.is-mobile .inkswell-scope-modal__row {
 .inkswell-board__card:hover {
   border-color: var(--interactive-accent);
 }
-
-/* ===================================================================
-   Responsive / mobile adaptations
-   -------------------------------------------------------------------
-   Two body classes, two meanings:
-     - `is-mobile` (Obsidian's; phone OR tablet) = a TOUCH device. Touch-target
-       sizing and the row-menu affordance key on it — they apply to tablets too.
-     - `inkswell-phone` (OURS; set by the plugin from `isPhone()` in
-       src/lib/platform.ts) = the PHONE LAYOUT: single column, bottom bar,
-       drawer navigator, redirected destinations. Never key layout on Obsidian's
-       `is-phone`: the user can override a misdetected tablet (#41), and that
-       override flips only our class.
-   Desktop keeps the base fixed-width layout untouched. Form factor is a
-   screen-WIDTH heuristic, not device identity — there is no iPad-vs-iPhone or
-   e-ink signal to key on. Phone-only single-column + drawer rules live further down.
-   =================================================================== */
-
-/* --- Tablets + phones: shrink the multi-pane chrome so three columns still
-       fit a portrait tablet without crushing the editor. The editor column is
-       flex:1 / min-width:0, so the saved width flows back to it. --- */
-body.is-mobile .inkswell-write__nav {
-  width: clamp(132px, 20vw, 200px);
-}
-body.is-mobile .inkswell-write__inspector {
-  width: var(--inkswell-write-side-w, clamp(196px, 26vw, 260px));
-}
 body.is-mobile .inkswell-inspector-col {
   width: clamp(208px, 28vw, 280px);
 }
@@ -4148,7 +3374,6 @@ body.is-mobile .inkswell-rail__item {
   justify-content: center;
 }
 body.is-mobile .inkswell-subtab,
-body.is-mobile .inkswell-write__scene,
 body.is-mobile .inkswell-codex__row {
   min-height: 44px;
 }
@@ -4231,62 +3456,6 @@ body.is-phone:not(.inkswell-phone) .inkswell-host__main {
   font-size: var(--font-ui-small);
   color: var(--text-accent);
   cursor: pointer;
-}
-
-/* --- Phone: Write collapses to a single column. The scene navigator slides in
-       as a drawer (toggled from the topbar); the inspector is hidden (its data
-       lives in the scene's metadata / the Home inspector). --- */
-/* The scene-list toggle: a plain icon button on desktop and tablet (it hides
-   the column), a 44px drawer button on phones (below). */
-.inkswell-write__navtoggle {
-  flex: none;
-}
-.inkswell-write__backdrop {
-  display: none;
-}
-body.inkswell-phone .inkswell-write__navtoggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  margin-right: auto;
-}
-body.inkswell-phone .inkswell-write__inspector,
-body.inkswell-phone .inkswell-write__resizer,
-body.inkswell-phone .inkswell-write__sidetoggle {
-  display: none;
-}
-/* The writing-prompt control doesn't earn its width on a phone (and crowded the
-   Insert control); drop it. Prompts remain available on tablet/desktop. */
-body.inkswell-phone .inkswell-write__group--prompt {
-  display: none;
-}
-body.inkswell-phone .inkswell-write__main {
-  position: relative;
-  overflow: hidden;
-}
-body.inkswell-phone .inkswell-write__nav {
-  position: absolute;
-  z-index: 20;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: min(80vw, 320px);
-  background: var(--background-primary);
-  transform: translateX(-100%);
-  transition: transform 0.18s ease;
-  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.3);
-}
-body.inkswell-phone .inkswell-write.nav-open .inkswell-write__nav {
-  transform: translateX(0);
-}
-body.inkswell-phone .inkswell-write.nav-open .inkswell-write__backdrop {
-  display: block;
-  position: absolute;
-  inset: 0;
-  z-index: 15;
-  background: rgba(0, 0, 0, 0.4);
 }
 
 /* ===== Phone frontend: bottom tab bar replaces the icon rail ===== */
@@ -4403,21 +3572,6 @@ body.inkswell-phone .inkswell-phonehdr {
 }
 .inkswell-phonehdr__title {
   font-weight: var(--font-semibold);
-}
-
-/* Write: phone "Scene details" disclosure (the Inspector lives here when the
-   side column is hidden). */
-body.inkswell-phone .inkswell-write__scenemeta {
-  border-bottom: 1px solid var(--background-modifier-border);
-  padding: 0 var(--size-4-3);
-}
-body.inkswell-phone .inkswell-write__scenemeta > summary {
-  cursor: pointer;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  color: var(--text-muted);
-  font-size: var(--font-ui-small);
 }
 
 /* ===== Phone: soft-keyboard handling ===== */
@@ -5322,6 +4476,14 @@ body.inkswell-phone .inkswell-codex__toolbar input[type="search"] {
   font-size: var(--font-ui-smaller);
   color: var(--text-muted);
 }
+.inkswell-companion__nextup {
+  display: grid;
+  gap: 0.25em;
+  margin-bottom: 0.75em;
+}
+.inkswell-companion__nextup input {
+  width: 100%;
+}
 .inkswell-companion__noteactions {
   margin-bottom: var(--size-4-2);
 }
@@ -5373,4 +4535,269 @@ body.inkswell-phone .inkswell-codex__toolbar input[type="search"] {
 /* "Use the backup" in the waiting-for-data.json notice (main.ts showRecoveryNotice). */
 .inkswell-notice-action {
   margin-top: var(--size-4-2);
+}
+/* Plan continuity */
+.inkswell-continuity-scroll {
+  overflow-x: auto;
+}
+
+.inkswell-continuity-graph {
+  position: relative;
+  min-width: var(--inkswell-continuity-min-width, 0);
+  min-height: 12rem;
+  margin: 2rem 1.75rem 3rem 5.5rem;
+  border-block-end: 1px solid var(--background-modifier-border);
+  border-inline-start: 1px solid var(--background-modifier-border);
+}
+
+.inkswell-continuity-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.inkswell-continuity-line polyline {
+  fill: none;
+  stroke: var(--interactive-accent);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+.inkswell-continuity-x-tick,
+.inkswell-continuity-y-tick,
+.inkswell-continuity-level,
+.inkswell-continuity-unit {
+  position: absolute;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  pointer-events: none;
+}
+
+.inkswell-continuity-x-tick {
+  inset-block-start: 100%;
+  left: var(--inkswell-continuity-tick);
+  transform: translateX(-50%);
+  padding-block-start: 1.05rem;
+}
+
+.inkswell-continuity-x-tick::before {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  height: 0.3rem;
+  border-inline-start: 1px solid var(--background-modifier-border);
+  content: "";
+}
+
+.inkswell-continuity-y-tick {
+  top: var(--inkswell-continuity-tick);
+  right: 100%;
+  transform: translateY(-50%);
+  padding-right: 1.25rem;
+  text-align: right;
+}
+
+.inkswell-continuity-y-tick::before {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 0.3rem;
+  border-top: 1px solid var(--background-modifier-border);
+  content: "";
+}
+
+.inkswell-continuity-level,
+.inkswell-continuity-unit {
+  bottom: calc(100% + 0.55rem);
+}
+
+.inkswell-continuity-level {
+  right: calc(100% + 0.55rem);
+}
+
+.inkswell-continuity-unit {
+  left: 0.5rem;
+}
+
+button.inkswell-continuity-point {
+  position: absolute;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+button.inkswell-continuity-point::before {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--background-primary);
+  border-radius: 50%;
+  background: var(--interactive-accent);
+  content: "";
+}
+
+button.inkswell-continuity-point:hover::before,
+button.inkswell-continuity-point:focus-visible::before,
+button.inkswell-continuity-point.is-highlighted::before {
+  background: var(--interactive-accent-hover);
+  outline: 2px solid var(--interactive-accent);
+}
+
+.inkswell-continuity-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 1rem;
+}
+
+.inkswell-continuity-details {
+  min-height: 3rem;
+}
+
+.inkswell-continuity-history p {
+  margin-block: 0.25rem 0.75rem;
+}
+
+.inkswell-continuity-toolbar,
+.inkswell-continuity-stream-controls,
+.inkswell-continuity-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.inkswell-continuity-toolbar {
+  justify-content: space-between;
+  padding: 0.75rem;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+
+.inkswell-continuity-stream-controls select {
+  max-width: 100%;
+}
+
+.inkswell-continuity-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+}
+
+.inkswell-continuity-cards,
+.inkswell-continuity-assignment {
+  margin-inline: var(--size-4-3);
+}
+
+.inkswell-continuity-editor {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+
+.inkswell-continuity-card.is-highlighted {
+  border-color: var(--interactive-accent);
+}
+
+.inkswell-continuity-card__header {
+  flex-wrap: wrap;
+}
+
+.inkswell-continuity-card__header > .inkswell-continuity-actions {
+  justify-content: flex-end;
+  margin-inline-start: auto;
+}
+
+.inkswell-continuity-card__title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.inkswell-continuity-card__title > .inkswell-continuity-direction-icon {
+  flex-shrink: 0;
+}
+
+.inkswell-continuity-scene-row {
+  display: grid;
+  gap: var(--size-4-2);
+}
+
+.inkswell-continuity-scene-row + .inkswell-continuity-scene-row {
+  padding-block-start: var(--size-4-3);
+  border-block-start: 1px solid var(--background-modifier-border);
+}
+
+.inkswell-continuity-stream-picker {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.inkswell-continuity-stream-picker > input[type="text"] {
+  padding-inline-end: 2rem;
+}
+
+.inkswell-continuity-stream-picker > button {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+}
+
+.inkswell-continuity-create[hidden] {
+  display: none;
+}
+
+.inkswell-inspector__textarea.inkswell-continuity-content {
+  min-height: 0;
+}
+
+.inkswell-continuity-direction-control,
+.inkswell-continuity-summary,
+.inkswell-continuity-direction-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+
+.inkswell-continuity-assignment {
+  margin-block: var(--size-4-4);
+}
+
+.inkswell-continuity-assignment > button {
+  width: 100%;
+}
+
+.inkswell-continuity-gap {
+  position: relative;
+  display: grid;
+  min-height: var(--inkswell-continuity-gap-height);
+  place-items: center;
+}
+
+.inkswell-continuity-gap::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  border-inline-start: 1px solid var(--background-modifier-border);
+  content: "";
+}
+
+.inkswell-continuity-gap span {
+  position: relative;
+  padding-inline: 0.5rem;
+  background: var(--background-primary);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
 }

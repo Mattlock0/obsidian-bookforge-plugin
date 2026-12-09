@@ -13,7 +13,6 @@ export const revise: Catalog = {
   "audit.section.prose": "Nível da prosa ({done}/{total})",
   "audit.section.scenes": "Cenas ({done}/{total} completas)",
   "audit.section.openings": "Aberturas de cena",
-  "audit.section.arc": "Arcos de personagem",
   "audit.section.roster": "Elenco de coadjuvantes",
   "audit.section.style": "Folha de estilo",
   "audit.notePlaceholder": "Adicione uma nota…",
@@ -29,19 +28,6 @@ export const revise: Catalog = {
   "audit.openings.none": "Nenhuma cena para analisar.",
   "audit.openings.variety": "Boa variedade — nenhuma sequência de aberturas repetidas.",
   "audit.openings.run": "{count} cenas seguidas abrem com {type} (cenas {from}–{to}).",
-  "audit.arc.track": "+ acompanhar personagem",
-  "audit.arc.empty":
-    "Acompanhe um personagem para traçar o arco dele. Registre o estado interno/externo de cada cena no inspetor de cena (vincule o personagem à cena primeiro).",
-  "audit.arc.noData": "Sem dados",
-  "audit.arc.transforms.one": "Transforma-se · {count} cena",
-  "audit.arc.transforms.other": "Transforma-se · {count} cenas",
-  "audit.arc.flat.one": "Plano · {count} cena",
-  "audit.arc.flat.other": "Plano · {count} cenas",
-  "audit.arc.cellNoData": "{title} — sem dados",
-  "audit.arc.flatStretch": "Trecho plano ({count} cenas): {list}",
-  "audit.arc.internal": "Interno: {text}",
-  "audit.arc.external": "Externo: {text}",
-  "audit.arc.saveFailed": "Não foi possível salvar os personagens acompanhados.",
   "audit.roster.empty": "Nenhum personagem no Codex ainda. Adicione personagens no Codex para montar um elenco.",
   "audit.roster.intro":
     "Cada coadjuvante deve cumprir uma função, ter um objetivo e uma falha, e um traço marcante. Edite os campos no Codex.",
@@ -63,8 +49,6 @@ export const revise: Catalog = {
   "audit.style.needEntry": "Adicione pelo menos um item à folha de estilo primeiro.",
   "audit.style.scanning": "Verificando…",
   "audit.style.none": "Nenhum desvio de estilo encontrado.",
-  "audit.style.open": "Abrir “{title}” em Escrever",
-  "audit.style.goLine": "Ir para a linha {line} em Escrever",
   "audit.style.saveFailed": "Não foi possível salvar a folha de estilo.",
   "audit.style.group": "{title} ({count})",
 
@@ -163,7 +147,7 @@ export const revise: Catalog = {
   "audit.styleKind.format": "Formato",
 
   // --- Revision decisions: types (src/revisions/types.ts) -------------------
-  "revision.type.continuity": "Continuidade",
+  "revision.type.continuity": "Consist?ncia",
   "revision.type.plotHole": "Furo de enredo",
   "revision.type.rewrite": "Reescrita",
   "revision.type.character": "Personagem",
@@ -214,12 +198,9 @@ export const revise: Catalog = {
 
   // --- Revise → Revision log panel (src/revisions/work-panel.ts) ------------
   "revise.work.noProjects": "Nenhum projeto encontrado.",
-  "revise.work.intro":
-    "Tudo o que falta revisar — marcadores no texto ({todo}, {research}, …) e decisões registradas, agrupados por cena. Clique em um marcador para ir até ele em Escrever; marque uma decisão depois de aplicá-la.",
   "revise.work.chip": "{label} ({count})",
   "revise.work.empty": "Nada para revisar ainda. Deixe um marcador {todo} enquanto escreve, ou registre uma decisão para resolver depois.",
   "revise.work.noMatch": "Nada corresponde a este filtro.",
-  "revise.work.openInWrite": "Abrir “{title}” em Escrever",
 
   // --- Customize → Revision checklists ---------------------------------------
   "customize.revision.defaults": "História {story} · Capítulo {chapter} · Cena {scene} · Prosa {prose} (padrão)",

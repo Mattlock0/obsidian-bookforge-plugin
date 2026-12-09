@@ -2,24 +2,23 @@
 
 **A local-first writer's suite for longform fiction in [Obsidian](https://obsidian.md).** Plan, draft, track, revise, and prepare to publish with Inkswell. My goal is to build the best end-to-end plugin toolkit for writers, especially those working on large series longform projects.
 
-![Inkswell — Plan · Write · Track · Revise · Publish, all inside Obsidian](assets/hero.gif)
+![Inkswell — Plan · Draft · Track · Revise · Publish, all inside Obsidian](assets/hero.gif)
 
 ## Why Inkswell
 
-- **You can handle nearly the entire writing process just with Inkswell.** Inkswell organizes the entire arc of a novel — **Plan · Write · Revise · Publish**, plus a cross-cutting **Codex** and **Track** dashboard — into a single host view. Inkswell can get you from your first story ideas to a finished manuscript, with unique and powerful tools at each stage.
+- **You can handle nearly the entire writing process just with Inkswell.** Inkswell organizes the entire arc of a novel — **Plan · Revise · Publish**, plus a cross-cutting **Codex** and **Track** dashboard — into a single host view. Inkswell can get you from your first story ideas to a finished manuscript, with unique and powerful tools at each stage.
 - **Focus on UX with only the features you need.** I have noticed a trend in other writing tools to add every possible feature under the sun.  For some writers, this may be what they want, but my experience is that those tools often try to do too many things, and it makes it challenging to use them effectively.  Inkswell is built with user experience at the forefront - I have made a huge effort to deliver the most vital features for each stage of the writing journey, in order to get the most streamlined workflows possible without being overly opinionated. (I hope!) And when a surface isn't for you, **hide it** — Settings → Features (or right-click the tab) turns off optional tools like the board, plot grid, beats, or the publishing checklist, losslessly, so the app stays as lean as your workflow.
 - **Local-first. No AI.** Inkswell makes **no network calls**, collects **no telemetry**, and does not generate any text. Your manuscript lives in your vault's frontmatter and the notes you write. Inkswell is built to make it easier for you to write, not do the writing for you.
 - **Drop-in for Longform users.** I am a long time fan of the [Longform plugin](https://github.com/kevboh/longform), so I made Inkswell compatible with that format. Inkswell reads and writes the same `longform` frontmatter, so existing projects load with **zero migration**. Inkswell-only data lives under a separate `inkswell` key to avoid collisions.
 
 ## What's inside
 
-Five pipeline phases — **Home · Plan · Write · Revise · Publish** — plus two cross-cutting tools, **Codex** and **Track**, that you reach for at any stage.
+Four destinations — **Home · Plan · Revise · Publish** — plus two cross-cutting tools, **Codex** and **Track**, that you reach for at any stage.
 
 | Surface | What it's for |
 |---------|---------------|
 | **Home** | Your books as cover cards on shelves (one per series), a cover-art hero card (logline / theme / word-target progress), a nestable scene tree, multiple drafts per story, ideas inbox + quick capture, and a series dialog for multi-book worlds. |
 | **Plan** | Overview fields, beat sheets (7 templates incl. Save the Cat!), and **Structure** — the outline tree, a Kanban board, and a plotline × chapter grid, behind one Tree / Board / Grid switcher. |
-| **Write** | A distraction-light Live-Preview editor, writing prompts, fast-drafting inline markers, and timed sprints. |
 | **Revise** | An Audit toolkit, a unified Revision log (draft markers left in prose + logged revision decisions), and manuscript Analysis. |
 | **Publish** | A configurable compile/export pipeline plus a self-publishing checklist and launch planner. |
 | **Codex** | A story bible — characters, locations, worlds, factions, items, events, and concepts — with scene linking and mention auto-detect. |
@@ -37,19 +36,15 @@ A three-step flow: *Overview* (novel-level fields and long-form prose), *Beats* 
 
 ![Plan: Kanban board with colored scene cards grouped by status](assets/plan.png)
 
-### Write — draft fast, fix later
+### Draft in Obsidian
 
-A distraction-light, Live-Preview manuscript editor with writing prompts and timed **sprints**. Five fast-drafting **inline markers** — for to-dos, research questions, dialogue gaps, missing scenes, and notes — highlight as you type (e.g. `[RESEARCH: what did 1920s lamplighters earn?]`), so you can mark a gap and keep moving forward. Add your own marker words (`[CHECK: …]`, `[TK: …]`) under Customize → To-do markers. Find them all later in Revise → Revision log.
+Create and organize scenes in **Plan → Structure**, then click a scene to open its Markdown note. Previous and next scene or chapter commands move through the draft in manuscript order. Assign shortcuts in Obsidian's Hotkeys settings. The commands reuse the current tab by default.
 
-Switch Write to **Stream** to read and edit the whole book as one continuous page, in order: click anywhere to edit that scene in place, jump between chapters, or narrow the page to one chapter, POV, plotline, character or status. Each scene still saves to its own note.
-
-Keep your story beside you while you draft. Hold Ctrl/Cmd and point at a character's or place's name to **peek** at its Codex card, or open a **sidebar companion** from the rail (right-click → *Open in sidebar*): **Codex** (who and what is in this scene), **Plan** (this chapter's scenes, synopses and beats, plus your planning note), **Scenes** (the whole outline), **Track**, and **Revision log**. Companions follow the scene you're writing, in Write or in a regular tab.
-
-![Write: Live-Preview editor with highlighted draft markers and a running sprint timer](assets/write.png)
+Open **Scenes**, **Plan**, **Scene Info**, **Codex**, or **Revision log** beside the editor. These companions follow the focused scene. Plan shows chapter context and **Next up**. Insert to-do markers, log revisions, and look up Codex entries from the command palette.
 
 ### Revise — from draft to book
 
-- **Audit** — revision checklists for the whole book, each chapter, each scene, and the prose, a scene-purpose lift-out test, scene-opening variety, a character-arc grid, a side-character roster, and a style-sheet consistency scan.
+- **Audit** — revision checklists for the whole book, each chapter, each scene, and the prose, a scene-purpose lift-out test, scene-opening variety, a side-character roster, and a style-sheet consistency scan.
 - **Revision log** — everything left to fix in one scene-grouped worklist: every draft marker left in the prose (to-dos, research questions, …), plus your **invisible-revision decisions** — capture *"from now on, assume X"* rulings (e.g. "the inn is now called the Gilded Wren") as typed, prioritized entries and **keep drafting forward** instead of breaking flow to backfill earlier chapters.
 - **Analysis** — readability, overused words, echoes, and composition mix.
 
@@ -63,7 +58,7 @@ A configurable **compile/export** pipeline (Markdown, HTML and Word built in —
 
 ### Codex — your story bible
 
-Characters, locations, worlds, factions, items, events, and concepts, each with its own profile and an optional portrait image. Places nest, so a city can sit inside a region inside a world. Every entry automatically lists the scenes that mention it — by name or alias, for any category — so your canon stays consistent as the manuscript grows. Can be scoped for single writing projects, or shared across a series. Pin your main cast in each book so they list first (and come first when you type `[[` in Write), and search by name, alias, or a character's Role ("antagonist").
+Characters, locations, worlds, factions, items, events, and concepts, each with its own profile and an optional portrait image. Places nest, so a city can sit inside a region inside a world. Every entry automatically lists the scenes that mention it — by name or alias, for any category — so your canon stays consistent as the manuscript grows. Can be scoped for single writing projects, or shared across a series. Pin your main cast in each book so they list first, and search by name, alias, or a character's Role ("antagonist").
 
 ![Codex: a character profile in the story bible with linked scenes](assets/codex.png)
 
@@ -145,7 +140,7 @@ Inkswell can't open these files directly, so first turn your manuscript into Mar
 
 If you end up with one file per chapter, put them in a folder in your vault and follow the steps above. If you have one big file:
 
-1. Create a **New project**, open **Write**, and click **New scene**.
+1. Create a **New project**, open **Plan → Structure**, and click **New scene**.
 2. Paste your whole manuscript into it.
 3. Put the cursor at the start of chapter two and choose **Split scene here…** from the **Insert** menu (or run *Split scene at cursor*). Name the new scene. Everything from the cursor on moves into it, and it opens.
 4. Repeat at the start of each chapter until you reach the end.

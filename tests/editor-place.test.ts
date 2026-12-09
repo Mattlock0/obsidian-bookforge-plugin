@@ -1,14 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { EditorPlaces } from "../src/views/editor-place";
-import {
-  DEFAULT_WRITE_LAYOUT,
-  EDITOR_WIDTH_MIN,
-  SIDE_WIDTH_MAX,
-  SIDE_WIDTH_MIN,
-  clampSideWidth,
-  parseWriteLayout,
-} from "../src/views/write-layout";
-
 describe("EditorPlaces (where you were in each scene)", () => {
   const place = (over: Partial<{ anchor: number; head: number; docLength: number; scroll: string | null; focus: boolean }> = {}) => ({
     anchor: 40,
@@ -75,74 +66,5 @@ describe("EditorPlaces (where you were in each scene)", () => {
     places.remember("a.md", place());
     places.forget("a.md");
     expect(places.recall("a.md", 100)).toBeNull();
-  });
-});
-
-describe("clampSideWidth (Write's side panel)", () => {
-  it("keeps a width inside the limits", () => {
-    expect(clampSideWidth(300)).toBe(300);
-    expect(clampSideWidth(10)).toBe(SIDE_WIDTH_MIN);
-    expect(clampSideWidth(5000)).toBe(SIDE_WIDTH_MAX);
-  });
-
-  it("rounds to whole pixels", () => {
-    expect(clampSideWidth(300.6)).toBe(301);
-  });
-
-  it("leaves the editor its minimum when it knows the room", () => {
-    expect(clampSideWidth(600, 800)).toBe(800 - EDITOR_WIDTH_MIN);
-    expect(clampSideWidth(300, 2000)).toBe(300);
-  });
-
-  it("never goes below the minimum, even in a room too small for both", () => {
-    expect(clampSideWidth(400, 400)).toBe(SIDE_WIDTH_MIN);
-  });
-});
-
-describe("parseWriteLayout", () => {
-  it("defaults when nothing usable is stored", () => {
-    for (const raw of [null, undefined, "", "not json", "[]", "42", "null"]) {
-      expect(parseWriteLayout(raw)).toEqual(DEFAULT_WRITE_LAYOUT);
-    }
-  });
-
-  it("reads a stored layout", () => {
-    const stored = {
-      sideWidth: 340,
-      sideCollapsed: true,
-      sidePanel: "codex",
-      navCollapsed: true,
-      nextUpFolded: true,
-    };
-    expect(parseWriteLayout(JSON.stringify(stored))).toEqual(stored);
-  });
-
-  it("clamps a stored width and ignores fields of the wrong type", () => {
-    const raw = JSON.stringify({ sideWidth: 9000, sideCollapsed: "yes", sidePanel: 3 });
-    expect(parseWriteLayout(raw)).toEqual({
-      ...DEFAULT_WRITE_LAYOUT,
-      sideWidth: SIDE_WIDTH_MAX,
-    });
-    expect(parseWriteLayout(JSON.stringify({ sideWidth: "wide" })).sideWidth).toBeNull();
-  });
-
-  it("reads a layout saved before the scene list and next-up note could be hidden", () => {
-    const old = JSON.stringify({ sideWidth: 300, sideCollapsed: false, sidePanel: "plan" });
-    expect(parseWriteLayout(old)).toEqual({
-      sideWidth: 300,
-      sideCollapsed: false,
-      sidePanel: "plan",
-      navCollapsed: false,
-      nextUpFolded: false,
-    });
-    expect(parseWriteLayout(JSON.stringify({ navCollapsed: "yes", nextUpFolded: 1 }))).toEqual(
-      DEFAULT_WRITE_LAYOUT
-    );
-  });
-
-  it("returns a fresh object each time", () => {
-    const a = parseWriteLayout(null);
-    a.sideCollapsed = true;
-    expect(parseWriteLayout(null).sideCollapsed).toBe(false);
   });
 });

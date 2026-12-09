@@ -9,10 +9,7 @@ import { MessageKey, t } from "../i18n";
 import { tryFileOp } from "../lib/notify";
 import { tagField } from "../lib/focus-preserve";
 import { autosizeTextarea } from "../lib/form-fields";
-import { readProfile, writeProfile } from "../codex/codex-profile";
-import type { ProfileField } from "../codex/profile-schema";
 import type { CodexEntity } from "../codex/types";
-import { renderProfileFieldControl } from "../codex/profile-field-controls";
 import { linkTarget, toLink } from "../codex/codex";
 import { featureEnabled } from "../features";
 import { getCodexEntities } from "../codex/codex-store";
@@ -134,12 +131,10 @@ export function renderSceneMetaFields(
   statuses: readonly StatusDef[] = sceneStatuses(),
   /** Effective field layout (`inspectorFields(override)`); shipped by default. */
   fields: readonly InspectorFieldDef[] = inspectorFields(),
-  /** The writer's own fields (#52) and a codex-type labeller for their link pickers. */
   extra: {
-    customFields?: readonly ProfileField[];
-    typeLabel?: (id: string) => string;
     /** Give a Characters / Location chip the Codex peek (the Scene inspector does). */
     peekChip?: (chip: HTMLElement, entity: CodexEntity, visible: readonly CodexEntity[]) => void;
+    beforeArchived?: () => void;
   } = {}
 ): void {
   const meta = readSceneMeta(app, file);
@@ -388,42 +383,16 @@ export function renderSceneMetaFields(
     });
   });
 
-  // The writer's own fields (#52): rendered with the codex field controls,
-  // stored as plain frontmatter keys. Lists/links apply as deltas against the
-  // file's current value (gotcha 10); every write is marked as our own.
-  render.custom = () => {
-    const custom = extra.customFields ?? [];
-    if (custom.length === 0) return;
-    const profile = readProfile(app, file, [...custom]);
-    for (const cf of custom) {
-      field(container, cf.label, (control) =>
-        renderProfileFieldControl(control, {
-          app,
-          field: cf,
-          value: profile[cf.key],
-          candidates: () => entities.map((e) => ({ name: e.name, category: e.category })),
-          typeLabel: extra.typeLabel ?? ((id) => id),
-          tagPrefix: "scene:x",
-          saveValue: (value) => {
-            markWrite?.(file.path);
-            void tryFileOp(
-              () => writeProfile(app, file, [cf], { [cf.key]: value }),
-              t("scene.form.saveFailed")
-            );
-          },
-          updateList: (transform) => {
-            markWrite?.(file.path);
-            void tryFileOp(
-              () => updateSceneList(app, file, cf.key, transform),
-              t("scene.form.saveFailed")
-            );
-          },
-        })
-      );
+  let continuityPlaced = false;
+  for (const f of fields) {
+    if (f.hidden) continue;
+    if (f.id === "inactive") {
+      extra.beforeArchived?.();
+      continuityPlaced = true;
     }
-  };
-
-  for (const f of fields) if (!f.hidden) render[f.id](f.label);
+    render[f.id](f.label);
+  }
+  if (!continuityPlaced) extra.beforeArchived?.();
 }
 
 /**
@@ -493,31 +462,6 @@ export function renderSceneAuditFields(
     sel.value = audit.opening ?? "";
     sel.onchange = () => saveAudit({ opening: sel.value as "" | OpeningType });
   });
-
-  // Character arc snapshots — internal (flaw) + external (problem) state for each
-  // character linked to this scene. Drives the Audit dashboard's arc grid.
-  const linkedChars = (readSceneMeta(app, file).characters ?? []).map(linkTarget);
-  if (linkedChars.length > 0) {
-    field(container, t("scene.audit.arc"), (host) => {
-      for (const name of linkedChars) {
-        const snap = audit.arc[name] ?? {};
-        const row = host.createDiv({ cls: "inkswell-audit__arcrow" });
-        row.createSpan({ cls: "inkswell-audit__arcname", text: name });
-        const internal = row.createEl("input", { type: "text", cls: "inkswell-audit__arcfield" });
-        tagField(internal, `audit:arc-${name}-internal`);
-        internal.value = snap.internal ?? "";
-        internal.placeholder = t("scene.audit.arcInternal");
-        const external = row.createEl("input", { type: "text", cls: "inkswell-audit__arcfield" });
-        tagField(external, `audit:arc-${name}-external`);
-        external.value = snap.external ?? "";
-        external.placeholder = t("scene.audit.arcExternal");
-        const save = () =>
-          saveAudit({ arc: { [name]: { internal: internal.value, external: external.value } } });
-        internal.onchange = save;
-        external.onchange = save;
-      }
-    });
-  }
 
   const noteWrap = container.createDiv({ cls: "inkswell-inspector__field" });
   noteWrap.createDiv({ cls: "inkswell-inspector__label", text: t("scene.audit.note") });

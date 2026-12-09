@@ -1,10 +1,4 @@
-/**
- * Quick Codex — the pure half (no Obsidian imports; unit-tested). Turns the
- * Write editor's selection (or the word at the cursor) into a codex-entry seed,
- * decides what link text to write back, and re-locates the original text if the
- * document moved while the dialog was open. The I/O half (create the note, add
- * the alias, dispatch the change) lives in WritePanel.quickCodex.
- */
+/** Pure selection and link transforms for creating or linking Codex entries from a manuscript note. */
 
 import { nearestIndexOf } from "../lib/text-locate";
 import { scanWikilinks } from "../lib/wikilinks";

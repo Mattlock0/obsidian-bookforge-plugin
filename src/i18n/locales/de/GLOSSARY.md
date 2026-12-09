@@ -22,7 +22,6 @@ Machine-drafted catalog. Keep these terms consistent across all files in this fo
 | Home | Start | |
 | Home (phone tab) | Szenen | |
 | Plan | Planen | |
-| Write | Schreiben | |
 | Revise | Überarbeiten | |
 | Publish | Publizieren | "Veröffentlichen" was too long for the rail (15 chars) |
 | Codex | Codex | kept: "Kodex" reads as a code of conduct in German |
@@ -39,7 +38,6 @@ Machine-drafted catalog. Keep these terms consistent across all files in this fo
 | rail | Leiste | |
 | companion (sidebar companion) | Begleitansicht | verify that it reads well |
 | peek / Codex card | Codex-Karte | |
-| Focus mode / Typewriter mode | Fokusmodus / Schreibmaschinenmodus | |
 | Next up (note) | Als Nächstes | |
 
 ## Writing-craft terms

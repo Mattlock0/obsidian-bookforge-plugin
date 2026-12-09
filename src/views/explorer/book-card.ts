@@ -21,7 +21,6 @@ export interface BookCardContext {
   stats: ProjectStats;
   /** Every project (all drafts) — story-level data (cover, target, series) reads off the base draft. */
   projects: Project[];
-  showWordCounts: boolean;
   /** Story is archived → dimmed card + "Archived" badge (it still opens normally). */
   isArchived(project: Project): boolean;
   /** Drafts per story title (>1 → badge). */
@@ -105,23 +104,21 @@ export function renderBookCard(grid: HTMLElement, project: Project, ctx: BookCar
   const scenesText = scenes != null ? tp("common.scenes", scenes) : "";
   stat.setText(scenesText);
 
-  if (ctx.showWordCounts) {
-    // Target is story-level (base draft); the words are this draft's own.
-    const rawTarget = base.inkswell?.goals?.target;
-    const target = typeof rawTarget === "number" && rawTarget > 0 ? rawTarget : 0;
-    const bar = target ? body.createDiv({ cls: "inkswell-progress inkswell-card__bar" }) : null;
-    const fill = bar?.createDiv({ cls: "inkswell-progress__fill" });
-    void ctx.stats.projectWords(project).then((w) => {
-      const words = tp("common.words", w);
-      stat.setText(scenesText ? `${scenesText} · ${words}` : words);
-      if (bar && fill && target) {
-        const pct = Math.min(100, Math.round((w / target) * 100));
-        fill.style.width = `${pct}%`;
-        bar.toggleClass("is-done", pct >= 100);
-        bar.setAttribute("aria-label", tp("home.card.progress", target, { percent: pct }));
-      }
-    });
-  }
+  // Target is story-level (base draft); the words are this draft's own.
+  const rawTarget = base.inkswell?.goals?.target;
+  const target = typeof rawTarget === "number" && rawTarget > 0 ? rawTarget : 0;
+  const bar = target ? body.createDiv({ cls: "inkswell-progress inkswell-card__bar" }) : null;
+  const fill = bar?.createDiv({ cls: "inkswell-progress__fill" });
+  void ctx.stats.projectWords(project).then((w) => {
+    const words = tp("common.words", w);
+    stat.setText(scenesText ? `${scenesText} · ${words}` : words);
+    if (bar && fill && target) {
+      const pct = Math.min(100, Math.round((w / target) * 100));
+      fill.style.width = `${pct}%`;
+      bar.toggleClass("is-done", pct >= 100);
+      bar.setAttribute("aria-label", tp("home.card.progress", target, { percent: pct }));
+    }
+  });
 
   const edited = lastEdited(ctx.app, project);
   if (edited) body.createDiv({ cls: "inkswell-card__edited", text: t("home.card.edited", { time: relativeTime(edited) }) });

@@ -272,9 +272,6 @@ export const home: Catalog = {
   "scene.audit.ifRemovedPlaceholder": "删掉这个场景后，后面哪些场景会出问题？",
   "scene.audit.opening": "开头方式",
   "scene.audit.auto": "— 自动 —",
-  "scene.audit.arc": "人物弧光",
-  "scene.audit.arcInternal": "内在 / 缺陷",
-  "scene.audit.arcExternal": "外在 / 难题",
   "scene.audit.note": "修订笔记",
   "scene.audit.notePlaceholder": "这个场景在修订时需要什么…",
 
@@ -294,7 +291,6 @@ export const home: Catalog = {
   // --- Scenes → edit dialog and inspector (edit-scene-modal.ts, scene-inspector.ts)
   "scene.edit.heading": "编辑场景：{name}",
   "scene.openInTab": "在标签页中打开",
-  "scene.edit.openInWrite": "在写作中打开",
   "scene.inspector.label": "场景",
   "scene.inspector.empty": "打开一个场景以编辑其详情。",
   "scene.inspector.audit": "修订检查",

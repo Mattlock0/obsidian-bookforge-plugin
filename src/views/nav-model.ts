@@ -12,7 +12,6 @@ import { MessageKey, t } from "../i18n";
 export type InkswellMode =
   | "home"
   | "plan"
-  | "write"
   | "track"
   | "revise"
   | "publish"
@@ -118,11 +117,10 @@ export const DESTINATIONS: Destination[] = [
       { id: "overview", labelKey: "nav.tab.overview" },
       { id: "beats", labelKey: "nav.tab.beats", feature: "beats" },
       { id: "structure", labelKey: "nav.tab.structure" },
+      { id: "continuity", labelKey: "nav.tab.continuity" },
     ],
-    phone: { slot: "more", order: 5 },
-    phoneRedirect: true,
+    phone: { slot: "more", order: 5, labelKey: "nav.tab.continuity", subtab: "continuity" },
   }),
-  destination({ id: "write", labelKey: "nav.write", icon: "pencil", group: "pipeline", phone: { slot: "bar", order: 1 } }),
   destination({
     id: "revise",
     labelKey: "nav.revise",
@@ -211,6 +209,11 @@ export function phoneBarDestinations(): Destination[] {
   return DESTINATIONS.filter((d) => d.phone?.slot === "bar").sort(
     (a, b) => (a.phone?.order ?? 0) - (b.phone?.order ?? 0)
   );
+}
+
+/** Restore older workspaces and unknown destinations to Plan. */
+export function restoredDestination(mode: unknown): InkswellMode {
+  return DESTINATIONS.find((item) => item.id === mode)?.id ?? "plan";
 }
 
 /** More-sheet destinations in order: phone-usable rows first, then redirected ones. */

@@ -1,6 +1,6 @@
 /**
  * Shared panel-rendering helpers used across the plugin's various panels
- * (Explorer, Write, Outliner, Plan, Revisions, Stats, …). Kept tiny and
+ * (Explorer, Outliner, Plan, Revisions, Stats, …). Kept tiny and
  * Obsidian-light (DOM only, no plugin/store deps) so any panel can pull from
  * it without new coupling.
  */

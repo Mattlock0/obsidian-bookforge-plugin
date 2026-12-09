@@ -31,14 +31,13 @@ export interface SplitNote {
  * A leading fenced block only counts as frontmatter when its content parses as
  * a YAML MAPPING — Obsidian's own rule. Without that check, a novelist's
  * body-leading `---` scene divider was swallowed as "frontmatter": the opening
- * passage became invisible in the Write editor, unsearchable, and silently
+ * passage became unsearchable and silently
  * missing from compiled output. Prose, scalars, arrays, and invalid YAML
  * between the fences all fall through to "no frontmatter, all body" — matching
  * how Obsidian renders such notes (raw text).
  *
  * One definition for "peel the leading `---…---` block off a note and keep the
- * body" — shared by the Write editor (whose document IS the body, so offsets/line
- * numbers must line up), the Todos sweep, preflight, and cross-scene search. Both
+ * body" used by passage jumps, marker scans, preflight, and cross-scene search. Both
  * halves are returned so a write path can reattach the exact frontmatter bytes
  * after rewriting the body.
  */

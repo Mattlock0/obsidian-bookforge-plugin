@@ -11,7 +11,7 @@ import { FeatureId, featureEnabled } from "../features";
 import type { MessageKey } from "../i18n/locales/en";
 import type { InkswellMode } from "../views/nav-model";
 
-export type CompanionId = "codex" | "plan" | "scenes" | "track" | "todos";
+export type CompanionId = "codex" | "plan" | "scenes" | "track" | "todos" | "scene-info";
 
 export interface CompanionDef {
   id: CompanionId;
@@ -63,6 +63,14 @@ export const COMPANIONS: readonly CompanionDef[] = [
     side: "right",
     destination: "track",
     feature: "tracking",
+  },
+  {
+    id: "scene-info",
+    viewType: "inkswell-companion-scene-info",
+    labelKey: "companion.sceneInfo.name",
+    icon: "book-type",
+    side: "right",
+    destination: "plan",
   },
   {
     id: "todos",

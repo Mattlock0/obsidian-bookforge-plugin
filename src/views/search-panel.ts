@@ -2,7 +2,7 @@
  * Search destination: full-text search across scene prose (and the `synopsis`
  * field) for a chosen scope — the active draft, the whole story, the series, or
  * the whole vault — narrowed by metadata filters. Results group by scene; click
- * a body hit to jump to it in Write and flash it (synopsis hits open the scene
+ * a body hit to select it in the scene note (synopsis hits open the scene
  * without a flash, since the synopsis isn't in the editor document).
  *
  * Structurally a sibling of the revision-log panel (revisions/work-panel.ts): read each
@@ -22,6 +22,7 @@ import { baseDraftFor, groupIntoStories, representativeDrafts, storyOf } from ".
 import { groupIntoSeries, projectSeries } from "../series/series";
 import { SceneStatus, readSceneMeta, visibleStatuses } from "../scenes/scene-meta";
 import type { ListOverrides } from "../settings/overridable-lists";
+import { toLf } from "../lib/line-endings";
 import { splitFrontmatter, stripFrontmatter } from "../lib/frontmatter";
 import {
   SearchFilters,
@@ -32,18 +33,17 @@ import {
   sceneMatchesFilters,
 } from "../lib/scene-search";
 import { renderEmptyState } from "./panel-kit";
-import { SceneHighlight } from "./write-panel";
+import { SceneHighlight } from "../scenes/native-editor";
 import { FormModal } from "../lib/form-modal";
 import { openSceneOnModClick } from "../scenes/scene-actions";
 
 /** Host-provided coordination so the panel never reaches into other panels directly. */
 export interface SearchPanelCallbacks {
-  /** Open a scene in Write, optionally flashing a body hit. */
-  onOpenInWrite: (path: string, highlight?: SceneHighlight) => void;
+  /** Open the scene note, optionally selecting a prose hit. */
+  onOpenSceneNote: (path: string, highlight?: SceneHighlight) => void;
   /** Flush the open scene's unsaved editor text to disk before a replace. */
-  beforeReplace: () => Promise<void>;
+  beforeReplace: (paths: string[]) => Promise<void>;
   /** Notify that these scene paths were rewritten (so an open editor can reload). */
-  afterReplace: (changedPaths: string[]) => void;
   /** The writer's list overrides (status labels/visibility for the filter). */
   getListOverrides?: () => ListOverrides;
 }
@@ -64,7 +64,7 @@ const DEBOUNCE_MS = 200;
 const CHUNK = 25;
 
 interface HitRow extends SearchMatch {
-  /** The exact matched literal, handed to Write as the re-locate anchor. */
+  /** The matched text used to relocate the passage after edits. */
   text: string;
 }
 
@@ -467,7 +467,7 @@ export class SearchPanel {
   private async readBody(file: TFile): Promise<string> {
     const cached = this.bodyCache.get(file.path);
     if (cached && cached.mtime === file.stat.mtime) return cached.body;
-    const body = stripFrontmatter(await this.app.vault.cachedRead(file));
+    const body = toLf(stripFrontmatter(await this.app.vault.cachedRead(file)));
     this.bodyCache.set(file.path, { mtime: file.stat.mtime, body });
     return body;
   }
@@ -509,7 +509,7 @@ export class SearchPanel {
       if (g.inactive) {
         header.createSpan({ cls: "inkswell-search__badge", text: t("search.result.archived") });
       }
-      header.onclick = () => this.cb.onOpenInWrite(g.path);
+      header.onclick = () => this.cb.onOpenSceneNote(g.path);
       openSceneOnModClick(header, this.app, g.path);
 
       for (const m of g.matches) {
@@ -525,10 +525,10 @@ export class SearchPanel {
         row.createSpan({ cls: "inkswell-search__text", text: m.excerpt });
         row.onclick = () => {
           if (m.target === "synopsis") {
-            this.cb.onOpenInWrite(g.path);
+            this.cb.onOpenSceneNote(g.path);
             new Notice(t("search.result.synopsisNotice"));
           } else {
-            this.cb.onOpenInWrite(g.path, { from: m.from, to: m.to, verify: m.text });
+            this.cb.onOpenSceneNote(g.path, { from: m.from, to: m.to, verify: m.text });
           }
         };
         openSceneOnModClick(row, this.app, g.path);
@@ -594,7 +594,13 @@ export class SearchPanel {
     const targets = this.results.filter((g) => g.matches.some((m) => m.target === "body"));
 
     // Flush the open scene's unsaved text so replace re-reads the latest content.
-    await this.cb.beforeReplace();
+    try {
+      await this.cb.beforeReplace(targets.map(({ path }) => path));
+    } catch (error) {
+      console.error("[Inkswell] Could not save open scenes before replacing", error);
+      new Notice(t("search.replace.saveFailed"));
+      return;
+    }
 
     let replaced = 0;
     const changedPaths: string[] = [];
@@ -614,12 +620,18 @@ export class SearchPanel {
       }
       try {
         let count = 0;
+        let changed = false;
         await this.app.vault.process(file, (cur) => {
           const { frontmatter, body } = splitFrontmatter(cur);
+          if (toLf(body) !== cached.body) {
+            changed = true;
+            return cur;
+          }
           const res = replaceMatches(body, opts, replacement);
           count = res.count;
           return frontmatter + res.text;
         });
+        if (changed) skipped.push(`${g.title} (changed since scan)`);
         if (count > 0) {
           replaced += count;
           changedPaths.push(g.path);
@@ -630,9 +642,6 @@ export class SearchPanel {
         failed.push(g.title);
       }
     }
-
-    // Let an open editor bound to a changed scene reload from disk.
-    this.cb.afterReplace(changedPaths);
 
     const parts = [tp("search.replace.done", changedPaths.length, { replaced })];
     if (skipped.length) parts.push(t("search.replace.skipped", { count: skipped.length }));

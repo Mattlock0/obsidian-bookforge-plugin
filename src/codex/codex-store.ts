@@ -19,7 +19,6 @@ import {
   scopeContextForProject,
 } from "./codex-scope";
 import { starterCodexTemplate, codexTemplatesReadme } from "./codex-template";
-import { SCENE_TEMPLATE_BASENAME, starterSceneTemplate } from "../scenes/scene-template";
 import { applyTemplateVars } from "../lib/template";
 import { baseDraftFor, representativeDrafts } from "../projects/stories";
 import { Project } from "../projects/types";
@@ -379,7 +378,7 @@ export function resolveEntityImage(
 
 /**
  * The ONE "new entry for the active project" pipeline, shared by the Codex
- * panel's New button and Quick Codex in the Write editor: the entry inherits
+ * panel's New button and the native editor's quick Codex command: the entry inherits
  * the active project's scope (its series, else the book itself; global with no
  * project), lands in the STORY's codex folder (base draft — never inside a
  * `Drafts/<name>/` copy, which would strand it when that draft is deleted), and
@@ -501,7 +500,6 @@ export async function generateCodexTemplates(
     if (resolveCodexTemplate(app, settings, cat)) continue; // this type already has a template
     await write(cat.label, starterCodexTemplate(cat));
   }
-  await write(SCENE_TEMPLATE_BASENAME, starterSceneTemplate());
   await write("_Inkswell Templates", codexTemplatesReadme(categories));
   return created;
 }

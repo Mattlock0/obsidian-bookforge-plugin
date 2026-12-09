@@ -8,6 +8,9 @@
  */
 
 import { App, TFile } from "obsidian";
+import { continuitySceneRef, continuityStreams, editContinuity, remapContinuityScenes } from "../continuity/model";
+import type { ContinuityEdit, ContinuityStream } from "../continuity/model";
+import { sceneFolderPath, sceneNotePath } from "./scene-paths";
 import { asRecord } from "../lib/frontmatter";
 import { resolveCompileValue } from "../compile/config";
 import type { CompileConfig, OutputFormat } from "../compile/types";
@@ -142,6 +145,26 @@ export async function renameSceneInIndex(
   oldTitle: string,
   newTitle: string
 ): Promise<void> {
+  await replaceSceneTitle(app, indexFile, oldTitle, newTitle, true);
+}
+
+/** Replace a missing scene in the index while preserving continuity history at each file path. */
+export async function relinkSceneInIndex(
+  app: App,
+  indexFile: TFile,
+  oldTitle: string,
+  newTitle: string
+): Promise<void> {
+  await replaceSceneTitle(app, indexFile, oldTitle, newTitle, false);
+}
+
+async function replaceSceneTitle(
+  app: App,
+  indexFile: TFile,
+  oldTitle: string,
+  newTitle: string,
+  followRenamedFile: boolean
+): Promise<void> {
   await app.fileManager.processFrontMatter(indexFile, (fm: Record<string, unknown>) => {
     const draft = currentDraft(fm, indexFile);
     if (draft && draft.format === "scenes") {
@@ -159,8 +182,57 @@ export async function renameSceneInIndex(
     const chapters = Array.isArray(inkswell["chapters"]) ? (inkswell["chapters"] as StructureGroup[]) : undefined;
     const anchors = renameSceneInChapters(chapters, oldTitle, newTitle);
     if (anchors) inkswell["chapters"] = anchors;
-    if (next || anchors) fm["inkswell"] = inkswell;
+    if (followRenamedFile && draft?.format === "scenes" && inkswell["continuity"] !== undefined) {
+      const paths = new Map([
+        [
+          continuitySceneRef(indexFile.path, continuityPath(indexFile, draft.sceneFolder, oldTitle)),
+          continuitySceneRef(indexFile.path, continuityPath(indexFile, draft.sceneFolder, newTitle)),
+        ],
+      ]);
+      writeContinuity(fm, inkswell, remapContinuityScenes(continuityStreams(inkswell["continuity"]), paths));
+    } else if (next || anchors) fm["inkswell"] = inkswell;
   });
+}
+
+/** Validate manuscript membership from current frontmatter and write one keyed change. */
+export async function updateContinuity(app: App, indexFile: TFile, edit: ContinuityEdit): Promise<boolean> {
+  let changed = false;
+  await app.fileManager.processFrontMatter(indexFile, (fm: Record<string, unknown>) => {
+    const draft = currentDraft(fm, indexFile);
+    if (!draft) return;
+    const candidates = draft.format === "single" ? [indexFile.path] :
+      draft.scenes.map((scene) => continuityPath(indexFile, draft.sceneFolder, scene.title));
+    const active = new Set(candidates
+      .filter((path) => app.vault.getAbstractFileByPath(path) instanceof TFile)
+      .map((path) => continuitySceneRef(indexFile.path, path)));
+    const inkswell = { ...asRecord(fm["inkswell"]) };
+    const next = editContinuity(continuityStreams(inkswell["continuity"]), edit, active);
+    if (!next) return;
+    writeContinuity(fm, inkswell, next);
+    changed = true;
+  });
+  return changed;
+}
+
+/** Rebind the copied history to the scene files belonging to the new draft. */
+export async function rebindCopiedContinuity(
+  app: App, indexFile: TFile, paths: ReadonlyMap<string, string>
+): Promise<void> {
+  if (![...paths].some(([from, to]) => from !== to)) return;
+  await updateInkswellKey(app, indexFile, "continuity", (raw) =>
+    raw === undefined ? undefined : remapContinuityScenes(continuityStreams(raw), paths)
+  );
+}
+
+function continuityPath(indexFile: TFile, sceneFolder: string, title: string): string {
+  return sceneNotePath(sceneFolderPath(indexFile, sceneFolder), title);
+}
+
+function writeContinuity(fm: Record<string, unknown>, inkswell: Record<string, unknown>, streams: ContinuityStream[]): void {
+  if (streams.length) inkswell["continuity"] = streams;
+  else delete inkswell["continuity"];
+  if (Object.keys(inkswell).length) fm["inkswell"] = inkswell;
+  else delete fm["inkswell"];
 }
 
 /**
@@ -304,7 +376,7 @@ export async function updateCompile(
   });
 }
 
-/** Set or clear the Write panel's "Next up" breadcrumb (a scalar leaf). */
+/** Set or clear the Plan companion's "Next up" note. */
 export async function updateNextUp(app: App, indexFile: TFile, text: string): Promise<void> {
   const next = text.trim();
   await updateInkswellKey(app, indexFile, "nextUp", () => next || undefined);
@@ -434,23 +506,6 @@ export async function updateStyleEntries(
     const entries = asArray<StyleEntry>(asRecord(raw)["entries"]);
     const next = transform(entries);
     return next.length === 0 ? undefined : { entries: next };
-  });
-}
-
-/**
- * Transform the tracked-arc character list against its CURRENT stored state.
- * The stored form is wikilinks; callers work in plain names — parse/serialize
- * are injected so this module stays free of codex imports.
- */
-export async function updateArcTracked(
-  app: App,
-  indexFile: TFile,
-  transform: (currentNames: string[]) => string[],
-  codec: { parse: (raw: unknown) => string[]; serialize: (names: string[]) => string[] }
-): Promise<void> {
-  await updateInkswellKey(app, indexFile, "arcTracked", (raw) => {
-    const next = transform(codec.parse(raw));
-    return next.length === 0 ? undefined : codec.serialize(next);
   });
 }
 

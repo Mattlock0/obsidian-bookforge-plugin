@@ -1,5 +1,6 @@
 /** English UI strings — Revise destination: revision log, audit, checklists, to-dos (src/revisions). See ./index.ts for the rules. */
 export const revise = {
+  "revision.row.jump": "Go to passage",
   // --- Revise → Audit ---------------------------------------------------------
   "audit.noProjects": "No multi-scene projects.",
   "audit.summary.story": "Story {done}/{total}",
@@ -11,7 +12,6 @@ export const revise = {
   "audit.section.prose": "Prose-level ({done}/{total})",
   "audit.section.scenes": "Scenes ({done}/{total} complete)",
   "audit.section.openings": "Scene openings",
-  "audit.section.arc": "Character arcs",
   "audit.section.roster": "Side-character roster",
   "audit.section.style": "Style sheet",
   "audit.notePlaceholder": "Add a note…",
@@ -27,19 +27,6 @@ export const revise = {
   "audit.openings.none": "No scenes to analyze.",
   "audit.openings.variety": "Good variety — no runs of repeated openings.",
   "audit.openings.run": "{count} scenes in a row open with {type} (scenes {from}–{to}).",
-  "audit.arc.track": "+ track character",
-  "audit.arc.empty":
-    "Track a character to chart their arc. Record per-scene internal/external state in the Scene Inspector (link the character to the scene first).",
-  "audit.arc.noData": "No data",
-  "audit.arc.transforms.one": "Transforms · {count} scene",
-  "audit.arc.transforms.other": "Transforms · {count} scenes",
-  "audit.arc.flat.one": "Flat · {count} scene",
-  "audit.arc.flat.other": "Flat · {count} scenes",
-  "audit.arc.cellNoData": "{title} — no data",
-  "audit.arc.flatStretch": "Flat stretch ({count} scenes): {list}",
-  "audit.arc.internal": "Internal: {text}",
-  "audit.arc.external": "External: {text}",
-  "audit.arc.saveFailed": "Couldn't save the tracked characters.",
   "audit.roster.empty": "No Codex characters yet. Add characters in the Codex to build a roster.",
   "audit.roster.intro":
     "Each side character should serve a function, have a goal + flaw, and a memorable trait. Edit fields in the Codex.",
@@ -61,8 +48,8 @@ export const revise = {
   "audit.style.needEntry": "Add at least one style entry first.",
   "audit.style.scanning": "Scanning…",
   "audit.style.none": "No style deviations found.",
-  "audit.style.open": "Open “{title}” in Write",
-  "audit.style.goLine": "Go to line {line} in Write",
+  "audit.style.open": "Open “{title}” in its scene note",
+  "audit.style.goLine": "Go to line {line} in its scene note",
   "audit.style.saveFailed": "Couldn't save the style sheet.",
   "audit.style.group": "{title} ({count})",
 
@@ -161,7 +148,7 @@ export const revise = {
   "audit.styleKind.format": "Format",
 
   // --- Revision decisions: types (src/revisions/types.ts) -------------------
-  "revision.type.continuity": "Continuity",
+  "revision.type.continuity": "Consistency",
   "revision.type.plotHole": "Plot hole",
   "revision.type.rewrite": "Rewrite",
   "revision.type.character": "Character",
@@ -213,11 +200,11 @@ export const revise = {
   // --- Revise → Revision log panel (src/revisions/work-panel.ts) ------------
   "revise.work.noProjects": "No projects found.",
   "revise.work.intro":
-    "Everything left to revise — inline markers ({todo}, {research}, …) and logged decisions, grouped by scene. Click a marker to jump to it in Write; tick a decision once you've applied it.",
+    "Everything left to revise — inline markers ({todo}, {research}, …) and logged decisions, grouped by scene. Click a marker to jump to it in its scene note; tick a decision once you've applied it.",
   "revise.work.chip": "{label} ({count})",
   "revise.work.empty": "Nothing to revise yet. Drop a {todo} marker while drafting, or log a decision to act on later.",
   "revise.work.noMatch": "Nothing matches this filter.",
-  "revise.work.openInWrite": 'Open "{title}" in Write',
+  "revise.work.openSceneNote": 'Open "{title}" in a tab',
 
   // --- Customize → Revision checklists ---------------------------------------
   "customize.revision.defaults": "Story {story} · Chapter {chapter} · Scene {scene} · Prose {prose} (defaults)",

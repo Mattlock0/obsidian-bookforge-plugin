@@ -13,7 +13,6 @@ export const revise: Catalog = {
   "audit.section.prose": "文字层面（{done}/{total}）",
   "audit.section.scenes": "场景（已完成 {done}/{total}）",
   "audit.section.openings": "场景开头",
-  "audit.section.arc": "人物弧光",
   "audit.section.roster": "配角名册",
   "audit.section.style": "体例表",
   "audit.notePlaceholder": "添加备注…",
@@ -29,19 +28,6 @@ export const revise: Catalog = {
   "audit.openings.none": "没有可分析的场景。",
   "audit.openings.variety": "开头方式丰富，没有连续重复的情况。",
   "audit.openings.run": "连续 {count} 个场景以{type}开头（场景 {from}–{to}）。",
-  "audit.arc.track": "+ 追踪人物",
-  "audit.arc.empty":
-    "追踪一个人物以绘制其弧光。在场景检查器中记录每个场景的内在/外在状态（先把人物关联到场景）。",
-  "audit.arc.noData": "无数据",
-  "audit.arc.transforms.one": "有转变 · {count} 个场景",
-  "audit.arc.transforms.other": "有转变 · {count} 个场景",
-  "audit.arc.flat.one": "无变化 · {count} 个场景",
-  "audit.arc.flat.other": "无变化 · {count} 个场景",
-  "audit.arc.cellNoData": "{title}：无数据",
-  "audit.arc.flatStretch": "停滞段落（{count} 个场景）：{list}",
-  "audit.arc.internal": "内在：{text}",
-  "audit.arc.external": "外在：{text}",
-  "audit.arc.saveFailed": "无法保存追踪的人物。",
   "audit.roster.empty": "设定集中还没有人物。在设定集中添加人物即可建立名册。",
   "audit.roster.intro":
     "每个配角都应有其功能、目标与缺陷，以及一个记忆点。可在设定集中编辑这些字段。",
@@ -63,8 +49,6 @@ export const revise: Catalog = {
   "audit.style.needEntry": "请先添加至少一条体例。",
   "audit.style.scanning": "正在扫描…",
   "audit.style.none": "没有发现不符合体例之处。",
-  "audit.style.open": "在写作中打开“{title}”",
-  "audit.style.goLine": "在写作中跳转到第 {line} 行",
   "audit.style.saveFailed": "无法保存体例表。",
   "audit.style.group": "{title}（{count}）",
 
@@ -163,7 +147,7 @@ export const revise: Catalog = {
   "audit.styleKind.format": "格式",
 
   // --- Revision decisions: types (src/revisions/types.ts) -------------------
-  "revision.type.continuity": "连贯性",
+  "revision.type.continuity": "???",
   "revision.type.plotHole": "情节漏洞",
   "revision.type.rewrite": "重写",
   "revision.type.character": "人物",
@@ -214,12 +198,9 @@ export const revise: Catalog = {
 
   // --- Revise → Revision log panel (src/revisions/work-panel.ts) ------------
   "revise.work.noProjects": "未找到项目。",
-  "revise.work.intro":
-    "所有待修订的内容：行内标记（{todo}、{research} 等）和已记录的决定，按场景分组。点击标记可在写作中跳转到它所在的位置；落实某个决定后勾选它。",
   "revise.work.chip": "{label}（{count}）",
   "revise.work.empty": "还没有需要修订的内容。起草时放一个 {todo} 标记，或记录一个之后要处理的决定。",
   "revise.work.noMatch": "没有符合此筛选条件的内容。",
-  "revise.work.openInWrite": "在写作中打开“{title}”",
 
   // --- Customize → Revision checklists ---------------------------------------
   "customize.revision.defaults": "故事 {story} · 章节 {chapter} · 场景 {scene} · 文字 {prose}（默认）",

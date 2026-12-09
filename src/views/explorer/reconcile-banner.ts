@@ -18,7 +18,7 @@ import { t, tp } from "../../i18n";
 import { tryFileOp } from "../../lib/notify";
 import {
   removeSceneFromIndex,
-  renameSceneInIndex,
+  relinkSceneInIndex,
   updateDraftFields,
   updateScenes,
 } from "../../projects/index-writer";
@@ -123,7 +123,7 @@ export class ReconcileBanner {
     // the notify batch also names the newly-resolved path (which we can't
     // compute here) — a partial mark never covers and would only linger.
     await tryFileOp(
-      () => renameSceneInIndex(this.app, file, oldTitle, newBasename),
+      () => relinkSceneInIndex(this.app, file, oldTitle, newBasename),
       t("home.reconcile.relinkFailed")
     );
   }

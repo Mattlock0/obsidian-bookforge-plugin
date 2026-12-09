@@ -272,9 +272,6 @@ export const home: Catalog = {
   "scene.audit.ifRemovedPlaceholder": "Welche späteren Szenen funktionieren nicht mehr, wenn diese wegfällt?",
   "scene.audit.opening": "Einstieg",
   "scene.audit.auto": "– automatisch –",
-  "scene.audit.arc": "Figurenbogen",
-  "scene.audit.arcInternal": "innerlich / Schwäche",
-  "scene.audit.arcExternal": "äußerlich / Problem",
   "scene.audit.note": "Überarbeitungsnotiz",
   "scene.audit.notePlaceholder": "Was diese Szene in der Überarbeitung braucht …",
 
@@ -294,7 +291,6 @@ export const home: Catalog = {
   // --- Scenes → edit dialog and inspector (edit-scene-modal.ts, scene-inspector.ts)
   "scene.edit.heading": "Szene bearbeiten – {name}",
   "scene.openInTab": "In Tab öffnen",
-  "scene.edit.openInWrite": "In Schreiben öffnen",
   "scene.inspector.label": "Szene",
   "scene.inspector.empty": "Öffne eine Szene, um ihre Details zu bearbeiten.",
   "scene.inspector.audit": "Überarbeitungsprüfung",

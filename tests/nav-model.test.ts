@@ -7,25 +7,31 @@ import {
   phoneBarDestinations,
   phoneMoreDestinations,
   phoneTabForMode,
+  restoredDestination,
 } from "../src/views/nav-model";
 
 describe("nav model", () => {
-  it("keeps the phone bar slots in order: Write, Scenes(Home), Codex", () => {
+  it("restores Write and older workspaces to the full Plan view", () => {
+    expect(restoredDestination("write")).toBe("plan");
+    expect(restoredDestination(undefined)).toBe("plan");
+    expect(restoredDestination("revise")).toBe("revise");
+  });
+  it("keeps the phone bar slots in order: Scenes (Home), Codex", () => {
     const bar = phoneBarDestinations();
-    expect(bar.map((d) => d.id)).toEqual(["write", "home", "codex"]);
-    expect(bar[1].phone?.label).toBe("Scenes");
+    expect(bar.map((d) => d.id)).toEqual(["home", "codex"]);
+    expect(bar[0].phone?.label).toBe("Scenes");
   });
 
   it("splits the More sheet into usable rows then redirected ones", () => {
     const { usable, redirected } = phoneMoreDestinations();
-    expect(usable.map((d) => d.id)).toEqual(["track", "revise", "help", "search"]);
-    expect(redirected.map((d) => d.id)).toEqual(["plan", "publish", "customize"]);
+    expect(usable.map((d) => d.id)).toEqual(["track", "revise", "help", "search", "plan"]);
+    expect(redirected.map((d) => d.id)).toEqual(["publish", "customize"]);
     // Revise's sheet row jumps straight to the phone-usable Todos slice.
     expect(usable.find((d) => d.id === "revise")?.phone?.subtab).toBe("todos");
+    expect(usable.find((d) => d.id === "plan")?.phone?.subtab).toBe("continuity");
   });
 
   it("highlights the owning bar tab, falling back to More", () => {
-    expect(phoneTabForMode("write")).toBe("write");
     expect(phoneTabForMode("home")).toBe("home");
     expect(phoneTabForMode("codex")).toBe("codex");
     expect(phoneTabForMode("track")).toBe("more");
@@ -33,7 +39,7 @@ describe("nav model", () => {
   });
 
   it("derives the redirect set from destination flags", () => {
-    expect([...PHONE_REDIRECTED].sort()).toEqual(["customize", "plan", "publish"]);
+    expect([...PHONE_REDIRECTED].sort()).toEqual(["customize", "publish"]);
   });
 
   it("gates the whole Track destination on the tracking feature; everything else is core", () => {
@@ -72,9 +78,9 @@ describe("nav model", () => {
     expect(runs).toEqual(RAIL_GROUP_ORDER);
   });
 
-  it("gives Plan three sub-tabs: Overview, Beats, Structure", () => {
+  it("includes Continuity in Plan alongside Overview, Beats and Structure", () => {
     const plan = DESTINATIONS.find((d) => d.id === "plan");
-    expect(plan?.subtabs?.map((s) => s.id)).toEqual(["overview", "beats", "structure"]);
+    expect(plan?.subtabs?.map((s) => s.id)).toEqual(["overview", "beats", "structure", "continuity"]);
   });
 
   it("tags optional sub-tabs with their feature id and leaves core ones untagged", () => {
@@ -103,7 +109,7 @@ describe("nav model", () => {
   it("groups the rail: Home / pipeline / insight / tools", () => {
     const byGroup = (g: string) => DESTINATIONS.filter((d) => d.group === g).map((d) => d.id);
     expect(byGroup("hub")).toEqual(["home"]);
-    expect(byGroup("pipeline")).toEqual(["plan", "write", "revise", "publish"]);
+    expect(byGroup("pipeline")).toEqual(["plan", "revise", "publish"]);
     expect(byGroup("insight")).toEqual(["codex", "track"]);
     expect(byGroup("tools")).toEqual(["search", "customize", "help"]);
   });

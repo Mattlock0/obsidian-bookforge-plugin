@@ -60,7 +60,7 @@ export class ExplorerPanel {
   private store: ProjectStore;
   private stats: ProjectStats;
   /** Called when a scene row is clicked — selects it (the host drives the Inspector). */
-  private onSelectScene: (file: TFile) => void;
+  private onSelectScene: (file: TFile, project: Project) => void;
 
   private container: HTMLElement | null = null;
   /** Path of the currently selected/active scene, for the row highlight. */
@@ -78,7 +78,7 @@ export class ExplorerPanel {
     plugin: InkswellPlugin,
     store: ProjectStore,
     stats: ProjectStats,
-    onSelectScene: (file: TFile) => void
+    onSelectScene: (file: TFile, project: Project) => void
   ) {
     this.app = app;
     this.plugin = plugin;
@@ -368,7 +368,6 @@ export class ExplorerPanel {
       app: this.app,
       stats: this.stats,
       projects,
-      showWordCounts: this.plugin.settings.showWordCounts,
       isArchived: (p) => archived.has(p.draft.title),
       draftCount: (title) => this.storyCounts.get(title) ?? 1,
       menu: (p) => this.seriesMenu.projectMenu(p),
@@ -379,7 +378,6 @@ export class ExplorerPanel {
   /** Shelf header counts + target progress (targets are story-level → base drafts). */
   private async renderShelfMeta(el: HTMLElement, books: Project[]): Promise<void> {
     el.setText(shelfMetaText(books.map(() => ({ words: 0 })), false));
-    if (!this.plugin.settings.showWordCounts) return;
     const all = this.store.getProjects();
     const rows: ShelfBook[] = [];
     for (const book of books) {
@@ -429,11 +427,9 @@ export class ExplorerPanel {
       badge.setAttribute("aria-label", t("home.project.draftsHint"));
     }
     const count = right.createSpan({ cls: "inkswell-project__count" });
-    if (this.plugin.settings.showWordCounts) {
-      void this.stats.projectWords(project).then((w) => {
-        count.setText(tp("common.words", w));
-      });
-    }
+    void this.stats.projectWords(project).then((w) => {
+      count.setText(tp("common.words", w));
+    });
     if (isMultiScene(project.draft)) {
       const add = right.createEl("button", {
         cls: "inkswell-project__addscene",
@@ -443,7 +439,7 @@ export class ExplorerPanel {
       add.onclick = (e) => {
         e.stopPropagation();
         promptNewScene(this.app, this.store, this.plugin.settings, project, {
-          onCreated: (file) => this.onSelectScene(file),
+          onCreated: (file) => this.onSelectScene(file, project),
         });
       };
     }

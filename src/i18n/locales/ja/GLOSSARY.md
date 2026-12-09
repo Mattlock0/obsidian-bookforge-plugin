@@ -8,7 +8,6 @@ Machine-drafted catalog. These are the terms used throughout `locales/ja/`. If y
 |---|---|---|
 | Home | ホーム | Phone tab bar shows シーン (`nav.home.phone`) |
 | Plan | 構想 | Not プラン/プロット: 構想 = planning a work |
-| Write | 執筆 | "Open in Write" → 執筆画面で開く |
 | Revise | 推敲 | |
 | Publish | 出版 | |
 | Codex | 設定集 | The destination/panel. Companion name too |
@@ -35,7 +34,6 @@ Machine-drafted catalog. These are the terms used throughout `locales/ja/`. If y
 | Launch | 発売 |
 | Scene stream / Stream | シーンストリーム / ストリーム |
 | Focus (mode) | 集中（集中モード） |
-| Typewriter mode | タイプライターモード |
 | Side panel | サイドパネル |
 | Scene list | シーン一覧 |
 | Rail | レール |

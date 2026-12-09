@@ -21,7 +21,7 @@ import { attachRowMenu } from "../lib/row-menu";
 import { ActiveProject, resolveActive } from "../projects/active-project";
 import { ProjectStore } from "../projects/project-store";
 import { Project, isMultiScene } from "../projects/types";
-import { addSceneMenuItems, confirmDelete, openSceneOnModClick, promptText } from "../scenes/scene-actions";
+import { addSceneMenuItems, confirmDelete, sceneNoteLink, promptText } from "../scenes/scene-actions";
 import { readSceneMeta } from "../scenes/scene-meta";
 import { renderEmptyState, renderEmptyStateAction } from "../views/panel-kit";
 import { applyOutline } from "../outliner/apply-outline";
@@ -287,13 +287,9 @@ export class OutlinePanel {
   private renderScene(parent: HTMLElement, scene: SceneRef, chapterId: string | null): void {
     const row = parent.createDiv({ cls: "inkswell-outline__row is-scene" });
     this.grip(row);
-    const name = row.createSpan({ cls: "inkswell-outline__name inkswell-outline__scene", text: scene.title });
-    if (scene.path) {
-      name.addClass("is-link");
-      // Open the scene in the Write editor (not a plain note tab).
-      name.onclick = () => this.plugin.openSceneInWrite(scene.path!);
-      openSceneOnModClick(name, this.app, scene.path);
-    }
+    const nameClass = "inkswell-outline__name inkswell-outline__scene";
+    if (scene.path) sceneNoteLink(row, this.app, scene.path, scene.title, nameClass + " is-link");
+    else row.createSpan({ cls: nameClass, text: scene.title });
     this.draggable(row, "scene", scene.title);
     // Scene row accepts scene-reorder — placed above or below this one (by drop
     // position), into the same chapter.

@@ -1,14 +1,4 @@
-/**
- * Shared row renderers for revision work — the ONE place a to-do marker row or
- * a decision row is built. Consumed by the merged Revise → Revision log panel and the
- * Write → Revision sidebar, so the two surfaces can't drift apart.
- *
- * Marker rows are jump-only (resolve one by editing the prose in Write).
- * Decision rows are interactive: checkbox = applied/reopen, click text = edit
- * in the modal, row menu = Edit…/Delete. Persistence is an injected callback —
- * the hosting surface decides how a write is followed up (e.g. the Revise
- * panel marks it as a self-write for the host's soft-refresh path).
- */
+/** Shared revision log and companion rows for markers and decisions. */
 
 import { App, Menu } from "obsidian";
 import { MessageKey, t } from "../i18n";
@@ -27,8 +17,8 @@ const PRIORITY_LABEL: Record<RevisionPriority, MessageKey> = {
   high: "revision.priority.high",
 };
 
-/** Jump into the Write editor at a marker's body offsets. */
-export type MarkerJump = (path: string, from: number, to: number) => void;
+/** Jump to a passage within a scene body. */
+export type MarkerJump = (path: string, from: number, to: number, verify?: string) => void;
 
 export interface DecisionRowContext {
   app: App;
@@ -76,7 +66,8 @@ export function renderDecisionRow(
   parent: HTMLElement,
   project: Project,
   d: RevisionDecision,
-  ctx: DecisionRowContext
+  ctx: DecisionRowContext,
+  jumpToPassage?: () => void
 ): void {
   const row = parent.createDiv({ cls: "inkswell-revision__row" });
   if (d.status === "applied") row.addClass("is-applied");
@@ -111,6 +102,10 @@ export function renderDecisionRow(
     });
   }
 
+  if (jumpToPassage) {
+    const jump = row.createEl("button", { text: t("revision.row.jump") });
+    jump.onclick = jumpToPassage;
+  }
   attachRowMenu(row, row, () => {
     const menu = new Menu();
     menu.addItem((i) => i.setTitle(t("revision.row.menuEdit")).setIcon("pencil").onClick(openEdit));
@@ -135,6 +130,12 @@ export function renderRevisionGroupItems(
   ctx: DecisionRowContext,
   onJump: MarkerJump
 ): void {
-  for (const d of g.decisions) renderDecisionRow(box, project, d, ctx);
+  const path = g.path;
+  for (const decision of g.decisions) {
+    renderDecisionRow(box, project, decision, ctx, path ? () => {
+      const passage = decision.passage;
+      onJump(path, passage?.from ?? 0, passage?.to ?? 0, passage?.verify);
+    } : undefined);
+  }
   if (g.path) for (const hit of g.todos) renderMarkerRow(box, g.path, hit, onJump, ctx.markers);
 }

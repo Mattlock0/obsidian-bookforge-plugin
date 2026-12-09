@@ -11,7 +11,7 @@
  * proved fragile in pandoc 3.10. EPUB/HTML targets keep the raw HTML (it
  * renders natively there), so the step is a no-op for them.
  *
- * Block rules mirror the Write editor's scanner (lib/markdown-syntax.ts): an
+ * Block rules preserve ordinary Markdown paragraphs: an
  * aligned opening `p`/`div`/`center` tag at the (whitespace-led) start of a line
  * opens a block; the block ends at the matching close tag or at a blank line.
  */

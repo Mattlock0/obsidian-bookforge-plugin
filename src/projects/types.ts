@@ -8,6 +8,7 @@
  */
 
 import type { CompileConfig } from "../compile/types";
+import type { ContinuityStream } from "../continuity/model";
 import type { BeatSheet } from "../outliner/beat-templates";
 import type { Plotline } from "../outliner/plotgrid";
 import type { StructureGroup } from "../outliner/structure";
@@ -113,13 +114,12 @@ export interface SeriesInfo {
 }
 
 export interface InkswellProjectData {
+  continuity?: ContinuityStream[];
   compile?: CompileConfig;
   goals?: ProjectGoals;
   revisions?: RevisionDecision[];
   /** Story- and Prose-level revision checklists (Revise → Audit). */
   revisionChecklist?: RevisionChecklistData;
-  /** Characters whose arc is tracked in the Audit grid, stored as wikilinks (rename-safe). */
-  arcTracked?: string[];
   /** Style sheet (preferred spellings/terms) for the consistency scan. */
   styleSheet?: StyleSheetData;
   /** Self-publishing checklist, metadata, launch plan & trackers. */
@@ -136,7 +136,7 @@ export interface InkswellProjectData {
   overview?: ProjectOverview;
   /** ISO 8601 timestamp stamped when this draft was created (own ctime is unreliable). Absent = pre-existing/unknown. */
   draftCreated?: string;
-  /** Write panel "Next up" breadcrumb — a note to the next session. Per draft; lives here (not data.json) so it syncs between devices. */
+  /** Plan companion "Next up" — a note to the next session. Per draft; lives here (not data.json) so it syncs between devices. */
   nextUp?: string;
   /**
    * Out of sight: hidden from Home and the project picker. Nothing else changes —

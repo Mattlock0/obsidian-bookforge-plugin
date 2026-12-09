@@ -55,6 +55,18 @@ describe("ProjectStore", () => {
     expect(projects.map((p) => p.vaultPath)).toEqual(["Books/Alpha/Alpha.md", "Solo.md"]);
   });
 
+  it("resolves shared scenes to the newest draft by creation time", async () => {
+    const index = (created: string) =>
+      `---\nlongform:\n  format: scenes\n  title: Alpha Book\n  sceneFolder: Scenes\n  scenes: [First]\ninkswell:\n  draftCreated: "${created}"\n---\n`;
+    await app.vault.create("Books/Alpha/Z newest.md", index("2026-03-01T00:00:00.000Z"));
+    await app.vault.create("Books/Alpha/A older.md", index("2026-01-01T00:00:00.000Z"));
+    await flushAsync();
+    await app.vault.modify(app.file("Books/Alpha/A older.md"), index("2026-01-01T00:00:00.000Z") + "Edited.");
+    await flushAsync();
+    expect(store.findSceneByPath("Books/Alpha/Scenes/First.md")?.project.vaultPath)
+      .toBe("Books/Alpha/Z newest.md");
+  });
+
   it("re-parses the nested scenes array with correct indents and resolved paths", () => {
     const alpha = store.getProject("Books/Alpha/Alpha.md");
     expect(alpha?.draft.format).toBe("scenes");
