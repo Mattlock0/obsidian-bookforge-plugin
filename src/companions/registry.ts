@@ -68,7 +68,7 @@ export const COMPANIONS: readonly CompanionDef[] = [
     id: "scene-info",
     viewType: "inkswell-companion-scene-info",
     labelKey: "companion.sceneInfo.name",
-    icon: "info",
+    icon: "book-type",
     side: "right",
     destination: "plan",
   },

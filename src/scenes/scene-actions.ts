@@ -123,8 +123,10 @@ export function confirmDestructive(app: App, message: string, cta: string): Prom
   return new Promise((resolve) => new ConfirmModal(app, message, resolve, cta).open());
 }
 
-/** A scene note link with Obsidian's link target and a tab-opening click. */
-export function sceneNoteLink(parent: HTMLElement, app: App, path: string, title: string, cls: string): HTMLAnchorElement {
+/** A scene note link that can use Obsidian's standard tab selection on plain click. */
+export function sceneNoteLink(
+  parent: HTMLElement, app: App, path: string, title: string, cls: string, reuseCurrentTab = false
+): HTMLAnchorElement {
   const link = parent.createEl("a", {
     cls: cls + " internal-link",
     text: title,
@@ -133,8 +135,13 @@ export function sceneNoteLink(parent: HTMLElement, app: App, path: string, title
   const open = (event: MouseEvent) => {
     event.preventDefault();
     event.stopPropagation();
-    if (!(app.vault.getAbstractFileByPath(path) instanceof TFile)) return;
-    void app.workspace.openLinkText(path, "", "tab");
+    const file = app.vault.getAbstractFileByPath(path);
+    if (!(file instanceof TFile)) return;
+    if (reuseCurrentTab && event.button === 0 && !event.ctrlKey && !event.metaKey) {
+      void app.workspace.getLeaf(false).openFile(file, { active: true });
+    } else {
+      void app.workspace.openLinkText(path, "", "tab");
+    }
   };
   link.onclick = open;
   link.onauxclick = (event) => {

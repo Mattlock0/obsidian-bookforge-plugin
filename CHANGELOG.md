@@ -31,6 +31,7 @@ time the version bump renames that section to the new version and date.
 - Inkswell hides a page’s sub-tab bar when only one sub-tab is enabled, such as Compile in Publish or Revision log in Revise.
 
 ### Fixed
+- Plan sidebar scene links reuse a tab the same way Obsidian's file explorer does. Ctrl/Cmd-click, middle-click, and the row menu open a new tab. Scene Info has its own book icon.
 - Revise and the Write revision sidebar now highlight the text inside each to-do marker, with surrounding prose in grey underneath when available.
 
 ## [1.26.3] - 2026-12-03

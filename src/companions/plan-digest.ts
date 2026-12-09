@@ -6,9 +6,9 @@
  *
  */
 
-import { Component, MarkdownRenderer, TFile } from "obsidian";
+import { Component, MarkdownRenderer, Menu, TFile } from "obsidian";
 import { t, tp } from "../i18n";
-import { attachOpenInTab } from "../lib/row-menu";
+import { attachOpenInTab, attachRowMenu } from "../lib/row-menu";
 import { beatBlurb, beatName } from "../outliner/beat-templates";
 import { resolveTemplate, synthesizeBeats } from "../outliner/custom-templates";
 import { findPlanningNote } from "../plan/planning-note";
@@ -74,8 +74,13 @@ export class PlanDigest {
           const synopsis = metas[idx]?.synopsis?.trim();
           const row = host.createDiv({ cls: "inkswell-companion__scene" });
           if (i === chapter.current) row.addClass("is-current");
-          if (file) sceneNoteLink(row, app, file.path, title, "inkswell-companion__scenename");
-          else row.createDiv({ cls: "inkswell-companion__scenename", text: title });
+          if (file) {
+            sceneNoteLink(row, app, file.path, title, "inkswell-companion__scenename", true);
+            attachRowMenu(row, row, () => new Menu().addItem((item) =>
+              item.setTitle(t("common.openInNewTab")).setIcon("file-text")
+                .onClick(() => void app.workspace.openLinkText(file.path, "", "tab"))
+            ));
+          } else row.createDiv({ cls: "inkswell-companion__scenename", text: title });
           row.createDiv({
             cls: synopsis ? "inkswell-companion__synopsis" : "inkswell-companion__synopsis is-empty",
             text: synopsis || t("companion.plan.noSynopsis"),
