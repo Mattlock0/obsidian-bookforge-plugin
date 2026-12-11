@@ -76,7 +76,7 @@ export class ScenesCompanionView extends CompanionView {
       row.addClass("is-missing");
       return;
     }
-    sceneNoteLink(row, this.app, file.path, s.title, "inkswell-companion__scenetitle");
+    sceneNoteLink(row, this.app, file.path, s.title, "inkswell-companion__scenetitle", true);
     const meta = readSceneMeta(this.app, file);
     if (meta.status) {
       row.createSpan({
