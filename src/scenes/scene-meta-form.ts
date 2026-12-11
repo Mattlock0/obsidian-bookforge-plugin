@@ -4,7 +4,7 @@
  * Inspector (side column) and the "Edit scene" modal, so the two stay in sync.
  */
 
-import { App, Platform, TFile } from "obsidian";
+import { App, DropdownComponent, Platform, TFile } from "obsidian";
 import { MessageKey, t } from "../i18n";
 import { tryFileOp } from "../lib/notify";
 import { tagField } from "../lib/focus-preserve";
@@ -16,7 +16,7 @@ import { getCodexEntities } from "../codex/codex-store";
 import { filterToScope, scopeContextForProject } from "../codex/codex-scope";
 import { Project } from "../projects/types";
 import { Checkpoint, SCENE_CHECKPOINTS } from "../revisions/audit";
-import { readSceneAudit, writeSceneAudit } from "../revisions/audit-meta";
+import { readSceneAudit, type SceneVerdict, writeSceneAudit } from "../revisions/audit-meta";
 import { OPENING_LABEL, OPENING_TYPES, OpeningType } from "../revisions/openings";
 import { distinctInOrder } from "../outliner/structure";
 import {
@@ -81,14 +81,13 @@ function renderChipList(host: HTMLElement, opts: ChipListOptions): void {
     opts.decorate?.(chip, value);
   }
   if (opts.candidates.length > 0) {
-    const add = host.createEl("select", { cls: "dropdown" });
-    tagField(add, opts.tag);
-    add.createEl("option", { text: opts.addLabel, value: "" });
-    for (const c of opts.candidates) add.createEl("option", { text: c, value: c });
-    add.value = "";
-    add.onchange = () => {
-      if (add.value) opts.onAdd(add.value);
-    };
+    const add = new DropdownComponent(host).addOption("", opts.addLabel);
+    tagField(add.selectEl, opts.tag);
+    add.selectEl.setAttribute("aria-label", opts.addLabel);
+    for (const candidate of opts.candidates) add.addOption(candidate, candidate);
+    add.setValue("").onChange((value) => {
+      if (value) opts.onAdd(value);
+    });
   } else if (opts.emptyText) {
     host.createSpan({ cls: "inkswell-stats__muted", text: opts.emptyText });
   }
@@ -167,21 +166,17 @@ export function renderSceneMetaFields(
   >;
 
   render.status = (label) => field(container, label, (host) => {
-    const sel = host.createEl("select", { cls: "dropdown" });
-    tagField(sel, "scene:status");
-    sel.createEl("option", { text: t("scene.form.none"), value: "" });
-    // Visible statuses, plus the scene's CURRENT status if the writer hid it —
-    // a real stored value must never render as a blank select.
-    for (const s of statuses) {
-      if (s.hidden && meta.status !== s.id) continue;
-      const o = sel.createEl("option", {
-        text: s.hidden ? t("scene.form.statusHidden", { label: s.label }) : s.label,
-        value: s.id,
-      });
-      if (meta.status === s.id) o.selected = true;
+    const status = new DropdownComponent(host).addOption("", t("scene.form.none"));
+    tagField(status.selectEl, "scene:status");
+    status.selectEl.setAttribute("aria-label", label);
+    // Include the stored status when the writer has hidden it.
+    for (const option of statuses) {
+      if (option.hidden && meta.status !== option.id) continue;
+      status.addOption(option.id, option.hidden ? t("scene.form.statusHidden", { label: option.label }) : option.label);
     }
-    sel.value = meta.status ?? "";
-    sel.onchange = () => save({ status: (sel.value || undefined) as SceneMeta["status"] });
+    status.setValue(meta.status ?? "").onChange((value) => {
+      save({ status: (value || undefined) as SceneMeta["status"] });
+    });
   });
 
   render.subtitle = (label) => field(container, label, (host) => {
@@ -429,15 +424,13 @@ export function renderSceneAuditFields(
 
   // Lift-out test: verdict + "if removed, what breaks?" cascade note.
   field(container, t("scene.audit.liftOut"), (host) => {
-    const sel = host.createEl("select", { cls: "dropdown" });
-    tagField(sel, "audit:verdict");
-    sel.createEl("option", { text: t("scene.audit.undecided"), value: "" });
-    for (const v of ["keep", "cut", "merge"] as const) {
-      const o = sel.createEl("option", { text: t(VERDICT_LABEL_KEYS[v]), value: v });
-      if (audit.verdict === v) o.selected = true;
+    const verdict = new DropdownComponent(host).addOption("", t("scene.audit.undecided"));
+    tagField(verdict.selectEl, "audit:verdict");
+    verdict.selectEl.setAttribute("aria-label", t("scene.audit.liftOut"));
+    for (const value of ["keep", "cut", "merge"] as const) {
+      verdict.addOption(value, t(VERDICT_LABEL_KEYS[value]));
     }
-    sel.value = audit.verdict ?? "";
-    sel.onchange = () => saveAudit({ verdict: sel.value as "" | "keep" });
+    verdict.setValue(audit.verdict ?? "").onChange((value) => saveAudit({ verdict: value as "" | SceneVerdict }));
   });
   field(container, t("scene.audit.ifRemoved"), (host) => {
     const ta = host.createEl("textarea", { cls: "inkswell-inspector__textarea" });
@@ -451,16 +444,13 @@ export function renderSceneAuditFields(
 
   // Opening type — override the heuristic when it's wrong.
   field(container, t("scene.audit.opening"), (host) => {
-    const sel = host.createEl("select", { cls: "dropdown" });
-    tagField(sel, "audit:opening");
-    sel.createEl("option", { text: t("scene.audit.auto"), value: "" });
+    const opening = new DropdownComponent(host).addOption("", t("scene.audit.auto"));
+    tagField(opening.selectEl, "audit:opening");
+    opening.selectEl.setAttribute("aria-label", t("scene.audit.opening"));
     for (const type of OPENING_TYPES) {
-      if (type === "unknown") continue;
-      const o = sel.createEl("option", { text: OPENING_LABEL[type], value: type });
-      if (audit.opening === type) o.selected = true;
+      if (type !== "unknown") opening.addOption(type, OPENING_LABEL[type]);
     }
-    sel.value = audit.opening ?? "";
-    sel.onchange = () => saveAudit({ opening: sel.value as "" | OpeningType });
+    opening.setValue(audit.opening ?? "").onChange((value) => saveAudit({ opening: value as "" | OpeningType }));
   });
 
   const noteWrap = container.createDiv({ cls: "inkswell-inspector__field" });

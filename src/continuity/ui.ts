@@ -1,4 +1,4 @@
-import { App, FuzzySuggestModal, Menu, Modal, Notice, setIcon, Setting, TFile } from "obsidian";
+import { App, DropdownComponent, FuzzySuggestModal, Modal, Notice, setIcon, Setting, TFile } from "obsidian";
 import { formatNumber, t, tp } from "../i18n";
 import { FormModal } from "../lib/form-modal";
 import { tagField } from "../lib/focus-preserve";
@@ -34,40 +34,18 @@ function directionIcon(direction: Direction): string {
   return direction === "rising" ? "trending-up" : "trending-down";
 }
 
-function showDirection(parent: HTMLElement, direction: Direction, label = false): void {
+function showDirection(parent: HTMLElement, direction: Direction): void {
   const icon = parent.createSpan({ cls: "inkswell-continuity-direction-icon" });
   setIcon(icon, directionIcon(direction));
-  if (label) {
-    icon.setAttribute("aria-hidden", "true");
-    parent.createSpan({ text: t(directions[direction]) });
-  } else {
-    icon.setAttrs({ role: "img", "aria-label": t(directions[direction]), title: t(directions[direction]) });
-  }
+  icon.setAttrs({ role: "img", "aria-label": t(directions[direction]), title: t(directions[direction]) });
 }
 
-function directionControl(parent: HTMLElement, direction: Direction, change: (value: Direction) => void): void {
-  const control = parent.createEl("button", {
-    cls: "dropdown inkswell-continuity-direction-control", type: "button",
-    attr: { "aria-haspopup": "menu", "aria-label": t("continuity.direction") },
-  });
-  const selectDirection = (choice: Direction) => {
-    direction = choice;
-    control.empty();
-    control.setAttribute("aria-label", t("continuity.currentDirection", { direction: t(directions[choice]) }));
-    showDirection(control, choice, true);
-  };
-  selectDirection(direction);
-  control.onclick = () => {
-    const menu = new Menu();
-    for (const choice of directionOptions) {
-      menu.addItem((item) => item.setTitle(t(directions[choice])).setIcon(directionIcon(choice)).setChecked(choice === direction).onClick(() => {
-        selectDirection(choice);
-        change(choice);
-      }));
-    }
-    const at = control.getBoundingClientRect();
-    menu.showAtPosition({ x: at.left, y: at.bottom });
-  };
+function directionControl(parent: HTMLElement, direction: Direction, change: (value: Direction) => void): HTMLSelectElement {
+  const control = new DropdownComponent(parent);
+  control.selectEl.setAttribute("aria-label", t("continuity.direction"));
+  for (const choice of directionOptions) control.addOption(choice, t(directions[choice]));
+  control.setValue(direction).onChange((value) => change(value as Direction));
+  return control.selectEl;
 }
 
 function manuscript(project: Project) {
@@ -504,24 +482,6 @@ export class SceneContinuitySection {
     };
     create.onclick = () => choose(createName, true);
     updateCreate();
-    const dropdown = picker.createEl("button", {
-      type: "button", cls: "clickable-icon",
-      attr: { "aria-label": t("continuity.select"), "aria-haspopup": "menu" },
-    });
-    tag(dropdown, "stream-dropdown");
-    setIcon(dropdown, "chevron-down");
-    dropdown.onclick = () => {
-      const menu = new Menu();
-      if (originalName) menu.addItem((item) => item.setTitle(originalName).setChecked(true));
-      for (const name of options.keys()) menu.addItem((item) => item.setTitle(name).onClick(() => choose(name)));
-      if (createName) menu.addItem((item) => item.setTitle(create.textContent ?? "").onClick(() => choose(createName, true)));
-      if (!originalName && !options.size && !createName) {
-        input.focus();
-        return;
-      }
-      const at = picker.getBoundingClientRect();
-      menu.showAtPosition({ x: at.left, y: at.bottom }, picker.doc);
-    };
     header.createEl("button", { type: "button", text: t("common.delete") }).onclick = () => {
       if (!stream) {
         this.draft = undefined;
@@ -544,10 +504,11 @@ export class SceneContinuitySection {
     const contentLabel = t("continuity.content");
     const contentAttr = { "aria-label": contentLabel, placeholder: contentLabel };
     const directionRow = row.createDiv();
-    directionControl(directionRow, marker?.direction ?? draft?.direction ?? "stable", (value) => {
+    const direction = directionControl(directionRow, marker?.direction ?? draft?.direction ?? "stable", (value) => {
       if (draft) draft.direction = value;
       update({ direction: value });
     });
+    tag(direction, "direction");
     const content = row.createEl("textarea", { cls: "inkswell-inspector__textarea inkswell-continuity-content", attr: contentAttr });
     content.rows = 2;
     tag(content, "content");

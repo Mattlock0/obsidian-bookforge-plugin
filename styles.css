@@ -4731,19 +4731,8 @@ button.inkswell-continuity-point.is-highlighted::before {
 }
 
 .inkswell-continuity-stream-picker {
-  position: relative;
   flex: 1;
   min-width: 0;
-}
-
-.inkswell-continuity-stream-picker > input[type="text"] {
-  padding-inline-end: 2rem;
-}
-
-.inkswell-continuity-stream-picker > button {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: 0;
 }
 
 .inkswell-continuity-create[hidden] {
@@ -4754,7 +4743,6 @@ button.inkswell-continuity-point.is-highlighted::before {
   min-height: 0;
 }
 
-.inkswell-continuity-direction-control,
 .inkswell-continuity-summary,
 .inkswell-continuity-direction-icon {
   display: inline-flex;

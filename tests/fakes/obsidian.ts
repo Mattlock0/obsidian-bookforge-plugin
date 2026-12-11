@@ -148,6 +148,34 @@ export function debounce<A extends unknown[]>(
 
 // --- UI shells (imported at value level by some modules; inert here) -------------
 
+export class DropdownComponent {
+  readonly selectEl: HTMLSelectElement;
+
+  constructor(container: HTMLElement) {
+    this.selectEl = container.ownerDocument.createElement("select");
+    this.selectEl.className = "dropdown";
+    container.appendChild(this.selectEl);
+  }
+
+  addOption(value: string, label: string): this {
+    const option = this.selectEl.ownerDocument.createElement("option");
+    option.value = value;
+    option.text = label;
+    this.selectEl.add(option);
+    return this;
+  }
+
+  setValue(value: string): this {
+    this.selectEl.value = value;
+    return this;
+  }
+
+  onChange(callback: (value: string) => void): this {
+    this.selectEl.onchange = () => callback(this.selectEl.value);
+    return this;
+  }
+}
+
 export class Modal {
   app: unknown;
   private els: { container: HTMLElement; modal: HTMLElement; content: HTMLElement } | null = null;
