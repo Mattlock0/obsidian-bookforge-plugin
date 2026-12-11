@@ -12,12 +12,12 @@ time the version bump renames that section to the new version and date.
 
 ### Added
 - Assign hotkeys to New scene and New chapter. New scene inserts after the current scene and opens the note with its title selected, replacing the command's title popup. New chapter starts a numbered chapter and opens its first scene with the title selected.
-- Track developments by draft in Plan → Continuity. Record text or numeric markers from the manuscript editor, query what the draft has established through the current scene, and explore points in a scrollable chart. Reattach markers explicitly when a missing scene is relinked to a different file.
+- Track developments by draft in Plan → Continuity. Record markers with a direction and optional description from the manuscript editor, query what the draft has established through the current scene, and explore points in a scrollable chart. Reattach markers explicitly when a missing scene is relinked to a different file.
 - Add entries of the same type and scope in succession from the Codex panel. The buttons show their shortcuts: Create (Enter) and Create another (Ctrl+Enter).
 
 ### Changed
 - Continuity scene cards now match the Plan beat cards, with actions that wrap in narrow panes. The inset Assign a scene button follows the active theme accent.
-- Scene details now have a clickable Continuity stream dropdown, and the Plan chart has clearer axis labels and ticks, including for very large or small values.
+- Scene details now have a clickable Continuity stream dropdown, and the Plan chart has clearer axis labels and ticks for scene numbers and relative levels.
 - Continuity uses the standard autosaving fields in scene details, supports inline stream creation and markers with blank Content, and shows numbered graph axes and matching card and point highlights.
 - Assign scenes and edit markers inline in Plan → Continuity and in the selected draft’s scene details. The Plan graph now has scene cards that show how many manuscript scenes pass between developments.
 - The default revision decision is now called Consistency. Existing decisions keep their category.

@@ -87,22 +87,10 @@ function sceneLabel(number: number, title: string): string {
   return t("continuity.scene", { number: formatNumber(number), title });
 }
 
-function formatMarkerValue(stream: ContinuityStream, value: number): string {
-  const formatted = formatNumber(value, { maximumSignificantDigits: 17 });
-  return stream.unit ? t("continuity.numericValue", { value: formatted, unit: stream.unit }) : formatted;
-}
-
-function markerSummary(stream: ContinuityStream, marker: MarkerValue): string {
-  if (marker.type === "text" || marker.value === undefined) return marker.description ?? "";
-  return [formatMarkerValue(stream, marker.value), marker.description].filter(Boolean).join(" · ");
-}
-
-function renderMarkerSummary(parent: HTMLElement, stream: ContinuityStream, marker: MarkerValue, direction?: Direction): void {
+function renderMarkerSummary(parent: HTMLElement, marker: MarkerValue): void {
   parent.addClass("inkswell-continuity-summary");
-  const actual = marker.type === "text" ? marker.direction : direction;
-  if (actual) showDirection(parent, actual);
-  const summary = markerSummary(stream, marker);
-  if (summary) parent.createSpan({ text: summary });
+  showDirection(parent, marker.direction);
+  if (marker.description) parent.createSpan({ text: marker.description });
 }
 
 async function save(app: App, project: Project, edit: ContinuityEdit): Promise<boolean> {
@@ -127,47 +115,21 @@ function select(
   });
 }
 
-function textField(parent: HTMLElement, label: string, value: string, onChange: (text: string) => void, numeric = false): void {
-  new Setting(parent).setName(label).addText((input) => {
-    if (numeric) {
-      input.inputEl.type = "number";
-      input.inputEl.step = "any";
-    }
-    input.setValue(value).onChange(onChange);
-    input.inputEl.setAttribute("aria-label", label);
-  });
-}
-
 class StreamModal extends FormModal {
   private name: string;
-  private type: ContinuityStream["type"];
-  private unit: string;
 
   constructor(app: App, private project: Project, private stream?: ContinuityStream) {
     super(app);
     this.name = stream?.name ?? "";
-    this.type = stream?.type ?? "text";
-    this.unit = stream?.unit ?? "";
   }
 
   protected renderForm(parent: HTMLElement): void {
     this.titleEl.setText(this.stream ? t("common.edit") : t("continuity.new"));
-    textField(parent, t("continuity.name"), this.name, (value) => { this.name = value; });
-    const units = parent.createDiv();
-    const renderUnit = () => { units.hidden = this.type !== "numeric"; };
-    if (this.stream?.markers.length) {
-      new Setting(parent).setName(t("continuity.type")).setDesc(t(this.type === "text" ? "continuity.text" : "continuity.numeric"));
-    } else {
-      select(parent, t("continuity.type"), [
-        { id: "text", name: t("continuity.text") }, { id: "numeric", name: t("continuity.numeric") },
-      ], this.type, (type) => {
-        this.type = type === "numeric" ? "numeric" : "text";
-        renderUnit();
-      });
-    }
-    parent.appendChild(units);
-    textField(units, t("continuity.unit"), this.unit, (value) => { this.unit = value; });
-    renderUnit();
+    const label = t("continuity.name");
+    new Setting(parent).setName(label).addText((input) => {
+      input.setValue(this.name).onChange((value) => { this.name = value; });
+      input.inputEl.setAttribute("aria-label", label);
+    });
   }
 
   protected async submit(): Promise<boolean> {
@@ -178,55 +140,33 @@ class StreamModal extends FormModal {
     const stream = this.stream;
     if (!stream) {
       return save(this.app, this.project, {
-        kind: "create", id: newListItemId("stream"), name: this.name, type: this.type, unit: this.unit,
+        kind: "create", id: newListItemId("stream"), name: this.name,
       });
     }
     const name = this.name.trim();
-    const unit = this.unit.trim();
-    const patch = {
-      ...(name !== stream.name ? { name } : {}),
-      ...(this.type !== stream.type ? { type: this.type } : {}),
-      ...(this.type === "numeric" && unit !== (stream.unit ?? "") ? { unit } : {}),
-    };
-    return Object.keys(patch).length === 0 || save(this.app, this.project, { kind: "edit", id: stream.id, patch });
+    return name === stream.name || save(this.app, this.project, { kind: "edit", id: stream.id, name });
   }
 }
 
 type Reattachment = { stream: ContinuityStream; marker: ContinuityMarker };
 const blank = { id: "", name: "" };
 
-function markerFields(parent: HTMLElement, stream: ContinuityStream, marker?: MarkerValue, description = marker?.description ?? "") {
-  let number = marker?.type === "numeric" && marker.value !== undefined ? String(marker.value) : "";
-  let direction: Direction = marker?.type === "text" ? marker.direction : "stable";
-  if (stream.type === "numeric") {
-    textField(parent, t("continuity.content"), number, (value) => { number = value; }, true);
-  } else {
-    directionControl(new Setting(parent).setName(t("continuity.direction")).controlEl, direction, (value) => { direction = value; });
-  }
-  const label = t(stream.type === "text" ? "continuity.content" : "continuity.notes");
+function markerFields(parent: HTMLElement, marker?: MarkerValue, description = marker?.description ?? "") {
+  let direction = marker?.direction ?? "stable";
+  directionControl(new Setting(parent).setName(t("continuity.direction")).controlEl, direction, (value) => { direction = value; });
+  const label = t("continuity.content");
   new Setting(parent).setName(label).addTextArea((input) => {
     input.setValue(description).onChange((value) => { description = value; });
     input.inputEl.setAttribute("aria-label", label);
   });
-  return (): MarkerValue | undefined => {
-    const note = description.trim();
-    const value = Number(number);
-    if (stream.type === "numeric" &&
-      (parent.querySelector<HTMLInputElement>('input[type="number"]')?.validity.badInput ||
-        (number.trim() && !Number.isFinite(value)))) {
-      new Notice(t("continuity.invalidMarker"));
-      return;
-    }
-    return stream.type === "text" ? { type: "text", description: note, direction } :
-      { type: "numeric", ...(number.trim() ? { value } : {}), ...(note ? { description: note } : {}) };
-  };
+  return (): MarkerValue => ({ description: description.trim(), direction });
 }
 
 class MarkerModal extends FormModal {
   protected cta = null;
   private stream?: ContinuityStream;
   private scene: string;
-  private readMarker?: () => MarkerValue | undefined;
+  private readMarker?: () => MarkerValue;
   private destination?: ContinuityMarker;
 
   constructor(app: App, private project: Project, path = "", private source?: Reattachment) {
@@ -276,13 +216,11 @@ class MarkerModal extends FormModal {
     const destination = stream.markers.find((marker) => marker.scene === this.scene);
     this.destination = destination;
     if (source) {
-      this.renderOriginal(parent, t("continuity.sourceMarker", { title: sceneTitle(source.marker.cutFrom ?? source.marker.scene) }), stream, source.marker);
-      if (destination) this.renderOriginal(parent, t("continuity.destinationMarker", { title: sceneTitle(this.scene) }), stream, destination);
+      this.renderOriginal(parent, t("continuity.sourceMarker", { title: sceneTitle(source.marker.cutFrom ?? source.marker.scene) }), source.marker);
+      if (destination) this.renderOriginal(parent, t("continuity.destinationMarker", { title: sceneTitle(this.scene) }), destination);
     }
     const description = [destination?.description, source?.marker.description].filter(Boolean).join("\n\n");
-    const initial = destination?.type === "numeric" && destination.value === undefined ? source?.marker ?? destination :
-      destination ?? source?.marker;
-    this.readMarker = markerFields(parent, stream, initial, description);
+    this.readMarker = markerFields(parent, destination ?? source?.marker, description);
     const buttons = new Setting(parent)
       .addButton((button) => button.setButtonText(t(source && destination ? "continuity.combine" : "common.save"))
         .setCta().onClick(() => void this.trySubmit()))
@@ -296,8 +234,8 @@ class MarkerModal extends FormModal {
     }
   }
 
-  private renderOriginal(parent: HTMLElement, label: string, stream: ContinuityStream, marker: ContinuityMarker): void {
-    renderMarkerSummary(new Setting(parent).setName(label).descEl, stream, marker);
+  private renderOriginal(parent: HTMLElement, label: string, marker: ContinuityMarker): void {
+    renderMarkerSummary(new Setting(parent).setName(label).descEl, marker);
   }
 
   protected async submit(): Promise<boolean> {
@@ -339,13 +277,13 @@ export function queryContinuityFromScene(app: App, project: Project, path: strin
         return;
       }
       const list = result.createEl("ol", { cls: "inkswell-continuity-history" });
-      for (const { scene, number, marker, direction } of points) {
+      for (const { scene, number, marker } of points) {
         const row = list.createEl("li");
         if (scene.path) {
           const link = sceneNoteLink(row, app, scene.path, sceneLabel(number, scene.title), "inkswell-continuity-link");
           link.addEventListener("click", () => modal.close());
         }
-        renderMarkerSummary(row.createEl("p"), stream, marker, direction);
+        renderMarkerSummary(row.createEl("p"), marker);
       }
     };
     select(parent, t("continuity.stream"), streams, streams[0].id, show);
@@ -386,17 +324,16 @@ class InlineMarkerEditor {
   open(parent: HTMLElement, app: App, project: Project, stream: ContinuityStream, scene: string, label: string, marker?: ContinuityMarker): void {
     if (!parent.isConnected) return;
     if (this.mount(parent, scene, stream.id)) {
-      this.current?.node.querySelector<HTMLElement>("textarea, input, select")?.focus();
+      this.current?.node.querySelector("textarea")?.focus();
       return;
     }
     this.close();
     const node = parent.createDiv({ cls: "inkswell-continuity-editor" });
     this.current = { scene, stream: stream.id, node };
     node.createEl("strong", { text: label });
-    const read = markerFields(node, stream, marker);
-    node.querySelectorAll<HTMLElement>("input, textarea, select").forEach((field) => {
-      tagField(field, `continuity:${project.vaultPath}:${scene}:${stream.id}:${field.tagName}`);
-    });
+    const read = markerFields(node, marker);
+    const content = node.querySelector("textarea");
+    if (content) tagField(content, `continuity:${project.vaultPath}:${scene}:${stream.id}:TEXTAREA`);
     let busy = false;
     const submit = async (edit: ContinuityEdit) => {
       if (!await save(app, project, edit)) return;
@@ -410,7 +347,7 @@ class InlineMarkerEditor {
     const actions = new Setting(node)
       .addButton((button) => button.setButtonText(t("common.save")).setCta().onClick(() => {
         const value = read();
-        if (value) run(() => submit({ kind: "saveMarker", id: stream.id, scene, value, expected: marker ?? null }));
+        run(() => submit({ kind: "saveMarker", id: stream.id, scene, value, expected: marker ?? null }));
       }))
       .addButton((button) => button.setButtonText(t("common.cancel")).onClick(() => {
         if (!busy) this.close();
@@ -424,7 +361,7 @@ class InlineMarkerEditor {
         });
       }));
     }
-    (node.querySelector<HTMLElement>("input, textarea") ?? node.querySelector<HTMLElement>("select"))?.focus();
+    content?.focus();
   }
 }
 
@@ -469,9 +406,7 @@ export class SceneContinuitySection {
       for (const stream of streams) {
         const marker = stream.markers.find((entry) => entry.scene === scene.id);
         if (!marker) continue;
-        const direction = marker.type === "numeric" && marker.value !== undefined ?
-          continuityHistory(stream, scenes).find((entry) => entry.scene.id === scene.id)?.direction : undefined;
-        this.renderRow(rows, app, project, streams, scene.id, renderRows, stream, marker, direction);
+        this.renderRow(rows, app, project, streams, scene.id, renderRows, stream, marker);
       }
       if (this.draft) this.renderRow(rows, app, project, streams, scene.id, renderRows);
       add.disabled = !!this.draft;
@@ -487,7 +422,7 @@ export class SceneContinuitySection {
 
   private renderRow(
     rows: HTMLElement, app: App, project: Project, streams: ContinuityStream[], scene: string, refresh: () => void,
-    stream?: ContinuityStream, marker?: ContinuityMarker, direction?: Direction,
+    stream?: ContinuityStream, marker?: ContinuityMarker,
   ): void {
     const draft = stream ? undefined : this.draft;
     const row = rows.createDiv({ cls: "inkswell-inspector__field inkswell-continuity-scene-row" });
@@ -501,7 +436,7 @@ export class SceneContinuitySection {
     const list = row.createEl("datalist");
     list.id = `inkswell-continuity-stream-${streamListId++}`;
     input.setAttribute("list", list.id);
-    const available = streams.filter((item) => item.id !== stream?.id && (!stream || stream.type === item.type) &&
+    const available = streams.filter((item) => item.id !== stream?.id &&
       !item.markers.some((entry) => entry.scene === scene));
     const names = streamLabels(streams);
     const options = new Map(available.map((item) => [names.get(item.id) ?? item.name, item]));
@@ -515,7 +450,7 @@ export class SceneContinuitySection {
     const updateCreate = () => {
       if (createName && input.value === createOption.value) return;
       const name = input.value.trim();
-      create.hidden = !name || name === originalName || options.has(name) || stream?.type === "numeric" ||
+      create.hidden = !name || name === originalName || options.has(name) ||
         streams.some((item) => item.name.toLowerCase() === name.toLowerCase());
       createName = create.hidden ? "" : name;
       createOption.disabled = create.hidden;
@@ -530,13 +465,12 @@ export class SceneContinuitySection {
       queue(async () => {
         const target = options.get(name);
         if (!target && !createNew) return;
-        const value: MarkerValue = current ?? (target?.type === "numeric" ? { type: "numeric" } :
-          { type: "text", direction: draft?.direction ?? "stable", description: draft?.content.trim() ?? "" });
+        const value: MarkerValue = current ?? { direction: draft?.direction ?? "stable", description: draft?.content.trim() ?? "" };
         const id = target?.id ?? newListItemId("stream");
         const edit: ContinuityEdit = current && stream ?
           { kind: "moveMarker", id: stream.id, to: id, marker: current, ...(target ? {} : { name }) } :
           target ? { kind: "saveMarker", id, scene, value, expected: null } :
-            { kind: "create", id, name, type: value.type, marker: { ...value, scene } };
+            { kind: "create", id, name, marker: { ...value, scene } };
         if (await save(app, project, edit)) {
           if (draft && this.draft === draft) {
             this.draft = undefined;
@@ -609,31 +543,10 @@ export class SceneContinuitySection {
     };
     const contentLabel = t("continuity.content");
     const contentAttr = { "aria-label": contentLabel, placeholder: contentLabel };
-    if (marker?.type === "numeric") {
-      if (direction) showDirection(row, direction);
-      const content = row.createEl("input", { type: "number", attr: contentAttr });
-      tag(content, "content");
-      content.step = "any";
-      content.value = marker.value === undefined ? "" : String(marker.value);
-      content.onchange = () => {
-        if (content.validity.badInput) return;
-        const value = content.value === "" ? undefined : content.valueAsNumber;
-        update({ type: "numeric", value });
-      };
-      const label = t("continuity.notes");
-      const notes = row.createEl("input", { type: "text", attr: { "aria-label": label, placeholder: label } });
-      tag(notes, "explanation");
-      notes.value = marker.description ?? "";
-      notes.onchange = () => {
-        const description = notes.value.trim();
-        update({ type: "numeric", description: description || undefined });
-      };
-      return;
-    }
     const directionRow = row.createDiv();
     directionControl(directionRow, marker?.direction ?? draft?.direction ?? "stable", (value) => {
       if (draft) draft.direction = value;
-      update({ type: "text", direction: value });
+      update({ direction: value });
     });
     const content = row.createEl("textarea", { cls: "inkswell-inspector__textarea inkswell-continuity-content", attr: contentAttr });
     content.rows = 2;
@@ -642,7 +555,7 @@ export class SceneContinuitySection {
     content.oninput = () => { if (draft) draft.content = content.value; };
     content.onchange = () => {
       const description = content.value.trim();
-      update({ type: "text", description });
+      update({ description });
     };
   }
 }
@@ -653,41 +566,30 @@ function openPoint(app: App, point: Point): void {
 }
 
 function renderGraph(
-  parent: HTMLElement, app: App, stream: ContinuityStream, points: Point[], sceneCount: number,
+  parent: HTMLElement, app: App, points: Point[], sceneCount: number,
   selectPoint: (point: Point) => void, editPoint: (point: Point) => void,
 ): Map<string, HTMLElement> {
   const nodes = new Map<string, HTMLElement>();
   if (!points.length) return nodes;
   const scroll = parent.createDiv({ cls: "inkswell-continuity-scroll" });
   const graph = scroll.createDiv({ cls: "inkswell-continuity-graph" });
-  const plotted = points.filter((point) => point.value !== undefined);
-  graph.setCssProps({ "--inkswell-continuity-min-width": `${continuityGraphMinWidth(plotted, sceneCount)}rem` });
-  const values = plotted.flatMap(({ value }) => value === undefined ? [] : [value]);
-  const min = values.length ? Math.min(...values) : 0;
-  const max = values.length ? Math.max(...values) : 0;
-  const scale = Math.max(Math.abs(min), Math.abs(max), 1);
-  const span = max / scale - min / scale;
+  graph.setCssProps({ "--inkswell-continuity-min-width": `${continuityGraphMinWidth(points, sceneCount)}rem` });
+  const values = points.map(({ value }) => value);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min;
   const xAt = (number: number) => sceneCount > 1 ? (number - 1) / (sceneCount - 1) * 100 : 50;
-  const yAt = (value: number) => span ? 100 * (max / scale - value / scale) / span : 50;
+  const yAt = (value: number) => span ? 100 * (max - value) / span : 50;
   const svg = graph.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 100 100");
   svg.setAttribute("preserveAspectRatio", "none");
   svg.setAttribute("aria-hidden", "true");
   svg.classList.add("inkswell-continuity-line");
-  let segment: string[] = [];
-  const draw = () => {
-    if (segment.length > 1) {
-      const line = svg.ownerDocument.createElementNS(svg.namespaceURI, "polyline");
-      line.setAttribute("points", segment.join(" "));
-      svg.appendChild(line);
-    }
-    segment = [];
-  };
-  for (const point of points) {
-    if (point.value === undefined) draw();
-    else segment.push(`${xAt(point.number)},${yAt(point.value)}`);
+  if (points.length > 1) {
+    const line = svg.ownerDocument.createElementNS(svg.namespaceURI, "polyline");
+    line.setAttribute("points", points.map(({ number, value }) => `${xAt(number)},${yAt(value)}`).join(" "));
+    svg.appendChild(line);
   }
-  draw();
   graph.appendChild(svg);
 
   const xStep = Math.max(1, Math.ceil((sceneCount - 1) / 5));
@@ -701,34 +603,19 @@ function renderGraph(
   }
 
   graph.createSpan({ cls: "inkswell-continuity-level", text: t("continuity.level") });
-  const ticks = new Set<number>();
-  if (values.length) {
-    ticks.add(min);
-    if (span && stream.type === "text") {
-      const step = Math.max(1, Math.ceil((max - min) / 4));
-      for (let value = min + step; value < max; value += step) ticks.add(value);
-    } else if (span) {
-      for (let index = 1; index < 4; index++) ticks.add((min / scale + span * index / 4) * scale);
-    }
-    ticks.add(max);
-  }
+  const ticks = new Set([min]);
+  const step = Math.max(1, Math.ceil(span / 4));
+  for (let level = min + step; level < max; level += step) ticks.add(level);
+  ticks.add(max);
   for (const level of ticks) {
-    const magnitude = Math.abs(level);
-    const scientific = magnitude >= 1e7 || (magnitude > 0 && magnitude < 1e-3);
-    const tick = graph.createSpan({
-      cls: "inkswell-continuity-y-tick",
-      text: formatNumber(level, scientific ? { notation: "scientific", maximumSignificantDigits: 4 } :
-        { maximumSignificantDigits: 8 }),
-    });
+    const tick = graph.createSpan({ cls: "inkswell-continuity-y-tick", text: formatNumber(level) });
     tick.setCssProps({ "--inkswell-continuity-tick": `${yAt(level)}%` });
   }
-  if (stream.unit) graph.createSpan({ cls: "inkswell-continuity-unit", text: stream.unit });
   const details = parent.createDiv({ cls: "inkswell-continuity-details", attr: { "aria-live": "polite" } });
 
-  for (const point of plotted) {
-    if (point.value === undefined) continue;
+  for (const point of points) {
     const label = sceneLabel(point.number, point.scene.title);
-    const summary = [point.direction && t(directions[point.direction]), markerSummary(stream, point.marker)].filter(Boolean).join(" ? ");
+    const summary = [t(directions[point.direction]), point.marker.description].filter(Boolean).join(" ? ");
     const button = graph.createEl("button", {
       cls: "inkswell-continuity-point", type: "button",
       attr: { "aria-label": `${label}. ${summary}`, "aria-keyshortcuts": "Shift+Enter" },
@@ -740,7 +627,7 @@ function renderGraph(
       selectPoint(point);
       details.empty();
       details.createEl("strong", { text: label });
-      renderMarkerSummary(details.createSpan(), stream, point.marker, point.direction);
+      renderMarkerSummary(details.createSpan(), point.marker);
       if (touch) {
         details.createEl("button", { type: "button", text: t("continuity.openScene") }).onclick = open;
       }
@@ -835,7 +722,7 @@ export class ContinuityPanel {
       rows.get(id)?.card.addClass("is-highlighted");
       nodes.get(id)?.addClass("is-highlighted");
     };
-    const nodes = renderGraph(graph, this.app, stream, points, scenes.length,
+    const nodes = renderGraph(graph, this.app, points, scenes.length,
       (point) => highlight(point.scene.id), (point) => rows.get(point.scene.id)?.edit());
     for (const point of points) {
       const gap = previous ? point.number - previous.number - 1 : 0;
@@ -853,14 +740,11 @@ export class ContinuityPanel {
       const header = card.createDiv({ cls: "inkswell-beat__header inkswell-continuity-card__header" });
       const title = header.createDiv({ cls: "inkswell-beat__header inkswell-continuity-card__title" });
       title.createSpan({ cls: "inkswell-beat__name", text: point.scene.title });
-      if (point.direction) showDirection(title, point.direction);
+      showDirection(title, point.direction);
       const actions = header.createDiv({ cls: "inkswell-continuity-actions" });
       actions.createEl("button", { type: "button", text: t("continuity.openScene") }).onclick = () => openPoint(this.app, point);
       actions.createEl("button", { type: "button", text: t("continuity.editMarker") }).onclick = edit;
       const marker = point.marker;
-      if (marker.type === "numeric" && marker.value !== undefined) {
-        card.createDiv({ cls: "inkswell-beat__blurb", text: formatMarkerValue(stream, marker.value) });
-      }
       if (marker.description) card.createDiv({ cls: "inkswell-beat__blurb", text: marker.description });
       mounted = this.editor.mount(card, point.scene.id, stream.id) || mounted;
     }
@@ -873,7 +757,7 @@ export class ContinuityPanel {
           .onClick(() => new MarkerModal(this.app, project, "", { stream, marker }).open()))
         .addButton((button) => button.setButtonText(t("common.remove"))
           .onClick(() => void save(this.app, project, { kind: "removeMarker", id: stream.id, scene: marker.scene })));
-      renderMarkerSummary(details.descEl, stream, marker);
+      renderMarkerSummary(details.descEl, marker);
     }
     const assignment = parent.createDiv({ cls: "inkswell-continuity-assignment" });
     const assign = assignment.createEl("button", { type: "button", cls: "mod-cta", text: t("continuity.assignScene") });

@@ -16,34 +16,15 @@ describe("continuity history", () => {
 
   it("uses reading order, preserves gaps, and includes the cutoff", () => {
     expect(continuityHistory({
-      id: "clue", name: "The clue", type: "text",
+      id: "clue", name: "The clue",
       markers: [
-        { scene: "discovery", type: "text", description: "Found", direction: "rising" },
-        { scene: "later", type: "text", description: "Lost", direction: "falling" },
-        { scene: "flashback", type: "text", description: "Hidden", direction: "falling" },
-        { scene: "cut", type: "text", description: "Cut", direction: "stable" },
+        { scene: "discovery", description: "Found", direction: "rising" },
+        { scene: "later", description: "Lost", direction: "falling" },
+        { scene: "flashback", description: "Hidden", direction: "falling" },
+        { scene: "cut", description: "Cut", direction: "stable" },
       ],
     }, scenes, 3).map(({ number, value, direction }) => [number, value, direction])).toEqual([
       [1, 0, "falling"], [3, 1, "rising"],
-    ]);
-  });
-
-  it("plots numeric values and comparisons and can return an empty history", () => {
-    const stream = {
-      id: "balance", name: "Balance", type: "numeric", unit: "USD",
-      markers: [
-        { scene: "discovery", type: "numeric", value: -11 },
-        { scene: "gap", type: "numeric", value: 15.25 },
-        { scene: "later", type: "numeric", value: -11 },
-      ],
-    } satisfies ContinuityStream;
-    expect(continuityHistory(stream, scenes, 1)).toEqual([]);
-    expect(continuityHistory(stream, scenes).map(({ number, value, direction }) => [number, value, direction])).toEqual([
-      [2, 15.25, undefined], [3, -11, "falling"], [4, -11, "stable"],
-    ]);
-    expect(continuityHistory(stream, [scenes[2], scenes[1], scenes[0], scenes[3]], 2)
-      .map(({ number, value, direction }) => [number, value, direction])).toEqual([
-      [1, -11, undefined], [2, 15.25, "rising"],
     ]);
   });
 
@@ -53,17 +34,16 @@ describe("continuity history", () => {
     expect(continuityGraphMinWidth([{ number: 1 }, { number: 3 }, { number: 101 }], 101)).toBe(162.5);
   });
 
-  it("keeps blank numeric markers in history and compares across them", () => {
+  it("plots blank markers and recalculates levels when scenes move", () => {
     const stream: ContinuityStream = {
-      id: "cash", name: "Cash", type: "numeric",
-      markers: [
-        { scene: "flashback", type: "numeric", value: 12 },
-        { scene: "gap", type: "numeric" },
-        { scene: "later", type: "numeric", value: 9 },
+      id: "clue", name: "Clue", markers: [
+        { scene: "gap", direction: "rising", description: "" },
+        { scene: "discovery", direction: "falling", description: "Lost" },
       ],
     };
-    expect(continuityHistory(stream, scenes).map(({ number, value, direction }) =>
-      [number, value, direction])).toEqual([[1, 12, undefined], [2, undefined, undefined], [4, 9, "falling"]]);
+    expect(continuityHistory(stream, scenes, 1)).toEqual([]);
+    expect(continuityHistory(stream, scenes).map(({ value }) => value)).toEqual([0, -1]);
+    expect(continuityHistory(stream, [scenes[2], scenes[1]]).map(({ value }) => value)).toEqual([0, 1]);
   });
 });
 
@@ -74,9 +54,9 @@ const betaPath = `${root}/Scenes/Beta.md`;
 const alpha = "Scenes/Alpha.md";
 const beta = "Scenes/Beta.md";
 const sceneText = "---\nrevArc: [{character: Hero, internal: Curious}]\n---\nKeep this prose.\n";
-const original: MarkerValue = { type: "text", description: "The map is gone.", direction: "falling" };
-const later: MarkerValue = { type: "text", description: "They find a copy.", direction: "rising" };
-const merged: MarkerValue = { type: "text", description: "The original is gone; they find a copy.", direction: "rising" };
+const original: MarkerValue = { description: "The map is gone.", direction: "falling" };
+const later: MarkerValue = { description: "They find a copy.", direction: "rising" };
+const merged: MarkerValue = { description: "The original is gone; they find a copy.", direction: "rising" };
 
 function fixture() {
   const app = new FakeApp({
@@ -100,7 +80,7 @@ inkswell:
   const file = app.file(indexPath);
   const edit = (operation: ContinuityEdit) => updateContinuity(app.asApp(), file, operation);
   const read = (path = indexPath) => app.metadataCache.getFileCache(app.file(path))?.frontmatter?.["inkswell"] as InkswellProjectData;
-  const addStream = () => edit({ kind: "create", id: "map", name: "The map", type: "text" });
+  const addStream = () => edit({ kind: "create", id: "map", name: "The map" });
   const mark = (scene: string, value: MarkerValue, id = "map") => edit({ kind: "saveMarker", id, scene, value });
   const history = () => read().continuity?.[0];
   return { app, file, edit, read, addStream, mark, history };
@@ -109,9 +89,9 @@ inkswell:
 describe("persisted continuity streams", () => {
   it("creates a stream with a blank marker and moves it without overwriting another marker", async () => {
     const { edit, addStream, mark, read } = fixture();
-    const marker = { scene: alpha, type: "text", description: "", direction: "stable" } as const;
+    const marker = { scene: alpha, description: "", direction: "stable" } as const;
     await addStream();
-    expect(await edit({ kind: "create", id: "clock", name: "Clock", type: "text", marker })).toBe(true);
+    expect(await edit({ kind: "create", id: "clock", name: "Clock", marker })).toBe(true);
     expect(read().continuity?.[1].markers).toEqual([marker]);
     await mark(alpha, original);
     const move = { kind: "moveMarker", id: "clock", to: "map", marker } as const;
@@ -123,20 +103,12 @@ describe("persisted continuity streams", () => {
     expect(read().continuity?.map((stream) => stream.markers)).toEqual([[], [], [marker]]);
   });
 
-  it("clears a numeric marker's content while retaining the marker", async () => {
-    const { edit, mark, history } = fixture();
-    await edit({ kind: "create", id: "cash", name: "Cash", type: "numeric" });
-    await mark(alpha, { type: "numeric", value: 12 }, "cash");
-    expect(await mark(alpha, { type: "numeric" }, "cash")).toBe(true);
-    expect(history()?.markers).toEqual([{ scene: alpha, type: "numeric" }]);
-  });
-
   it("keeps independent autosaves from two open marker rows", async () => {
     const { edit, addStream, mark, history } = fixture();
     await addStream();
     await mark(alpha, original);
-    const description = { type: "text", description: "" } as const;
-    const direction = { type: "text", direction: "stable" } as const;
+    const description = { description: "" } as const;
+    const direction = { direction: "stable" } as const;
     expect(await edit({ kind: "patchMarker", id: "map", scene: alpha, patch: description })).toBe(true);
     expect(await edit({ kind: "patchMarker", id: "map", scene: alpha, patch: direction })).toBe(true);
     expect(history()?.markers).toEqual([{ scene: alpha, ...description, ...direction }]);
@@ -150,34 +122,19 @@ describe("persisted continuity streams", () => {
     expect(history()?.markers).toEqual([{ scene: alpha, ...original }]);
   });
 
-  it("keeps separate field edits from the same stream snapshot", async () => {
-    const { edit, history } = fixture();
-    await edit({ kind: "create", id: "cash", name: "Cash", type: "numeric", unit: "USD" });
-    const id = history()!.id;
-    const rename = { kind: "edit", id, patch: { name: "  Balance  " } } as const;
-    const changeUnit = { kind: "edit", id, patch: { unit: "  credits  " } } as const;
-    expect(await edit(rename)).toBe(true);
-    expect(await edit(changeUnit)).toBe(true);
-    expect(history()).toMatchObject({ name: "Balance", unit: "credits" });
-    expect(await edit({ kind: "edit", id, patch: { unit: " " } })).toBe(true);
-    expect(history()).not.toHaveProperty("unit");
-  });
-
-  it("keeps independent writes and locks stream type after a marker exists", async () => {
+  it("keeps independent marker writes and a rename from the same draft", async () => {
     const { app, addStream, edit, mark, read } = fixture();
     await addStream();
-    await edit({ kind: "create", id: "cash", name: "Cash", type: "text" });
-    await edit({ kind: "edit", id: "cash", patch: { type: "numeric", unit: "USD" } });
+    await edit({ kind: "create", id: "cash", name: "Cash" });
     await Promise.all([
       mark(alpha, original),
       mark(beta, later),
-      mark(alpha, { type: "numeric", value: 60 }, "cash"),
+      mark(alpha, merged, "cash"),
+      edit({ kind: "edit", id: "cash", name: "  Balance  " }),
     ]);
-    expect(await edit({ kind: "edit", id: "cash", patch: { name: "Spent", type: "text" } })).toBe(false);
-    expect(await edit({ kind: "edit", id: "cash", patch: { name: "Balance" } })).toBe(true);
     expect(read().continuity).toEqual([
-      { id: "map", name: "The map", type: "text", markers: [{ scene: alpha, ...original }, { scene: beta, ...later }] },
-      { id: "cash", name: "Balance", type: "numeric", unit: "USD", markers: [{ scene: alpha, type: "numeric", value: 60 }] },
+      { id: "map", name: "The map", markers: [{ scene: alpha, ...original }, { scene: beta, ...later }] },
+      { id: "cash", name: "Balance", markers: [{ scene: alpha, ...merged }] },
     ]);
     expect(read().arcTracked).toEqual(["[[Hero]]"]);
     expect(app.vault.raw(alphaPath)).toBe(sceneText);

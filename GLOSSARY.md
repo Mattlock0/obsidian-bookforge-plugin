@@ -14,16 +14,16 @@ The writer's text after the keyword inside a **to-do marker**, such as “verify
 An excerpt of the surrounding prose on the same line as a **to-do marker**.
 
 **Continuity stream**:
-A draft's record of how a subject, such as a mystery clue, a relationship, or a cash balance, develops in manuscript reading order. A text stream describes qualitative developments, while a numeric stream tracks measured values.
+A draft's record of how a subject, such as a mystery clue, a relationship, or a character arc, develops in manuscript reading order.
 
 **Continuity marker**:
-A record that a **continuity stream** is tracked in a scene, with at most one marker per stream per scene. A text marker has a direction (rising, falling, or stable), and either type can have blank **continuity marker content**.
+A record that a **continuity stream** is tracked in a scene, with at most one marker per stream per scene. A marker has a direction (rising, falling, or stable) and can have blank **continuity marker content**.
 
 **Continuity marker content**:
-The optional description of the development for a text **continuity marker** or the optional resulting value for a numeric marker.
+The optional description of the development recorded by a **continuity marker**.
 
 **Continuity level**:
-The vertical position of a plotted **continuity marker** on its stream’s graph. Text levels start at zero and change by one step for rising or falling markers after the first, while numeric levels use recorded values.
+The vertical position of a plotted **continuity marker** on its stream’s graph. The first marker sits at zero. Each later marker rises one level, falls one level, or stays at the same level according to its direction.
 
 **Consistency decision**:
 A revision-log entry about keeping details in agreement across a manuscript, such as correcting conflicting dates in two chapters.

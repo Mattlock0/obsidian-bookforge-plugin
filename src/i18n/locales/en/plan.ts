@@ -6,12 +6,7 @@ export const plan = {
   "continuity.new": "New stream",
   "continuity.stream": "Stream",
   "continuity.name": "Stream name",
-  "continuity.type": "Stream type",
-  "continuity.text": "Text",
-  "continuity.numeric": "Numeric",
-  "continuity.unit": "Unit",
   "continuity.content": "Content",
-  "continuity.notes": "Explanation",
   "continuity.direction": "Direction",
   "continuity.currentDirection": "Direction, {direction}",
   "continuity.rising": "Rising",
@@ -24,7 +19,6 @@ export const plan = {
   "continuity.through": "Through scene {number} — {title}",
   "continuity.scene": "Scene {number} — {title}",
   "continuity.level": "Level",
-  "continuity.numericValue": "{value} {unit}",
   "continuity.removeMarker": "Remove marker",
   "continuity.editMarker": "Edit marker",
   "continuity.addMarker": "Add marker",
@@ -47,7 +41,6 @@ export const plan = {
   "continuity.failed": "Could not save the continuity change.",
   "continuity.changed": "The draft changed. Reopen the editor to continue.",
   "continuity.required": "Enter a stream name.",
-  "continuity.invalidMarker": "Enter a valid number.",
   // --- Shared across Plan panels ------------------------------------------
   "plan.goToBeats": "Go to Beats",
 

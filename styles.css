@@ -4568,8 +4568,7 @@ body.inkswell-phone .inkswell-codex__toolbar input[type="search"] {
 
 .inkswell-continuity-x-tick,
 .inkswell-continuity-y-tick,
-.inkswell-continuity-level,
-.inkswell-continuity-unit {
+.inkswell-continuity-level {
   position: absolute;
   color: var(--text-muted);
   font-size: var(--font-ui-small);
@@ -4609,17 +4608,9 @@ body.inkswell-phone .inkswell-codex__toolbar input[type="search"] {
   content: "";
 }
 
-.inkswell-continuity-level,
-.inkswell-continuity-unit {
-  bottom: calc(100% + 0.55rem);
-}
-
 .inkswell-continuity-level {
+  bottom: calc(100% + 0.55rem);
   right: calc(100% + 0.55rem);
-}
-
-.inkswell-continuity-unit {
-  left: 0.5rem;
 }
 
 button.inkswell-continuity-point {
