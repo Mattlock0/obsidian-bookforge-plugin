@@ -68,7 +68,7 @@ function sceneLabel(number: number, title: string): string {
 function renderMarkerSummary(parent: HTMLElement, marker: MarkerValue): void {
   parent.addClass("inkswell-continuity-summary");
   showDirection(parent, marker.direction);
-  if (marker.description) parent.createSpan({ text: marker.description });
+  if (marker.development) parent.createSpan({ text: marker.development });
 }
 
 async function save(app: App, project: Project, edit: ContinuityEdit): Promise<boolean> {
@@ -129,15 +129,15 @@ class StreamModal extends FormModal {
 type Reattachment = { stream: ContinuityStream; marker: ContinuityMarker };
 const blank = { id: "", name: "" };
 
-function markerFields(parent: HTMLElement, marker?: MarkerValue, description = marker?.description ?? "") {
+function markerFields(parent: HTMLElement, marker?: MarkerValue, development = marker?.development ?? "") {
   let direction = marker?.direction ?? "stable";
   directionControl(new Setting(parent).setName(t("continuity.direction")).controlEl, direction, (value) => { direction = value; });
-  const label = t("continuity.content");
+  const label = t("continuity.development");
   new Setting(parent).setName(label).addTextArea((input) => {
-    input.setValue(description).onChange((value) => { description = value; });
+    input.setValue(development).onChange((value) => { development = value; });
     input.inputEl.setAttribute("aria-label", label);
   });
-  return (): MarkerValue => ({ description: description.trim(), direction });
+  return (): MarkerValue => ({ development: development.trim(), direction });
 }
 
 class MarkerModal extends FormModal {
@@ -197,8 +197,8 @@ class MarkerModal extends FormModal {
       this.renderOriginal(parent, t("continuity.sourceMarker", { title: sceneTitle(source.marker.cutFrom ?? source.marker.scene) }), source.marker);
       if (destination) this.renderOriginal(parent, t("continuity.destinationMarker", { title: sceneTitle(this.scene) }), destination);
     }
-    const description = [destination?.description, source?.marker.description].filter(Boolean).join("\n\n");
-    this.readMarker = markerFields(parent, destination ?? source?.marker, description);
+    const development = [destination?.development, source?.marker.development].filter(Boolean).join("\n\n");
+    this.readMarker = markerFields(parent, destination ?? source?.marker, development);
     const buttons = new Setting(parent)
       .addButton((button) => button.setButtonText(t(source && destination ? "continuity.combine" : "common.save"))
         .setCta().onClick(() => void this.trySubmit()))
@@ -310,8 +310,8 @@ class InlineMarkerEditor {
     this.current = { scene, stream: stream.id, node };
     node.createEl("strong", { text: label });
     const read = markerFields(node, marker);
-    const content = node.querySelector("textarea");
-    if (content) tagField(content, `continuity:${project.vaultPath}:${scene}:${stream.id}:TEXTAREA`);
+    const development = node.querySelector("textarea");
+    if (development) tagField(development, `continuity:${project.vaultPath}:${scene}:${stream.id}:TEXTAREA`);
     let busy = false;
     const submit = async (edit: ContinuityEdit) => {
       if (!await save(app, project, edit)) return;
@@ -339,7 +339,7 @@ class InlineMarkerEditor {
         });
       }));
     }
-    content?.focus();
+    development?.focus();
   }
 }
 
@@ -361,7 +361,7 @@ function streamLabels(streams: ContinuityStream[]): Map<string, string> {
 
 export class SceneContinuitySection {
   private context?: string;
-  private draft?: { name: string; content: string; direction: Direction };
+  private draft?: { name: string; development: string; direction: Direction };
   private refreshRows?: () => void;
 
   render(parent: HTMLElement, app: App, project: Project | undefined, path: string): void {
@@ -391,7 +391,7 @@ export class SceneContinuitySection {
     };
     this.refreshRows = renderRows;
     add.onclick = () => {
-      this.draft = { name: "", content: "", direction: "stable" };
+      this.draft = { name: "", development: "", direction: "stable" };
       renderRows();
       rows.querySelector<HTMLElement>(".inkswell-continuity-scene-row:last-child input")?.focus();
     };
@@ -443,7 +443,7 @@ export class SceneContinuitySection {
       queue(async () => {
         const target = options.get(name);
         if (!target && !createNew) return;
-        const value: MarkerValue = current ?? { direction: draft?.direction ?? "stable", description: draft?.content.trim() ?? "" };
+        const value: MarkerValue = current ?? { direction: draft?.direction ?? "stable", development: draft?.development.trim() ?? "" };
         const id = target?.id ?? newListItemId("stream");
         const edit: ContinuityEdit = current && stream ?
           { kind: "moveMarker", id: stream.id, to: id, marker: current, ...(target ? {} : { name }) } :
@@ -501,22 +501,21 @@ export class SceneContinuitySection {
         }
       });
     };
-    const contentLabel = t("continuity.content");
-    const contentAttr = { "aria-label": contentLabel, placeholder: contentLabel };
+    const developmentLabel = t("continuity.development");
+    const developmentAttr = { "aria-label": developmentLabel, placeholder: developmentLabel };
     const directionRow = row.createDiv();
     const direction = directionControl(directionRow, marker?.direction ?? draft?.direction ?? "stable", (value) => {
       if (draft) draft.direction = value;
       update({ direction: value });
     });
     tag(direction, "direction");
-    const content = row.createEl("textarea", { cls: "inkswell-inspector__textarea inkswell-continuity-content", attr: contentAttr });
-    content.rows = 2;
-    tag(content, "content");
-    content.value = marker?.description ?? draft?.content ?? "";
-    content.oninput = () => { if (draft) draft.content = content.value; };
-    content.onchange = () => {
-      const description = content.value.trim();
-      update({ description });
+    const development = row.createEl("textarea", { cls: "inkswell-inspector__textarea inkswell-continuity-development", attr: developmentAttr });
+    development.rows = 2;
+    tag(development, "development");
+    development.value = marker?.development ?? draft?.development ?? "";
+    development.oninput = () => { if (draft) draft.development = development.value; };
+    development.onchange = () => {
+      update({ development: development.value.trim() });
     };
   }
 }
@@ -528,7 +527,7 @@ function openPoint(app: App, point: Point): void {
 
 function renderGraph(
   parent: HTMLElement, app: App, points: Point[], sceneCount: number,
-  selectPoint: (point: Point) => void, editPoint: (point: Point) => void,
+  selectPoint: (point?: Point) => void, editPoint: (point: Point) => void,
 ): Map<string, HTMLElement> {
   const nodes = new Map<string, HTMLElement>();
   if (!points.length) return nodes;
@@ -572,38 +571,72 @@ function renderGraph(
     const tick = graph.createSpan({ cls: "inkswell-continuity-y-tick", text: formatNumber(level) });
     tick.setCssProps({ "--inkswell-continuity-tick": `${yAt(level)}%` });
   }
-  const details = parent.createDiv({ cls: "inkswell-continuity-details", attr: { "aria-live": "polite" } });
+  parent.addClass("inkswell-continuity-plot");
+  const preview = parent.createDiv({ cls: "inkswell-continuity-preview", attr: { "aria-hidden": "true" } });
+  preview.hidden = true;
+  let active: HTMLElement | undefined;
+  const hide = () => {
+    if (!active) return;
+    active = undefined;
+    preview.hidden = true;
+    selectPoint();
+  };
+  scroll.onscroll = hide;
+  preview.onpointerleave = (event) => {
+    if (event.pointerType !== "touch" && event.relatedTarget !== active) hide();
+  };
 
   for (const point of points) {
     const label = sceneLabel(point.number, point.scene.title);
-    const summary = [t(directions[point.direction]), point.marker.description].filter(Boolean).join(" ? ");
+    const summary = [label, t(directions[point.direction]), point.marker.development].filter(Boolean).join(". ");
     const button = graph.createEl("button", {
       cls: "inkswell-continuity-point", type: "button",
-      attr: { "aria-label": `${label}. ${summary}`, "aria-keyshortcuts": "Shift+Enter" },
+      attr: { "aria-keyshortcuts": "Shift+Enter" },
     });
+    // Obsidian turns aria-label into a second tooltip. Use the button's text for its accessible name.
+    button.createSpan({ cls: "inkswell-continuity-point__label", text: summary });
     nodes.set(point.scene.id, button);
     button.setCssProps({ left: `${xAt(point.number)}%`, top: `${yAt(point.value)}%` });
     const open = () => openPoint(app, point);
-    const show = (touch = isMobileApp()) => {
+    const show = () => {
+      active = button;
       selectPoint(point);
-      details.empty();
-      details.createEl("strong", { text: label });
-      renderMarkerSummary(details.createSpan(), point.marker);
-      if (touch) {
-        details.createEl("button", { type: "button", text: t("continuity.openScene") }).onclick = open;
-      }
-      details.createEl("button", { type: "button", text: t("continuity.editMarker") }).onclick = () => editPoint(point);
+      preview.empty();
+      if (point.marker.development) preview.createDiv({ text: point.marker.development });
+      preview.createDiv({ cls: "inkswell-continuity-preview__scene", text: point.scene.title });
+      preview.hidden = false;
+      preview.scrollTop = 0;
+
+      // Anchor outside the horizontal scroller so the preview can extend over the list.
+      const bounds = parent.getBoundingClientRect();
+      const rect = button.getBoundingClientRect();
+      const left = rect.left + (rect.width - preview.offsetWidth) / 2 - bounds.left;
+      const above = rect.top >= preview.offsetHeight && rect.top > button.win.innerHeight - rect.bottom;
+      // Overlap the round hit area slightly so the pointer can enter a scrollable preview.
+      const edge = above ? rect.top - preview.offsetHeight + 5 : rect.bottom - 5;
+      preview.setCssProps({
+        left: Math.max(0, Math.min(left, bounds.width - preview.offsetWidth)) + "px",
+        top: edge - bounds.top + "px",
+      });
     };
     let touch = isMobileApp();
-    button.onpointerdown = (event) => { touch = isMobileApp() || event.pointerType === "touch"; };
-    button.onpointerenter = () => show();
-    button.onfocus = () => show(touch);
+    button.onpointerdown = (event) => { touch = event.pointerType === "touch"; };
+    button.onpointerenter = (event) => { if (event.pointerType !== "touch") show(); };
+    button.onpointerleave = (event) => {
+      if (event.pointerType === "touch" || active !== button) return;
+      const next = event.relatedTarget;
+      if (next && "nodeType" in next && preview.contains(next as Node)) return;
+      hide();
+    };
+    button.onfocus = show;
+    button.onblur = () => { if (active === button) hide(); };
     button.onkeydown = (event) => {
+      if (event.key === "Escape") hide();
       if (event.key !== "Enter" || !event.shiftKey) return;
       event.preventDefault();
       editPoint(point);
     };
-    button.onclick = () => { if (touch) show(true); else open(); };
+    button.onclick = () => { if (touch) { button.focus(); show(); } else open(); };
   }
   return nodes;
 }
@@ -674,17 +707,18 @@ export class ContinuityPanel {
     const rows = new Map<string, { card: HTMLElement; edit: () => void }>();
     let previous: Point | undefined;
     let highlighted: string | undefined;
-    const highlight = (id: string) => {
+    const highlight = (id?: string) => {
       if (highlighted) {
         rows.get(highlighted)?.card.removeClass("is-highlighted");
         nodes.get(highlighted)?.removeClass("is-highlighted");
       }
       highlighted = id;
+      if (!id) return;
       rows.get(id)?.card.addClass("is-highlighted");
       nodes.get(id)?.addClass("is-highlighted");
     };
     const nodes = renderGraph(graph, this.app, points, scenes.length,
-      (point) => highlight(point.scene.id), (point) => rows.get(point.scene.id)?.edit());
+      (point) => highlight(point?.scene.id), (point) => rows.get(point.scene.id)?.edit());
     for (const point of points) {
       const gap = previous ? point.number - previous.number - 1 : 0;
       previous = point;
@@ -697,16 +731,18 @@ export class ContinuityPanel {
       const edit = () => this.editor.open(card, this.app, project, stream, point.scene.id, point.scene.title, point.marker);
       rows.set(point.scene.id, { card, edit });
       card.onpointerenter = () => highlight(point.scene.id);
+      card.onpointerleave = () => { if (highlighted === point.scene.id) highlight(); };
+      card.addEventListener("focusout", () => { if (highlighted === point.scene.id) highlight(); });
       card.addEventListener("focusin", () => highlight(point.scene.id));
       const header = card.createDiv({ cls: "inkswell-beat__header inkswell-continuity-card__header" });
       const title = header.createDiv({ cls: "inkswell-beat__header inkswell-continuity-card__title" });
-      title.createSpan({ cls: "inkswell-beat__name", text: point.scene.title });
       showDirection(title, point.direction);
+      title.createSpan({ cls: "inkswell-beat__name", text: point.scene.title });
       const actions = header.createDiv({ cls: "inkswell-continuity-actions" });
       actions.createEl("button", { type: "button", text: t("continuity.openScene") }).onclick = () => openPoint(this.app, point);
       actions.createEl("button", { type: "button", text: t("continuity.editMarker") }).onclick = edit;
       const marker = point.marker;
-      if (marker.description) card.createDiv({ cls: "inkswell-beat__blurb", text: marker.description });
+      if (marker.development) card.createDiv({ cls: "inkswell-beat__blurb", text: marker.development });
       mounted = this.editor.mount(card, point.scene.id, stream.id) || mounted;
     }
     const cut = stream.markers.filter((marker) => !active.has(marker.scene));

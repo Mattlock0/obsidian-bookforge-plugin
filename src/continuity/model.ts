@@ -1,5 +1,5 @@
 export type Direction = "rising" | "falling" | "stable";
-export type MarkerValue = { direction: Direction; description: string };
+export type MarkerValue = { direction: Direction; development: string };
 export type ContinuityMarker = MarkerValue & { scene: string; cutFrom?: string };
 export type MarkerPatch = Partial<MarkerValue>;
 export interface ContinuityStream {
@@ -89,7 +89,7 @@ export type ContinuityEdit =
   | { kind: "reattach"; id: string; from: ContinuityMarker; to?: ContinuityMarker; scene: string; value: MarkerValue };
 
 function sameMarker(a: ContinuityMarker | undefined, b: ContinuityMarker | undefined): boolean {
-  return a?.scene === b?.scene && a?.description === b?.description &&
+  return a?.scene === b?.scene && a?.development === b?.development &&
     a?.direction === b?.direction;
 }
 
@@ -98,7 +98,7 @@ function validValue(value: MarkerValue): boolean {
 }
 
 export function patchContinuityMarker(current: ContinuityMarker, patch: MarkerPatch): ContinuityMarker | null {
-  const marker = { ...current, direction: patch.direction ?? current.direction, description: patch.description ?? current.description };
+  const marker = { ...current, direction: patch.direction ?? current.direction, development: patch.development ?? current.development };
   return validValue(marker) ? marker : null;
 }
 

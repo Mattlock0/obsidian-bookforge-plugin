@@ -18,10 +18,10 @@ describe("continuity history", () => {
     expect(continuityHistory({
       id: "clue", name: "The clue",
       markers: [
-        { scene: "discovery", description: "Found", direction: "rising" },
-        { scene: "later", description: "Lost", direction: "falling" },
-        { scene: "flashback", description: "Hidden", direction: "falling" },
-        { scene: "cut", description: "Cut", direction: "stable" },
+        { scene: "discovery", development: "Found", direction: "rising" },
+        { scene: "later", development: "Lost", direction: "falling" },
+        { scene: "flashback", development: "Hidden", direction: "falling" },
+        { scene: "cut", development: "Cut", direction: "stable" },
       ],
     }, scenes, 3).map(({ number, value, direction }) => [number, value, direction])).toEqual([
       [1, 0, "falling"], [3, 1, "rising"],
@@ -37,8 +37,8 @@ describe("continuity history", () => {
   it("plots blank markers and recalculates levels when scenes move", () => {
     const stream: ContinuityStream = {
       id: "clue", name: "Clue", markers: [
-        { scene: "gap", direction: "rising", description: "" },
-        { scene: "discovery", direction: "falling", description: "Lost" },
+        { scene: "gap", direction: "rising", development: "" },
+        { scene: "discovery", direction: "falling", development: "Lost" },
       ],
     };
     expect(continuityHistory(stream, scenes, 1)).toEqual([]);
@@ -54,9 +54,9 @@ const betaPath = `${root}/Scenes/Beta.md`;
 const alpha = "Scenes/Alpha.md";
 const beta = "Scenes/Beta.md";
 const sceneText = "---\nrevArc: [{character: Hero, internal: Curious}]\n---\nKeep this prose.\n";
-const original: MarkerValue = { description: "The map is gone.", direction: "falling" };
-const later: MarkerValue = { description: "They find a copy.", direction: "rising" };
-const merged: MarkerValue = { description: "The original is gone; they find a copy.", direction: "rising" };
+const original: MarkerValue = { development: "The map is gone.", direction: "falling" };
+const later: MarkerValue = { development: "They find a copy.", direction: "rising" };
+const merged: MarkerValue = { development: "The original is gone; they find a copy.", direction: "rising" };
 
 function fixture() {
   const app = new FakeApp({
@@ -89,7 +89,7 @@ inkswell:
 describe("persisted continuity streams", () => {
   it("creates a stream with a blank marker and moves it without overwriting another marker", async () => {
     const { edit, addStream, mark, read } = fixture();
-    const marker = { scene: alpha, description: "", direction: "stable" } as const;
+    const marker = { scene: alpha, development: "", direction: "stable" } as const;
     await addStream();
     expect(await edit({ kind: "create", id: "clock", name: "Clock", marker })).toBe(true);
     expect(read().continuity?.[1].markers).toEqual([marker]);
@@ -107,11 +107,11 @@ describe("persisted continuity streams", () => {
     const { edit, addStream, mark, history } = fixture();
     await addStream();
     await mark(alpha, original);
-    const description = { description: "" } as const;
+    const development = { development: "" } as const;
     const direction = { direction: "stable" } as const;
-    expect(await edit({ kind: "patchMarker", id: "map", scene: alpha, patch: description })).toBe(true);
+    expect(await edit({ kind: "patchMarker", id: "map", scene: alpha, patch: development })).toBe(true);
     expect(await edit({ kind: "patchMarker", id: "map", scene: alpha, patch: direction })).toBe(true);
-    expect(history()?.markers).toEqual([{ scene: alpha, ...description, ...direction }]);
+    expect(history()?.markers).toEqual([{ scene: alpha, ...development, ...direction }]);
   });
 
   it("keeps a marker saved from another surface while an assignment is open", async () => {

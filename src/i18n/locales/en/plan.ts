@@ -6,7 +6,7 @@ export const plan = {
   "continuity.new": "New stream",
   "continuity.stream": "Stream",
   "continuity.name": "Stream name",
-  "continuity.content": "Content",
+  "continuity.development": "Development",
   "continuity.direction": "Direction",
   "continuity.currentDirection": "Direction, {direction}",
   "continuity.rising": "Rising",

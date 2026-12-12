@@ -123,7 +123,7 @@ Ordered `[{id, title, color?}]` (edited in Plan → **Grid**). Array order = col
 
 Optional array of streams `{id, name, markers}`. `id` is stable across a rename.
 
-- Marker: `{scene, description, direction}`, where `description` can be blank and `direction` is `rising`, `falling`, or `stable`.
+- Marker: `{scene, development, direction}`, where `development` can be blank and `direction` is `rising`, `falling`, or `stable`.
 - `scene` is a Markdown file path relative to the index note's folder. A single-note draft uses `.`. Renaming a manuscript scene rewrites its reference in the same index transaction as the Longform scene list.
 - A stream has at most one attached marker per scene. Graph and query positions derive from the current Longform manuscript order. A marker whose path is outside that order is retained for reattachment or removal. Returning a note at the recorded path restores the marker automatically. A same-path replacement is indistinguishable under this index-only contract.
 - If a rename or a draft copy rebinds a marker to a path already carrying cut history, the incoming marker stays attached. The earlier marker keeps its former path in optional `cutFrom` and receives a distinct `|<number>|<former path>` reference until reattached or removed.
