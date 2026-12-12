@@ -26,7 +26,6 @@ import { Project } from "../projects/types";
 import { tryFileOp } from "../lib/notify";
 import { sanitizeSegment } from "../settings/folders";
 import { EditSceneModal } from "./edit-scene-modal";
-import { readSceneMeta, writeSceneMeta } from "./scene-meta";
 import type InkswellPlugin from "../../main";
 
 /** Single/multi-line text prompt on the house scaffold (FormModal supplies
@@ -199,25 +198,6 @@ export function openSceneOnModClick(el: HTMLElement, app: App, path: string | nu
   });
 }
 
-export async function editSynopsis(
-  app: App,
-  file: TFile,
-  /** Marks the write as the app's own so the host soft-refreshes in place. */
-  mark: (path: string) => void = () => {}
-): Promise<void> {
-  const current = readSceneMeta(app, file).synopsis ?? "";
-  const value = await promptText(app, {
-    title: t("scene.synopsis.title", { name: file.basename }),
-    value: current,
-    multiline: true,
-    cta: t("common.save"),
-  });
-  if (value !== null) {
-    mark(file.path);
-    await tryFileOp(() => writeSceneMeta(app, file, { synopsis: value }), t("scene.synopsis.failed"));
-  }
-}
-
 /**
  * Rename a scene (prompt → file rename + index/beat title rewrite). Returns the
  * new vault path on success, or null if cancelled / unchanged / name-taken — so
@@ -296,7 +276,7 @@ export async function deleteScene(
   }, t("scene.delete.failed", { title }));
 }
 
-/** Add the common scene items (Open / Edit synopsis / Rename / Delete) to a menu. */
+/** Add the common scene items (Open / Edit scene / Rename / Delete) to a menu. */
 export function addSceneMenuItems(
   menu: Menu,
   app: App,
@@ -321,9 +301,6 @@ export function addSceneMenuItems(
   }
   menu.addItem((i) =>
     i.setTitle(t("scene.menu.edit")).setIcon("settings-2").onClick(() => new EditSceneModal(app, file, project, opts.plugin ?? null).open())
-  );
-  menu.addItem((i) =>
-    i.setTitle(t("scene.menu.editSynopsis")).setIcon("text").onClick(() => void editSynopsis(app, file, mark))
   );
   menu.addItem((i) =>
     i.setTitle(t("scene.menu.rename")).setIcon("pencil").onClick(async () => {

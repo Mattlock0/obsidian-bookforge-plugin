@@ -158,7 +158,7 @@ export class InkswellView extends ItemView {
       else this.updateInspector();
     });
     this.overview = new OverviewPanel(this.app, plugin, store, plugin.activeProject);
-    this.continuity = new ContinuityPanel(this.app);
+    this.continuity = new ContinuityPanel(this.app, plugin);
     this.beats = new BeatPanel(this.app, plugin, store, plugin.activeProject);
     this.structure = new StructurePanel(this.app, plugin, store, plugin.activeProject);
     this.codex = new CodexPanel(this.app, plugin);

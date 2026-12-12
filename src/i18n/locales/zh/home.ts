@@ -276,15 +276,12 @@ export const home: Catalog = {
   "scene.audit.notePlaceholder": "这个场景在修订时需要什么…",
 
   // --- Scenes → actions and menu (scene-actions.ts) ---------------------------
-  "scene.synopsis.title": "梗概：{name}",
-  "scene.synopsis.failed": "无法保存梗概。",
   "scene.rename.title": "重命名场景",
   "scene.rename.invalid": "这个名称不能用作文件名。",
   "scene.rename.failed": "无法重命名“{title}”。",
   "scene.delete.confirm": "删除场景“{title}”？它将被移到回收站并从项目中移除。",
   "scene.delete.failed": "无法删除“{title}”。",
   "scene.menu.edit": "编辑场景…",
-  "scene.menu.editSynopsis": "编辑梗概…",
   "scene.menu.rename": "重命名…",
   "scene.menu.delete": "删除场景",
 

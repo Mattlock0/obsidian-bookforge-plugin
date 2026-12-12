@@ -35,7 +35,7 @@ export const plan = {
   "continuity.sourceMarker": "Marker from {title}",
   "continuity.destinationMarker": "Existing marker in {title}",
   "continuity.combine": "Save combined marker",
-  "continuity.openScene": "Open scene",
+  "continuity.reattachHeading": "Reattach marker — {name}",
   "continuity.delete.one": "Delete {name} and its {count} marker, including any marker outside the manuscript?",
   "continuity.delete.other": "Delete {name} and its {count} markers, including any markers outside the manuscript?",
   "continuity.failed": "Could not save the continuity change.",

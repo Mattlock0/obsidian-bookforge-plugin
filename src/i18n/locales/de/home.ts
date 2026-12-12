@@ -276,15 +276,12 @@ export const home: Catalog = {
   "scene.audit.notePlaceholder": "Was diese Szene in der Überarbeitung braucht …",
 
   // --- Scenes → actions and menu (scene-actions.ts) ---------------------------
-  "scene.synopsis.title": "Synopsis – {name}",
-  "scene.synopsis.failed": "Die Synopsis konnte nicht gespeichert werden.",
   "scene.rename.title": "Szene umbenennen",
   "scene.rename.invalid": "Dieser Name kann nicht als Dateiname verwendet werden.",
   "scene.rename.failed": "„{title}“ konnte nicht umbenannt werden.",
   "scene.delete.confirm": "Szene „{title}“ löschen? Sie wird in den Papierkorb verschoben und aus dem Projekt entfernt.",
   "scene.delete.failed": "„{title}“ konnte nicht gelöscht werden.",
   "scene.menu.edit": "Szene bearbeiten …",
-  "scene.menu.editSynopsis": "Synopsis bearbeiten …",
   "scene.menu.rename": "Umbenennen …",
   "scene.menu.delete": "Szene löschen",
 

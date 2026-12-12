@@ -4720,10 +4720,11 @@ button.inkswell-continuity-point.is-highlighted::before {
   margin-inline: var(--size-4-3);
 }
 
-.inkswell-continuity-editor {
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--background-modifier-border);
-  border-radius: var(--radius-m);
+.inkswell-continuity-actions .inkswell-rowmenu {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 0;
+  width: var(--input-height);
 }
 
 .inkswell-continuity-card.is-highlighted {

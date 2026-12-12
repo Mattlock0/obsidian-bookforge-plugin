@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { continuityGraphMinWidth, continuityHistory } from "../src/continuity/model";
+import { MarkerSession } from "../src/continuity/marker-session";
 import type { ContinuityEdit, ContinuityStream, MarkerValue } from "../src/continuity/model";
 import { createDraft } from "../src/projects/draft-actions";
 import { relinkSceneInIndex, removeSceneFromIndex, renameSceneInIndex, updateContinuity, updateDraftFields, updateScenes } from "../src/projects/index-writer";
@@ -87,6 +88,39 @@ inkswell:
 }
 
 describe("persisted continuity streams", () => {
+  it("assigns once and keeps pending edits when switching streams before the cache refreshes", async () => {
+    const { edit, addStream, read } = fixture();
+    await addStream();
+    await edit({ kind: "create", id: "clock", name: "Clock" });
+    const [map, clock] = read().continuity!;
+    const session = new MarkerSession(alpha, edit);
+    const first = session.select(map);
+    const direction = session.patch(map, { direction: "falling" });
+    const second = session.select(clock);
+    expect(session.select(map).marker.direction).toBe("falling");
+    const text = session.patch(map, { development: original.development });
+    expect(await Promise.all([direction, second.pending, text])).toEqual([true, true, true]);
+    expect(first.marker).toEqual({ scene: alpha, ...original });
+    expect(read().continuity?.map((s) => s.markers)).toEqual([
+      [first.marker], [{ scene: alpha, direction: "stable", development: "" }],
+    ]);
+  });
+
+  it("isolates a stale assignment without patching another writer's marker or blocking other streams", async () => {
+    const { edit, addStream, mark, read } = fixture();
+    await addStream();
+    await edit({ kind: "create", id: "clock", name: "Clock" });
+    const [map, clock] = read().continuity!;
+    await mark(alpha, original);
+    const session = new MarkerSession(alpha, edit);
+    session.select(map);
+    expect(await session.patch(map, later)).toBe(false);
+    expect(await session.patch(clock, later)).toBe(true);
+    expect(read().continuity?.map((s) => s.markers)).toEqual([
+      [{ scene: alpha, ...original }], [{ scene: alpha, ...later }],
+    ]);
+  });
+
   it("creates a stream with a blank marker and moves it without overwriting another marker", async () => {
     const { edit, addStream, mark, read } = fixture();
     const marker = { scene: alpha, development: "", direction: "stable" } as const;

@@ -274,15 +274,12 @@ export const home = {
   "scene.audit.notePlaceholder": "What this scene needs in revision…",
 
   // --- Scenes → actions and menu (scene-actions.ts) ---------------------------
-  "scene.synopsis.title": "Synopsis — {name}",
-  "scene.synopsis.failed": "Couldn't save the synopsis.",
   "scene.rename.title": "Rename scene",
   "scene.rename.invalid": "That name can't be used as a file name.",
   "scene.rename.failed": "Couldn't rename \"{title}\".",
   "scene.delete.confirm": "Delete scene \"{title}\"? It will be moved to trash and removed from the project.",
   "scene.delete.failed": "Couldn't delete \"{title}\".",
   "scene.menu.edit": "Edit scene…",
-  "scene.menu.editSynopsis": "Edit synopsis…",
   "scene.menu.rename": "Rename…",
   "scene.menu.delete": "Delete scene",
 

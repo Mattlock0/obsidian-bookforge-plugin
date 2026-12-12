@@ -276,15 +276,12 @@ export const home: Catalog = {
   "scene.audit.notePlaceholder": "推敲でこのシーンに必要なこと…",
 
   // --- Scenes → actions and menu (scene-actions.ts) ---------------------------
-  "scene.synopsis.title": "あらすじ — {name}",
-  "scene.synopsis.failed": "あらすじを保存できませんでした。",
   "scene.rename.title": "シーン名を変更",
   "scene.rename.invalid": "その名前はファイル名に使えません。",
   "scene.rename.failed": "「{title}」の名前を変更できませんでした。",
   "scene.delete.confirm": "シーン「{title}」を削除しますか？ ゴミ箱に移動し、プロジェクトから外します。",
   "scene.delete.failed": "「{title}」を削除できませんでした。",
   "scene.menu.edit": "シーンを編集…",
-  "scene.menu.editSynopsis": "あらすじを編集…",
   "scene.menu.rename": "名前を変更…",
   "scene.menu.delete": "シーンを削除",
 

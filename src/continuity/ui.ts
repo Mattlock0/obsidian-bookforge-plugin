@@ -1,13 +1,16 @@
-import { App, DropdownComponent, FuzzySuggestModal, Modal, Notice, setIcon, Setting, TFile } from "obsidian";
+import { App, DropdownComponent, FuzzySuggestModal, Menu, Modal, Notice, setIcon, Setting, TFile } from "obsidian";
 import { formatNumber, t, tp } from "../i18n";
 import { FormModal } from "../lib/form-modal";
-import { tagField } from "../lib/focus-preserve";
+import type InkswellPlugin from "../../main";
+import { attachRowMenu } from "../lib/row-menu";
+import { commitFocusedField, tagField } from "../lib/focus-preserve";
 import { newListItemId } from "../lib/list-override";
 import { tryFileOp } from "../lib/notify";
 import { isMobileApp } from "../lib/platform";
 import { updateContinuity } from "../projects/index-writer";
 import type { Project } from "../projects/types";
-import { confirmDelete, openScene, sceneNoteLink } from "../scenes/scene-actions";
+import { addSceneMenuItems, confirmDelete, openScene, sceneNoteLink } from "../scenes/scene-actions";
+import { MarkerSession } from "./marker-session";
 import {
   continuityGraphMinWidth,
   continuityHistory,
@@ -126,110 +129,135 @@ class StreamModal extends FormModal {
   }
 }
 
-type Reattachment = { stream: ContinuityStream; marker: ContinuityMarker };
-const blank = { id: "", name: "" };
-
-function markerFields(parent: HTMLElement, marker?: MarkerValue, development = marker?.development ?? "") {
-  let direction = marker?.direction ?? "stable";
-  directionControl(new Setting(parent).setName(t("continuity.direction")).controlEl, direction, (value) => { direction = value; });
-  const label = t("continuity.development");
-  new Setting(parent).setName(label).addTextArea((input) => {
-    input.setValue(development).onChange((value) => { development = value; });
-    input.inputEl.setAttribute("aria-label", label);
-  });
-  return (): MarkerValue => ({ development: development.trim(), direction });
+async function removeMarker(app: App, project: Project, stream: ContinuityStream, marker: ContinuityMarker, scene: string) {
+  if (!await confirmDelete(app, t("continuity.confirmMarkerRemoval", { stream: stream.name, scene }))) return false;
+  return save(app, project, { kind: "removeMarker", id: stream.id, scene: marker.scene, expected: marker });
 }
+
+type MarkerTarget =
+  | { scene: string; stream?: ContinuityStream; source?: undefined }
+  | { stream: ContinuityStream; source: ContinuityMarker; scene?: undefined };
 
 class MarkerModal extends FormModal {
   protected cta = null;
-  private stream?: ContinuityStream;
-  private scene: string;
-  private readMarker?: () => MarkerValue;
   private destination?: ContinuityMarker;
+  private scene: string;
+  private value?: MarkerValue;
+  private session?: MarkerSession;
 
-  constructor(app: App, private project: Project, path = "", private source?: Reattachment) {
+  constructor(app: App, private project: Project, private target: MarkerTarget) {
     super(app);
-    this.scene = path;
-    this.stream = source?.stream;
+    this.scene = target.scene ?? "";
+    if (!target.source) this.session = new MarkerSession(this.scene, (edit) => save(app, project, edit));
+  }
+
+  onClose(): void {
+    commitFocusedField(this.contentEl);
+    super.onClose();
   }
 
   protected renderForm(parent: HTMLElement): void {
     const scenes = manuscript(this.project);
     const streams = continuityStreams(this.project.inkswell?.continuity);
-    const source = this.source;
-    this.titleEl.setText(t(source ? "continuity.reattach" : "continuity.update"));
+    const { source, stream } = this.target;
+    const title = source ? sceneTitle(source.cutFrom ?? source.scene) :
+      scenes.find((scene) => scene.id === this.scene)?.title ?? sceneTitle(this.scene);
+    parent.createEl("h3", { text: t(source ? "continuity.reattachHeading" : "scene.edit.heading", { name: title }) });
     if (!streams.length) {
       parent.createEl("p", { text: t("continuity.none") });
       return;
     }
-    if (!source) {
-      const number = scenes.findIndex((entry) => entry.id === this.scene) + 1;
-      parent.createEl("p", { text: sceneLabel(number, scenes[number - 1]?.title ?? sceneTitle(this.scene)) });
-    }
+    const labels = streamLabels(streams);
     const fields = parent.createDiv();
-    const render = () => this.renderMarker(fields);
-    if (source) {
-      select(parent, t("continuity.destination"), [
-        { id: "", name: t("continuity.destination") },
-        ...scenes.flatMap(({ id, title }, index) => id ? [{ id, name: sceneLabel(index + 1, title) }] : []),
-      ], this.scene, (id) => {
-        this.scene = id;
-        render();
-      });
+    if (stream) {
+      parent.createEl("strong", { text: labels.get(stream.id) ?? stream.name });
+      if (source) {
+        select(parent, t("continuity.destination"), [
+          { id: "", name: t("continuity.destination") },
+          ...scenes.flatMap(({ id, title }, index) => id ? [{ id, name: sceneLabel(index + 1, title) }] : []),
+        ], "", (id) => {
+          this.scene = id;
+          this.renderMarker(fields, stream, title);
+        });
+      } else this.renderMarker(fields, stream, title);
     } else {
-      select(parent, t("continuity.stream"), [{ ...blank, name: t("continuity.select") }, ...streams], "", (id) => {
-        this.stream = streams.find((stream) => stream.id === id);
-        render();
-      });
+      select(parent, t("continuity.stream"), [
+        { id: "", name: t("continuity.select") },
+        ...Array.from(labels, ([id, name]) => ({ id, name })),
+      ], "", (id) => this.renderMarker(fields, streams.find((entry) => entry.id === id), title));
     }
     parent.appendChild(fields);
-    render();
   }
 
-  private renderMarker(parent: HTMLElement): void {
+  private renderMarker(parent: HTMLElement, stream: ContinuityStream | undefined, title: string): void {
     parent.empty();
-    const stream = this.stream;
-    const source = this.source;
+    this.value = undefined;
     if (!stream || !this.scene) return;
-    const destination = stream.markers.find((marker) => marker.scene === this.scene);
+    const source = this.target.source;
+    const scene = this.scene;
+    const entry = this.session?.select(stream);
+    const destination = entry?.marker ?? stream.markers.find((marker) => marker.scene === scene);
     this.destination = destination;
+    const value: MarkerValue = {
+      direction: destination?.direction ?? source?.direction ?? "stable",
+      development: [destination?.development, source?.development].filter(Boolean).join("\n\n"),
+    };
+    this.value = value;
     if (source) {
-      this.renderOriginal(parent, t("continuity.sourceMarker", { title: sceneTitle(source.marker.cutFrom ?? source.marker.scene) }), source.marker);
-      if (destination) this.renderOriginal(parent, t("continuity.destinationMarker", { title: sceneTitle(this.scene) }), destination);
+      renderMarkerSummary(new Setting(parent).setName(t("continuity.sourceMarker", { title })).descEl, source);
+      if (destination) renderMarkerSummary(new Setting(parent).setName(t("continuity.destinationMarker", {
+        title: sceneTitle(scene),
+      })).descEl, destination);
     }
-    const development = [destination?.development, source?.marker.development].filter(Boolean).join("\n\n");
-    this.readMarker = markerFields(parent, destination ?? source?.marker, development);
-    const buttons = new Setting(parent)
-      .addButton((button) => button.setButtonText(t(source && destination ? "continuity.combine" : "common.save"))
-        .setCta().onClick(() => void this.trySubmit()))
-      .addButton((button) => button.setButtonText(t("common.cancel")).onClick(() => this.close()));
-    if (destination && !source) {
-      buttons.addButton((button) => button.setButtonText(t("continuity.removeMarker")).onClick(() => {
-        void this.trySubmit(() => save(this.app, this.project, {
-          kind: "removeMarker", id: stream.id, scene: this.scene, expected: destination,
-        }));
-      }));
+
+    const change = (patch: MarkerPatch) => {
+      Object.assign(value, patch);
+      void this.session?.patch(stream, patch).then(checkSaved);
+    };
+    const directionInput = directionControl(new Setting(parent).setName(t("continuity.direction")).controlEl, value.direction,
+      (direction) => change({ direction }));
+    const label = t("continuity.development");
+    parent.createDiv({ cls: "inkswell-inspector__label", text: label });
+    const input = parent.createEl("textarea", {
+      cls: "inkswell-inspector__textarea inkswell-continuity-development", attr: { "aria-label": label },
+    });
+    input.rows = 4;
+    input.value = value.development;
+    input.onchange = () => change({ development: input.value.trim() });
+    const actions = new Setting(parent);
+    if (source) {
+      actions.addButton((b) => b.setButtonText(t("common.cancel")).onClick(() => this.close()))
+        .addButton((b) => b.setButtonText(t(destination ? "continuity.combine" : "continuity.reattach"))
+          .setCta().onClick(() => void this.trySubmit()));
+    } else if (entry) {
+      void entry.pending.then(checkSaved);
+      actions.addButton((b) => b.setButtonText(t("continuity.removeMarker")).onClick(() => {
+        void this.trySubmit(async () => {
+          return await entry.pending && removeMarker(this.app, this.project, stream, entry.marker, title);
+        });
+      })).addButton((b) => b.setButtonText(t("common.done")).setCta().onClick(() => this.close()));
+    }
+    input.focus();
+    function checkSaved(ok: boolean) {
+      if (ok || input.readOnly || !parent.contains(input)) return;
+      directionInput.disabled = true;
+      input.readOnly = true;
+      actions.controlEl.querySelector("button")?.setAttribute("disabled", "");
+      parent.createEl("p", { text: t("continuity.changed") });
     }
   }
 
-  private renderOriginal(parent: HTMLElement, label: string, marker: ContinuityMarker): void {
-    renderMarkerSummary(new Setting(parent).setName(label).descEl, marker);
-  }
-
-  protected async submit(): Promise<boolean> {
-    const stream = this.stream;
-    if (!stream || !this.scene) return false;
-    const marker = this.readMarker?.();
-    if (!marker) return false;
-    const source = this.source;
-    return save(this.app, this.project, source ?
-      { kind: "reattach", id: stream.id, from: source.marker, to: this.destination, scene: this.scene, value: marker } :
-      { kind: "saveMarker", id: stream.id, scene: this.scene, value: marker, expected: this.destination ?? null });
+  protected submit(): Promise<boolean> | false {
+    const { source, stream } = this.target;
+    if (!source || !this.value || !this.scene) return false;
+    return save(this.app, this.project, {
+      kind: "reattach", id: stream.id, from: source, to: this.destination, scene: this.scene, value: this.value,
+    });
   }
 }
 
 export function updateContinuityFromScene(app: App, project: Project, path: string): void {
-  new MarkerModal(app, project, continuitySceneRef(project.vaultPath, path)).open();
+  new MarkerModal(app, project, { scene: continuitySceneRef(project.vaultPath, path) }).open();
 }
 
 export function queryContinuityFromScene(app: App, project: Project, path: string): void {
@@ -282,65 +310,6 @@ class ContinuityPicker extends FuzzySuggestModal<{ id: string; name: string }> {
   getItems() { return this.options; }
   getItemText(item: { name: string }) { return item.name; }
   onChooseItem(item: { id: string }) { queueMicrotask(() => this.choose(item.id)); }
-}
-
-class InlineMarkerEditor {
-  private current?: { scene: string; stream: string; node: HTMLElement };
-
-  mount(parent: HTMLElement, scene: string, stream: string): boolean {
-    const current = this.current;
-    if (!current || current.scene !== scene || current.stream !== stream) return false;
-    parent.appendChild(current.node);
-    return true;
-  }
-
-  close(): void {
-    this.current?.node.remove();
-    this.current = undefined;
-  }
-
-  open(parent: HTMLElement, app: App, project: Project, stream: ContinuityStream, scene: string, label: string, marker?: ContinuityMarker): void {
-    if (!parent.isConnected) return;
-    if (this.mount(parent, scene, stream.id)) {
-      this.current?.node.querySelector("textarea")?.focus();
-      return;
-    }
-    this.close();
-    const node = parent.createDiv({ cls: "inkswell-continuity-editor" });
-    this.current = { scene, stream: stream.id, node };
-    node.createEl("strong", { text: label });
-    const read = markerFields(node, marker);
-    const development = node.querySelector("textarea");
-    if (development) tagField(development, `continuity:${project.vaultPath}:${scene}:${stream.id}:TEXTAREA`);
-    let busy = false;
-    const submit = async (edit: ContinuityEdit) => {
-      if (!await save(app, project, edit)) return;
-      if (this.current?.node === node) this.close();
-    };
-    const run = (action: () => Promise<void>) => {
-      if (busy) return;
-      busy = true;
-      void action().finally(() => { busy = false; });
-    };
-    const actions = new Setting(node)
-      .addButton((button) => button.setButtonText(t("common.save")).setCta().onClick(() => {
-        const value = read();
-        run(() => submit({ kind: "saveMarker", id: stream.id, scene, value, expected: marker ?? null }));
-      }))
-      .addButton((button) => button.setButtonText(t("common.cancel")).onClick(() => {
-        if (!busy) this.close();
-      }));
-    if (marker) {
-      actions.addButton((button) => button.setButtonText(t("continuity.removeMarker")).onClick(() => {
-        run(async () => {
-          if (await confirmDelete(app, t("continuity.confirmMarkerRemoval", { stream: stream.name, scene: label }))) {
-            await submit({ kind: "removeMarker", id: stream.id, scene, expected: marker });
-          }
-        });
-      }));
-    }
-    development?.focus();
-  }
 }
 
 let streamListId = 0;
@@ -644,17 +613,12 @@ function renderGraph(
 export class ContinuityPanel {
   private projectPath?: string;
   private selected?: string;
-  private editor = new InlineMarkerEditor();
-  private chooseScene?: (id: string) => void;
-
-  constructor(private app: App) {}
+  constructor(private app: App, private plugin: InkswellPlugin) {}
 
   render(parent: HTMLElement, project: Project | null): void {
-    this.chooseScene = undefined;
     if (this.projectPath !== project?.vaultPath) {
       this.projectPath = project?.vaultPath;
       this.selected = undefined;
-      this.editor.close();
     }
     if (!project) {
       parent.createEl("p", { text: t("continuity.noProject") });
@@ -666,14 +630,12 @@ export class ContinuityPanel {
     const add = toolbar.createEl("button", { type: "button", text: t("continuity.new"), cls: "mod-cta" });
     add.onclick = () => new StreamModal(this.app, project).open();
     if (!streams.length) {
-      this.editor.close();
       parent.createEl("p", { text: t("continuity.none") });
       return;
     }
     const content = parent.createDiv();
     const actions = controls.createDiv({ cls: "inkswell-continuity-actions" });
     const show = (id: string) => {
-      if (id !== this.selected) this.editor.close();
       this.selected = id;
       content.empty();
       actions.empty();
@@ -701,7 +663,6 @@ export class ContinuityPanel {
     const assigned = new Set(stream.markers.map((marker) => marker.scene));
     const available = scenes.flatMap((scene, index) => scene.id && !assigned.has(scene.id) ?
       [{ id: scene.id, name: sceneLabel(index + 1, scene.title) }] : []);
-    let mounted = false;
     const graph = parent.createDiv();
     const cards = parent.createDiv({ cls: "inkswell-continuity-cards" });
     const rows = new Map<string, { card: HTMLElement; edit: () => void }>();
@@ -728,7 +689,7 @@ export class ContinuityPanel {
         connector.createSpan({ text: tp("continuity.gap", gap) });
       }
       const card = cards.createDiv({ cls: "inkswell-continuity-card" });
-      const edit = () => this.editor.open(card, this.app, project, stream, point.scene.id, point.scene.title, point.marker);
+      const edit = () => new MarkerModal(this.app, project, { stream, scene: point.scene.id }).open();
       rows.set(point.scene.id, { card, edit });
       card.onpointerenter = () => highlight(point.scene.id);
       card.onpointerleave = () => { if (highlighted === point.scene.id) highlight(); };
@@ -737,13 +698,20 @@ export class ContinuityPanel {
       const header = card.createDiv({ cls: "inkswell-beat__header inkswell-continuity-card__header" });
       const title = header.createDiv({ cls: "inkswell-beat__header inkswell-continuity-card__title" });
       showDirection(title, point.direction);
-      title.createSpan({ cls: "inkswell-beat__name", text: point.scene.title });
+      if (point.scene.path) sceneNoteLink(title, this.app, point.scene.path, point.scene.title, "inkswell-beat__name");
+      else title.createSpan({ cls: "inkswell-beat__name", text: point.scene.title });
       const actions = header.createDiv({ cls: "inkswell-continuity-actions" });
-      actions.createEl("button", { type: "button", text: t("continuity.openScene") }).onclick = () => openPoint(this.app, point);
       actions.createEl("button", { type: "button", text: t("continuity.editMarker") }).onclick = edit;
+      const menu = () => this.markerMenu(project, stream, point, edit);
+      attachRowMenu(card, actions, menu);
+      const node = nodes.get(point.scene.id);
+      if (node) node.oncontextmenu = (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        menu().showAtMouseEvent(event);
+      };
       const marker = point.marker;
       if (marker.development) card.createDiv({ cls: "inkswell-beat__blurb", text: marker.development });
-      mounted = this.editor.mount(card, point.scene.id, stream.id) || mounted;
     }
     const cut = stream.markers.filter((marker) => !active.has(marker.scene));
     if (cut.length) parent.createEl("h3", { text: t("continuity.cut") });
@@ -751,23 +719,37 @@ export class ContinuityPanel {
       const details = new Setting(parent).setName(sceneTitle(marker.cutFrom ?? marker.scene))
         .addButton((button) => button.setButtonText(t("continuity.reattach"))
           .setDisabled(!scenes.some((scene) => scene.id))
-          .onClick(() => new MarkerModal(this.app, project, "", { stream, marker }).open()))
+          .onClick(() => new MarkerModal(this.app, project, { stream, source: marker }).open()))
         .addButton((button) => button.setButtonText(t("common.remove"))
-          .onClick(() => void save(this.app, project, { kind: "removeMarker", id: stream.id, scene: marker.scene })));
+          .onClick(() => void removeMarker(this.app, project, stream, marker, sceneTitle(marker.cutFrom ?? marker.scene))));
       renderMarkerSummary(details.descEl, marker);
     }
     const assignment = parent.createDiv({ cls: "inkswell-continuity-assignment" });
     const assign = assignment.createEl("button", { type: "button", cls: "mod-cta", text: t("continuity.assignScene") });
     assign.disabled = !available.length;
     assign.onclick = () => new ContinuityPicker(this.app, t("continuity.pickScene"), available, (id) => {
-      if (this.projectPath === project.vaultPath && this.selected === stream.id) this.chooseScene?.(id);
+      if (this.projectPath === project.vaultPath && this.selected === stream.id) {
+        new MarkerModal(this.app, project, { scene: id, stream }).open();
+      }
     }).open();
-    const addForm = assignment.createDiv();
-    this.chooseScene = (id) => {
-      const choice = available.find((entry) => entry.id === id);
-      if (choice) this.editor.open(addForm, this.app, project, stream, id, choice.name);
-    };
-    if (!available.some(({ id }) => this.editor.mount(addForm, id, stream.id)) && !mounted) this.editor.close();
+  }
+
+  private markerMenu(project: Project, stream: ContinuityStream, point: Point, edit: () => void): Menu {
+    const menu = new Menu();
+    const { scene, marker } = point;
+    const file = scene.path && this.app.vault.getAbstractFileByPath(scene.path);
+    if (file instanceof TFile) {
+      if (project.draft.format === "scenes" && file.path !== project.vaultPath) {
+        addSceneMenuItems(menu, this.app, project, scene.title, file, { includeOpen: true, plugin: this.plugin });
+      } else {
+        menu.addItem((i) => i.setTitle(t("common.openInNewTab")).setIcon("file-text").onClick(() => openScene(this.app, file)));
+      }
+      menu.addSeparator();
+    }
+    menu.addItem((i) => i.setTitle(t("continuity.editMarker")).setIcon("pencil").onClick(edit));
+    menu.addItem((i) => i.setTitle(t("continuity.removeMarker")).setIcon("unlink").onClick(() =>
+      void removeMarker(this.app, project, stream, marker, scene.title)));
+    return menu;
   }
 
   private async deleteStream(project: Project, stream: ContinuityStream): Promise<void> {

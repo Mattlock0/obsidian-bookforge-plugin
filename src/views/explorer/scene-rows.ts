@@ -18,7 +18,6 @@ import {
 import { Project } from "../../projects/types";
 import {
   deleteScene,
-  editSynopsis,
   openScene,
   openSceneOnModClick,
   renameScene,
@@ -144,7 +143,7 @@ export class SceneRows {
           )
         )
     );
-    // Scene-content actions (edit synopsis, rename, delete) when the file exists.
+    // Scene-content actions (edit, rename, delete) when the file exists.
     if (scene && sceneFile instanceof TFile) {
       menu.addSeparator();
       menu.addItem((i) =>
@@ -152,12 +151,6 @@ export class SceneRows {
           .setTitle(t("scene.menu.edit"))
           .setIcon("settings-2")
           .onClick(() => new EditSceneModal(this.app, sceneFile, project, this.plugin).open())
-      );
-      menu.addItem((i) =>
-        i
-          .setTitle(t("scene.menu.editSynopsis"))
-          .setIcon("text")
-          .onClick(() => void editSynopsis(this.app, sceneFile, (p) => this.plugin.selfWrites.mark(p)))
       );
       menu.addItem((i) =>
         i
