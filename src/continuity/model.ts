@@ -5,7 +5,22 @@ export type MarkerPatch = Partial<MarkerValue>;
 export interface ContinuityStream {
   id: string;
   name: string;
+  color?: string;
+  startingTension?: number;
   markers: ContinuityMarker[];
+}
+
+export function streamColor(stream: ContinuityStream): string | undefined {
+  return typeof stream.color === "string" && /^#[\da-f]{6}$/i.test(stream.color) ? stream.color : undefined;
+}
+
+export function startingTension(stream: ContinuityStream): number {
+  return Number.isSafeInteger(stream.startingTension) ? stream.startingTension! : 0;
+}
+
+export function parseTension(raw: string): number | undefined {
+  const n = Number(raw);
+  return /^[+-]?\d+$/.test(raw.trim()) && Number.isSafeInteger(n) ? n : undefined;
 }
 
 export interface ContinuityScene {
@@ -21,25 +36,25 @@ export function continuityHistory<T extends ContinuityScene>(
   cutoff = scenes.length
 ) {
   const markers = new Map(stream.markers.map((marker) => [marker.scene, marker]));
-  let previous: number | undefined;
+  let tension = startingTension(stream);
   return scenes.slice(0, cutoff).flatMap((scene, position) => {
     const marker = markers.get(scene.id);
     if (!marker) return [];
     const direction = marker.direction;
-    const value = previous === undefined ? 0 : previous + steps[direction];
-    previous = value;
-    return [{ scene, number: position + 1, marker, value, direction }];
+    tension += steps[direction];
+    return [{ scene, number: position + 1, marker, value: tension, direction }];
   });
 }
 
 /** Minimum plot width in rem for the closest pair of points in reading order. */
 export function continuityGraphMinWidth(points: readonly { number: number }[], sceneCount: number): number {
   if (points.length < 2) return 0;
-  let smallestGap = sceneCount - 1;
+  const left = Math.min(1, points[0].number);
+  let smallestGap = sceneCount - left;
   for (let index = 1; index < points.length; index++) {
     smallestGap = Math.min(smallestGap, points[index].number - points[index - 1].number);
   }
-  return (sceneCount - 1) / smallestGap * 3.25;
+  return (sceneCount - left) / smallestGap * 3.25;
 }
 
 /** Identity paths are relative to the draft's index folder, so a book folder may move. */
@@ -78,9 +93,10 @@ export function remapContinuityScenes(
 export function continuityStreams(raw: unknown): ContinuityStream[] {
   return Array.isArray(raw) ? (raw as ContinuityStream[]) : [];
 }
+type StreamOptions = { color?: string | null; startingTension?: number };
 export type ContinuityEdit =
-  | { kind: "create"; id: string; name: string; marker?: ContinuityMarker }
-  | { kind: "edit"; id: string; name: string }
+  | ({ kind: "create"; id: string; name: string; marker?: ContinuityMarker } & StreamOptions)
+  | ({ kind: "edit"; id: string; name?: string } & StreamOptions)
   | { kind: "delete"; id: string; expectedCount: number }
   | { kind: "saveMarker"; id: string; scene: string; value: MarkerValue; expected?: ContinuityMarker | null }
   | { kind: "patchMarker"; id: string; scene: string; patch: MarkerPatch }
@@ -102,6 +118,21 @@ export function patchContinuityMarker(current: ContinuityMarker, patch: MarkerPa
   return validValue(marker) ? marker : null;
 }
 
+function configure(stream: ContinuityStream, edit: StreamOptions & { name?: string }): ContinuityStream | null {
+  const next = { ...stream, name: edit.name?.trim() ?? stream.name };
+  if (!next.name) return null;
+  if (edit.color === null) delete next.color;
+  else if (edit.color !== undefined) {
+    next.color = edit.color;
+    if (!streamColor(next)) return null;
+  }
+  if (edit.startingTension !== undefined) {
+    if (!Number.isSafeInteger(edit.startingTension)) return null;
+    next.startingTension = edit.startingTension;
+  }
+  return next;
+}
+
 /** Return null if the operation became invalid while its UI was open. */
 export function editContinuity(
   streams: ContinuityStream[],
@@ -114,7 +145,8 @@ export function editContinuity(
     const { id, name, marker } = edit;
     if (marker && (!activeScenes.has(marker.scene) || !validValue(marker) ||
       streams.some((entry) => entry.name.toLowerCase() === name.trim().toLowerCase()))) return null;
-    return [...streams, { id, name: name.trim(), markers: marker ? [marker] : [] }];
+    const created = configure({ id, name, markers: marker ? [marker] : [] }, edit);
+    return created ? [...streams, created] : null;
   }
   if (!stream) return null;
   if (edit.kind === "moveMarker") {
@@ -140,9 +172,9 @@ export function editContinuity(
 
   let next: ContinuityStream;
   if (edit.kind === "edit") {
-    const name = edit.name.trim();
-    if (!name) return null;
-    next = { ...stream, name };
+    const configured = configure(stream, edit);
+    if (!configured) return null;
+    next = configured;
   } else if (edit.kind === "patchMarker") {
     const current = stream.markers.find((marker) => marker.scene === edit.scene);
     if (!current || !activeScenes.has(edit.scene)) return null;

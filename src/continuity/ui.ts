@@ -9,6 +9,7 @@ import { tryFileOp } from "../lib/notify";
 import { isMobileApp } from "../lib/platform";
 import { updateContinuity } from "../projects/index-writer";
 import type { Project } from "../projects/types";
+import { COLORS } from "../scenes/scene-meta-form";
 import { addSceneMenuItems, confirmDelete, openScene, sceneNoteLink } from "../scenes/scene-actions";
 import { mountChart } from "./chart";
 import { MarkerSession } from "./marker-session";
@@ -18,6 +19,9 @@ import {
   continuitySceneRef,
   continuityStreams,
   patchContinuityMarker,
+  parseTension,
+  startingTension,
+  streamColor,
   type ContinuityEdit,
   type ContinuityMarker,
   type ContinuityStream,
@@ -97,21 +101,120 @@ function select(
   });
 }
 
+function tensionField(parent: HTMLElement, value: number): HTMLInputElement {
+  const label = t("continuity.startingTension");
+  const field = new Setting(parent).setName(label);
+  const input = field.controlEl.createEl("input", { type: "text", attr: { "aria-label": label } });
+  input.value = String(value);
+  input.addEventListener("input", () => {
+    const invalid = parseTension(input.value) === undefined;
+    input.setAttribute("aria-invalid", String(invalid));
+    field.setDesc(invalid ? t("continuity.invalidTension") : "");
+  });
+  return input;
+}
+
+class TensionModal extends Modal {
+  private input?: HTMLInputElement;
+  private timer?: number;
+  private last: number;
+  private pending = Promise.resolve();
+
+  constructor(app: App, private project: Project, private stream: ContinuityStream) {
+    super(app);
+    this.last = startingTension(stream);
+  }
+
+  onOpen(): void {
+    this.titleEl.setText(t("continuity.changeTension"));
+    this.contentEl.createEl("strong", { text: this.stream.name });
+    const input = tensionField(this.contentEl, this.last);
+    this.input = input;
+    input.oninput = () => {
+      input.win.clearTimeout(this.timer);
+      this.timer = input.win.setTimeout(() => this.flush(), 350);
+    };
+    const done = () => {
+      if (parseTension(input.value) === undefined) input.focus();
+      else this.close();
+    };
+    input.onkeydown = (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        done();
+      }
+    };
+    new Setting(this.contentEl).addButton((button) => button.setButtonText(t("common.done")).setCta().onClick(done));
+    input.focus();
+    input.select();
+  }
+
+  private flush(): void {
+    if (!this.input) return;
+    this.input.win.clearTimeout(this.timer);
+    const value = parseTension(this.input.value);
+    if (value === undefined || value === this.last) return;
+    this.last = value;
+    this.pending = this.pending.then(async () => {
+      await save(this.app, this.project, { kind: "edit", id: this.stream.id, startingTension: value });
+    });
+  }
+
+  onClose(): void {
+    this.flush();
+    this.contentEl.empty();
+  }
+}
+
 class StreamModal extends FormModal {
+  protected cta = t("common.save");
   private name: string;
+  private color?: string;
+  private tension!: HTMLInputElement;
 
   constructor(app: App, private project: Project, private stream?: ContinuityStream) {
     super(app);
     this.name = stream?.name ?? "";
+    this.color = stream && streamColor(stream);
   }
 
   protected renderForm(parent: HTMLElement): void {
-    this.titleEl.setText(this.stream ? t("common.edit") : t("continuity.new"));
+    this.titleEl.setText(this.stream ? t("continuity.edit") : t("continuity.new"));
     const label = t("continuity.name");
     new Setting(parent).setName(label).addText((input) => {
       input.setValue(this.name).onChange((value) => { this.name = value; });
       input.inputEl.setAttribute("aria-label", label);
     });
+    const colors = new Setting(parent).setName(t("scene.field.color"));
+    const row = colors.controlEl.createDiv({ cls: "inkswell-inspector__swatches" });
+    const swatches = new Map<string | undefined, HTMLButtonElement>();
+    const selectColor = (color?: string) => {
+      this.color = color;
+      for (const [hex, button] of swatches) {
+        button.toggleClass("is-selected", color === hex);
+        button.setAttribute("aria-pressed", String(color === hex));
+      }
+    };
+    colors.addColorPicker((picker) => {
+      for (const color of [...COLORS, undefined]) {
+        const button = row.createEl("button", { type: "button", cls: "inkswell-swatch",
+          attr: { "aria-label": color ?? t("continuity.resetColor") } });
+        if (color) button.setCssProps({ "--inkswell-swatch-color": color });
+        else {
+          button.addClass("inkswell-swatch--clear");
+          setIcon(button, "x");
+        }
+        button.onclick = () => {
+          selectColor(color);
+          if (color) picker.setValue(color);
+        };
+        swatches.set(color, button);
+      }
+      picker.setValue(this.color ?? COLORS[0]).onChange(selectColor);
+      selectColor(this.color);
+    });
+    colors.controlEl.querySelector("input")?.setAttribute("aria-label", t("continuity.customColor"));
+    this.tension = tensionField(parent, this.stream ? startingTension(this.stream) : 0);
   }
 
   protected async submit(): Promise<boolean> {
@@ -119,14 +222,25 @@ class StreamModal extends FormModal {
       new Notice(t("continuity.required"));
       return false;
     }
+    const tension = parseTension(this.tension.value);
+    if (tension === undefined) {
+      this.tension.focus();
+      new Notice(t("continuity.invalidTension"));
+      return false;
+    }
     const stream = this.stream;
     if (!stream) {
       return save(this.app, this.project, {
-        kind: "create", id: newListItemId("stream"), name: this.name,
+        kind: "create", id: newListItemId("stream"), name: this.name, color: this.color, startingTension: tension,
       });
     }
     const name = this.name.trim();
-    return name === stream.name || save(this.app, this.project, { kind: "edit", id: stream.id, name });
+    const edit: ContinuityEdit = { kind: "edit", id: stream.id };
+    if (name !== stream.name) edit.name = name;
+    if (this.color !== streamColor(stream)) edit.color = this.color ?? null;
+    if (tension !== startingTension(stream)) edit.startingTension = tension;
+    if (edit.name === undefined && edit.color === undefined && edit.startingTension === undefined) return true;
+    return save(this.app, this.project, edit);
   }
 }
 
@@ -496,14 +610,17 @@ function openPoint(app: App, point: Point): void {
 }
 
 function renderGraph(
-  parent: HTMLElement, app: App, points: Point[], sceneCount: number,
+  parent: HTMLElement, app: App, points: Point[], sceneCount: number, stream: ContinuityStream,
+  changeTension: () => void,
   selectPoint: (point?: Point) => void, editPoint: (point: Point) => void,
 ) {
   const nodes = new Map<string, HTMLButtonElement>();
   if (!points.length) return { nodes, unmount: undefined };
   const scroll = parent.createDiv({ cls: "inkswell-continuity-scroll" });
   const graph = scroll.createDiv({ cls: "inkswell-continuity-graph" });
-  graph.setCssProps({ "--inkswell-continuity-min-width": `${continuityGraphMinWidth(points, sceneCount)}rem` });
+  const start = { number: points[0].number - 0.5, value: startingTension(stream) };
+  const data = [start, ...points];
+  graph.setCssProps({ "--inkswell-continuity-min-width": `${continuityGraphMinWidth(data, sceneCount)}rem` });
   parent.addClass("inkswell-continuity-plot");
   const preview = parent.createDiv({ cls: "popover inkswell-continuity-preview", attr: { "aria-hidden": "true" } });
   preview.hidden = true;
@@ -512,6 +629,7 @@ function renderGraph(
     if (!active) return;
     active = undefined;
     preview.hidden = true;
+    preview.oncontextmenu = null;
     selectPoint();
   };
   scroll.onscroll = hide;
@@ -519,24 +637,40 @@ function renderGraph(
     if (event.pointerType !== "touch" && event.relatedTarget !== active) hide();
   };
 
-  const buttons = points.map((point) => {
-    const label = sceneLabel(point.number, point.scene.title);
-    const summary = [label, t(directions[point.direction]), point.marker.development].filter(Boolean).join(". ");
+  const buttons = [undefined, ...points].map((point) => {
+    const summary = point ? [sceneLabel(point.number, point.scene.title), t(directions[point.direction]),
+      point.marker.development].filter(Boolean).join(". ") : t("continuity.begins");
     const button = graph.doc.createElement("button");
     button.type = "button";
     button.addClass("clickable-icon", "inkswell-continuity-point");
-    button.setAttribute("aria-keyshortcuts", "Shift+Enter");
-    setIcon(button, "circle");
+    if (point) {
+      button.setAttribute("aria-keyshortcuts", "Shift+Enter");
+      setIcon(button, "circle");
+      nodes.set(point.scene.id, button);
+    } else {
+      button.addClass("inkswell-continuity-start");
+      setIcon(button, "astroid");
+      button.setAttribute("aria-haspopup", "menu");
+      button.oncontextmenu = (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        hide();
+        const menu = new Menu();
+        menu.addItem((item) => item.setTitle(t("continuity.changeTension")).setIcon("sliders-horizontal").onClick(changeTension));
+        menu.showAtMouseEvent(event);
+      };
+    }
     // Obsidian turns aria-label into a second tooltip. Use the button's text for its accessible name.
     button.createSpan({ cls: "inkswell-continuity-point__label", text: summary });
-    nodes.set(point.scene.id, button);
-    const open = () => openPoint(app, point);
     const show = () => {
       active = button;
+      preview.oncontextmenu = point ? null : button.oncontextmenu;
       selectPoint(point);
       preview.empty();
-      if (point.marker.development) preview.createDiv({ text: point.marker.development });
-      preview.createDiv({ cls: "setting-item-description", text: point.scene.title });
+      if (point) {
+        if (point.marker.development) preview.createDiv({ text: point.marker.development });
+        preview.createDiv({ cls: "setting-item-description", text: point.scene.title });
+      } else preview.createDiv({ text: t("continuity.begins") });
       preview.hidden = false;
       preview.scrollTop = 0;
 
@@ -565,14 +699,14 @@ function renderGraph(
     button.onblur = () => { if (active === button) hide(); };
     button.onkeydown = (event) => {
       if (event.key === "Escape") hide();
-      if (event.key !== "Enter" || !event.shiftKey) return;
+      if (!point || event.key !== "Enter" || !event.shiftKey) return;
       event.preventDefault();
       editPoint(point);
     };
-    button.onclick = () => { if (touch) { button.focus(); show(); } else open(); };
+    button.onclick = () => { if (touch) { button.focus(); show(); } else if (point) openPoint(app, point); };
     return button;
   });
-  return { nodes, unmount: mountChart(graph, points, sceneCount, buttons) };
+  return { nodes, unmount: mountChart(graph, data, sceneCount, buttons) };
 }
 
 export class ContinuityPanel {
@@ -605,6 +739,7 @@ export class ContinuityPanel {
       parent.createEl("p", { text: t("continuity.none") });
       return;
     }
+    const dot = controls.createSpan({ cls: "inkswell-continuity-color", attr: { "aria-hidden": "true" } });
     const content = parent.createDiv();
     const actions = controls.createDiv({ cls: "inkswell-continuity-actions" });
     const show = (id: string) => {
@@ -614,6 +749,9 @@ export class ContinuityPanel {
       actions.empty();
       const stream = streams.find((entry) => entry.id === id);
       if (!stream) return;
+      const color = streamColor(stream) ?? "var(--interactive-accent)";
+      dot.setCssProps({ "--inkswell-stream-color": color });
+      content.setCssProps({ "--inkswell-stream-color": color });
       actions.createEl("button", { type: "button", text: t("common.edit") }).onclick =
         () => new StreamModal(this.app, project, stream).open();
       actions.createEl("button", { type: "button", text: t("common.delete") }).onclick =
@@ -651,7 +789,8 @@ export class ContinuityPanel {
       rows.get(id)?.card.addClass("is-highlighted");
       nodes.get(id)?.addClass("is-highlighted");
     };
-    const { nodes, unmount } = renderGraph(graph, this.app, points, scenes.length,
+    const { nodes, unmount } = renderGraph(graph, this.app, points, scenes.length, stream,
+      () => new TensionModal(this.app, project, stream).open(),
       (point) => highlight(point?.scene.id), (point) => rows.get(point.scene.id)?.edit());
     this.unmount = unmount;
     for (const point of points) {

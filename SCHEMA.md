@@ -121,7 +121,10 @@ Ordered `[{id, title, color?}]` (edited in Plan → **Grid**). Array order = col
 
 ### `inkswell.continuity` — draft-scoped continuity streams
 
-Optional array of streams `{id, name, markers}`. `id` is stable across a rename.
+Optional array of streams `{id, name, markers, color?, startingTension?}`. `id` is stable across a rename.
+
+- `color` is a quoted `#RRGGBB` string. Omit it to follow the current theme accent.
+- `startingTension` is an integer (default 0) before the first attached marker. Every attached marker in reading order adds 1 for rising, subtracts 1 for falling, or leaves tension unchanged for stable. The start indicator is derived, never stored as a marker.
 
 - Marker: `{scene, development, direction}`, where `development` can be blank and `direction` is `rising`, `falling`, or `stable`.
 - `scene` is a Markdown file path relative to the index note's folder. A single-note draft uses `.`. Renaming a manuscript scene rewrites its reference in the same index transaction as the Longform scene list.

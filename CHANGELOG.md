@@ -11,11 +11,13 @@ time the version bump renames that section to the new version and date.
 ## [Unreleased]
 
 ### Added
+- Choose a color and starting tension for each Continuity stream. Right-click the astroid icon at the start of the graph to adjust tension with autosave.
 - Assign hotkeys to New scene and New chapter. New scene inserts after the current scene and opens the note with its title selected, replacing the command's title popup. New chapter starts a numbered chapter and opens its first scene with the title selected.
 - Track developments by draft in Plan → Continuity. Record markers with a direction and optional development from the manuscript editor, query what the draft has established through the current scene, and explore points in a scrollable chart. Reattach markers explicitly when a missing scene is relinked to a different file.
 - Add entries of the same type and scope in succession from the Codex panel. The buttons show their shortcuts: Create (Enter) and Create another (Ctrl+Enter).
 
 ### Changed
+- The Continuity graph now labels the vertical axis Tension, includes zero, and counts the first marker’s direction in every stream.
 - Plan → Continuity now draws the graph with Recharts and uses the active Obsidian theme for the chart and marker previews.
 - Open scene and marker actions from Continuity points and cards. The three-dot menu button matches the height of Edit marker. Edit markers in an autosaving dialog shared with Update continuity stream. Assigning a scene now creates a blank Stable marker immediately.
 - Edit a scene’s synopsis through Edit scene. The separate Edit synopsis menu item has been removed.

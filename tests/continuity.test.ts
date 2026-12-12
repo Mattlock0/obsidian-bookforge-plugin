@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { continuityGraphMinWidth, continuityHistory } from "../src/continuity/model";
+import { continuityGraphMinWidth, continuityHistory, parseTension } from "../src/continuity/model";
 import { MarkerSession } from "../src/continuity/marker-session";
 import type { ContinuityEdit, ContinuityStream, MarkerValue } from "../src/continuity/model";
 import { createDraft } from "../src/projects/draft-actions";
@@ -25,7 +25,7 @@ describe("continuity history", () => {
         { scene: "cut", development: "Cut", direction: "stable" },
       ],
     }, scenes, 3).map(({ number, value, direction }) => [number, value, direction])).toEqual([
-      [1, 0, "falling"], [3, 1, "rising"],
+      [1, -1, "falling"], [3, 0, "rising"],
     ]);
   });
 
@@ -35,16 +35,24 @@ describe("continuity history", () => {
     expect(continuityGraphMinWidth([{ number: 1 }, { number: 3 }, { number: 101 }], 101)).toBe(162.5);
   });
 
-  it("plots blank markers and recalculates levels when scenes move", () => {
+  it("plots blank markers and recalculates tension when scenes move", () => {
     const stream: ContinuityStream = {
-      id: "clue", name: "Clue", markers: [
+      id: "clue", name: "Clue", startingTension: 5, markers: [
         { scene: "gap", direction: "rising", development: "" },
         { scene: "discovery", direction: "falling", development: "Lost" },
       ],
     };
     expect(continuityHistory(stream, scenes, 1)).toEqual([]);
-    expect(continuityHistory(stream, scenes).map(({ value }) => value)).toEqual([0, -1]);
-    expect(continuityHistory(stream, [scenes[2], scenes[1]]).map(({ value }) => value)).toEqual([0, 1]);
+    expect(continuityHistory(stream, scenes).map(({ value }) => value)).toEqual([6, 5]);
+    expect(continuityHistory(stream, [scenes[2], scenes[1]]).map(({ value }) => value)).toEqual([4, 5]);
+  });
+
+  it("accepts signed integers without treating incomplete input as zero", () => {
+    expect(parseTension("-12")).toBe(-12);
+    expect(parseTension("0")).toBe(0);
+    for (const invalid of ["", "-", "1.5", "1e5", "NaN", "9007199254740992"]) {
+      expect(parseTension(invalid)).toBeUndefined();
+    }
   });
 });
 
@@ -88,6 +96,25 @@ inkswell:
 }
 
 describe("persisted continuity streams", () => {
+  it("keeps independent name, color, tension and marker edits made from the same stream", async () => {
+    const { edit, history, mark } = fixture();
+    await edit({ kind: "create", id: "map", name: "Map", startingTension: -3, color: "#00aa55" });
+    expect(history()).toMatchObject({ startingTension: -3, color: "#00aa55" });
+    await Promise.all([
+      edit({ kind: "edit", id: "map", startingTension: 4 }),
+      edit({ kind: "edit", id: "map", color: "#17568c" }),
+      edit({ kind: "edit", id: "map", name: "New map" }),
+      mark(alpha, original),
+    ]);
+    expect(history()).toEqual({ id: "map", name: "New map", color: "#17568c", startingTension: 4,
+      markers: [{ scene: alpha, ...original }] });
+    expect(await edit({ kind: "edit", id: "map", startingTension: 0.5 })).toBe(false);
+    expect(await edit({ kind: "edit", id: "map", color: "invalid" })).toBe(false);
+    await edit({ kind: "edit", id: "map", color: null });
+    expect(history()).not.toHaveProperty("color");
+    expect(history()?.startingTension).toBe(4);
+  });
+
   it("assigns once and keeps pending edits when switching streams before the cache refreshes", async () => {
     const { edit, addStream, read } = fixture();
     await addStream();
