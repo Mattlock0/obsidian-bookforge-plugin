@@ -16,6 +16,7 @@ time the version bump renames that section to the new version and date.
 - Add entries of the same type and scope in succession from the Codex panel. The buttons show their shortcuts: Create (Enter) and Create another (Ctrl+Enter).
 
 ### Changed
+- Plan → Continuity now draws the graph with Recharts and uses the active Obsidian theme for the chart and marker previews.
 - Open scene and marker actions from Continuity points and cards. The three-dot menu button matches the height of Edit marker. Edit markers in an autosaving dialog shared with Update continuity stream. Assigning a scene now creates a blank Stable marker immediately.
 - Edit a scene’s synopsis through Edit scene. The separate Edit synopsis menu item has been removed.
 - Preview a marker’s Development and scene name beside its graph point in Plan → Continuity. A single hover card replaces the selected scene area and the default tooltip. The matching card highlights while you hover, and the direction icon now precedes the scene name.

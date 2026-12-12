@@ -10,6 +10,7 @@ import { isMobileApp } from "../lib/platform";
 import { updateContinuity } from "../projects/index-writer";
 import type { Project } from "../projects/types";
 import { addSceneMenuItems, confirmDelete, openScene, sceneNoteLink } from "../scenes/scene-actions";
+import { mountChart } from "./chart";
 import { MarkerSession } from "./marker-session";
 import {
   continuityGraphMinWidth,
@@ -497,51 +498,14 @@ function openPoint(app: App, point: Point): void {
 function renderGraph(
   parent: HTMLElement, app: App, points: Point[], sceneCount: number,
   selectPoint: (point?: Point) => void, editPoint: (point: Point) => void,
-): Map<string, HTMLElement> {
-  const nodes = new Map<string, HTMLElement>();
-  if (!points.length) return nodes;
+) {
+  const nodes = new Map<string, HTMLButtonElement>();
+  if (!points.length) return { nodes, unmount: undefined };
   const scroll = parent.createDiv({ cls: "inkswell-continuity-scroll" });
   const graph = scroll.createDiv({ cls: "inkswell-continuity-graph" });
   graph.setCssProps({ "--inkswell-continuity-min-width": `${continuityGraphMinWidth(points, sceneCount)}rem` });
-  const values = points.map(({ value }) => value);
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const span = max - min;
-  const xAt = (number: number) => sceneCount > 1 ? (number - 1) / (sceneCount - 1) * 100 : 50;
-  const yAt = (value: number) => span ? 100 * (max - value) / span : 50;
-  const svg = graph.ownerDocument.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "0 0 100 100");
-  svg.setAttribute("preserveAspectRatio", "none");
-  svg.setAttribute("aria-hidden", "true");
-  svg.classList.add("inkswell-continuity-line");
-  if (points.length > 1) {
-    const line = svg.ownerDocument.createElementNS(svg.namespaceURI, "polyline");
-    line.setAttribute("points", points.map(({ number, value }) => `${xAt(number)},${yAt(value)}`).join(" "));
-    svg.appendChild(line);
-  }
-  graph.appendChild(svg);
-
-  const xStep = Math.max(1, Math.ceil((sceneCount - 1) / 5));
-  for (let number = 1; number <= sceneCount; number += xStep) {
-    const tick = graph.createSpan({ cls: "inkswell-continuity-x-tick", text: formatNumber(number) });
-    tick.setCssProps({ "--inkswell-continuity-tick": `${xAt(number)}%` });
-  }
-  if ((sceneCount - 1) % xStep) {
-    const tick = graph.createSpan({ cls: "inkswell-continuity-x-tick", text: formatNumber(sceneCount) });
-    tick.setCssProps({ "--inkswell-continuity-tick": "100%" });
-  }
-
-  graph.createSpan({ cls: "inkswell-continuity-level", text: t("continuity.level") });
-  const ticks = new Set([min]);
-  const step = Math.max(1, Math.ceil(span / 4));
-  for (let level = min + step; level < max; level += step) ticks.add(level);
-  ticks.add(max);
-  for (const level of ticks) {
-    const tick = graph.createSpan({ cls: "inkswell-continuity-y-tick", text: formatNumber(level) });
-    tick.setCssProps({ "--inkswell-continuity-tick": `${yAt(level)}%` });
-  }
   parent.addClass("inkswell-continuity-plot");
-  const preview = parent.createDiv({ cls: "inkswell-continuity-preview", attr: { "aria-hidden": "true" } });
+  const preview = parent.createDiv({ cls: "popover inkswell-continuity-preview", attr: { "aria-hidden": "true" } });
   preview.hidden = true;
   let active: HTMLElement | undefined;
   const hide = () => {
@@ -555,24 +519,24 @@ function renderGraph(
     if (event.pointerType !== "touch" && event.relatedTarget !== active) hide();
   };
 
-  for (const point of points) {
+  const buttons = points.map((point) => {
     const label = sceneLabel(point.number, point.scene.title);
     const summary = [label, t(directions[point.direction]), point.marker.development].filter(Boolean).join(". ");
-    const button = graph.createEl("button", {
-      cls: "inkswell-continuity-point", type: "button",
-      attr: { "aria-keyshortcuts": "Shift+Enter" },
-    });
+    const button = graph.doc.createElement("button");
+    button.type = "button";
+    button.addClass("clickable-icon", "inkswell-continuity-point");
+    button.setAttribute("aria-keyshortcuts", "Shift+Enter");
+    setIcon(button, "circle");
     // Obsidian turns aria-label into a second tooltip. Use the button's text for its accessible name.
     button.createSpan({ cls: "inkswell-continuity-point__label", text: summary });
     nodes.set(point.scene.id, button);
-    button.setCssProps({ left: `${xAt(point.number)}%`, top: `${yAt(point.value)}%` });
     const open = () => openPoint(app, point);
     const show = () => {
       active = button;
       selectPoint(point);
       preview.empty();
       if (point.marker.development) preview.createDiv({ text: point.marker.development });
-      preview.createDiv({ cls: "inkswell-continuity-preview__scene", text: point.scene.title });
+      preview.createDiv({ cls: "setting-item-description", text: point.scene.title });
       preview.hidden = false;
       preview.scrollTop = 0;
 
@@ -606,11 +570,19 @@ function renderGraph(
       editPoint(point);
     };
     button.onclick = () => { if (touch) { button.focus(); show(); } else open(); };
-  }
-  return nodes;
+    return button;
+  });
+  return { nodes, unmount: mountChart(graph, points, sceneCount, buttons) };
 }
 
 export class ContinuityPanel {
+  private unmount?: () => void;
+
+  unmountChart(): void {
+    this.unmount?.();
+    this.unmount = undefined;
+  }
+
   private projectPath?: string;
   private selected?: string;
   constructor(private app: App, private plugin: InkswellPlugin) {}
@@ -637,6 +609,7 @@ export class ContinuityPanel {
     const actions = controls.createDiv({ cls: "inkswell-continuity-actions" });
     const show = (id: string) => {
       this.selected = id;
+      this.unmountChart();
       content.empty();
       actions.empty();
       const stream = streams.find((entry) => entry.id === id);
@@ -678,8 +651,9 @@ export class ContinuityPanel {
       rows.get(id)?.card.addClass("is-highlighted");
       nodes.get(id)?.addClass("is-highlighted");
     };
-    const nodes = renderGraph(graph, this.app, points, scenes.length,
+    const { nodes, unmount } = renderGraph(graph, this.app, points, scenes.length,
       (point) => highlight(point?.scene.id), (point) => rows.get(point.scene.id)?.edit());
+    this.unmount = unmount;
     for (const point of points) {
       const gap = previous ? point.number - previous.number - 1 : 0;
       previous = point;

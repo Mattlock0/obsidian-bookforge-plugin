@@ -81,7 +81,7 @@ export default tseslint.config(
   },
   ...obsidianmd.configs.recommended,
   {
-    files: ["src/**/*.ts", "main.ts"],
+    files: ["src/**/*.{ts,tsx}", "main.ts"],
     plugins: { local: localPlugin },
     languageOptions: {
       parserOptions: {

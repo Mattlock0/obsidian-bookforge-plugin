@@ -1,0 +1,32 @@
+// @vitest-environment happy-dom
+import { afterEach, expect, it, vi } from "vitest";
+import { mountChart } from "../src/continuity/chart";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  document.body.replaceChildren();
+});
+
+it.each([
+  { count: 1, numbers: [1] },
+  { count: 6, numbers: [1, 2, 6] },
+])("renders flat continuity history across $count scenes and releases the chart", async ({ count, numbers }) => {
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(600);
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(280);
+  const host = document.body.appendChild(document.createElement("div"));
+  const buttons = numbers.map(() => document.createElement("button"));
+  const unmount = mountChart(host, numbers.map((number) => ({ number, value: 0 })), count, buttons);
+  try {
+    await vi.waitFor(() => expect(buttons.every((button) => host.contains(button))).toBe(true));
+    const x = buttons.map((button) => Number(button.parentElement?.getAttribute("x")));
+    expect(x[0]).toBeGreaterThan(0);
+    if (numbers.length > 1) {
+      expect(x[2] - x[1]).toBeCloseTo(4 * (x[1] - x[0]));
+      expect(host.querySelector(".recharts-line-curve")).toBeTruthy();
+    }
+    expect(host.innerHTML).not.toContain("NaN");
+  } finally {
+    unmount();
+  }
+  expect(host.childElementCount).toBe(0);
+});

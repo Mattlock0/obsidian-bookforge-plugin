@@ -484,6 +484,7 @@ export class InkswellView extends ItemView {
   }
 
   onClose(): Promise<void> {
+    this.continuity.unmountChart();
     this.unsubs.forEach((u) => u());
     this.unsubs = [];
     return Promise.resolve();
@@ -716,6 +717,7 @@ export class InkswellView extends ItemView {
 
     preserveUi(this.body, () => {
       this.renderedMode = this.mode;
+      this.continuity.unmountChart();
       this.body.empty();
       this.inspectorEl = null;
       const dest = DESTINATIONS.find((d) => d.id === this.mode);
