@@ -1,4 +1,4 @@
-import { App, MarkdownView, Menu, Notice } from "obsidian";
+import { App, Editor, MarkdownView, Menu, Notice } from "obsidian";
 import { t, tp, formatNumber } from "../i18n";
 import { splitFrontmatter } from "../lib/frontmatter";
 import { toLf } from "../lib/line-endings";
@@ -47,10 +47,12 @@ export class EditingPanel {
     private store: ProjectStore,
     private active: ActiveProject,
     private jump: (path: string, highlight?: SceneHighlight) => void,
-    private saveOpen: (paths: string[]) => Promise<void>
+    private saveOpen: (paths: string[]) => Promise<void>,
+    private scope: { open: () => void } | { path: string; editor: () => Editor | null; expanded: (key: string) => boolean; remember: (key: string, open: boolean) => void }
   ) {}
 
   private current() {
+    if ("path" in this.scope) return this.store.findSceneByPath(this.scope.path)?.project;
     return resolveActive(this.store.getProjects().filter(p => p.draft.format === "scenes"), this.active.get());
   }
 
@@ -79,13 +81,19 @@ export class EditingPanel {
     this.draft = key;
     if (JSON.stringify(entries) !== this.rules) delete this.results.spelling;
     this.rules = JSON.stringify(entries);
-    const all = el.createEl("button", { cls: "mod-cta inkswell-editing__scan", text: t("audit.style.scan") });
+    const scope = this.scope;
+    const actions = el.createDiv({ cls: "inkswell-editing__actions" });
+    const all = actions.createEl("button", { cls: "mod-cta inkswell-editing__scan", text: t("path" in scope ? "editing.scanScene" : "audit.style.scan") });
     all.onclick = () => void this.scan(project, entries, checks);
+    if ("open" in scope) {
+      actions.createEl("button", { cls: "inkswell-editing__sidebar", text: t("companion.openInSidebar") }).onclick = scope.open;
+    }
     for (const check of checks) {
       const groups = this.results[check];
       const n = groups?.reduce((sum, g) => sum + g.hits.length, 0);
       const title = t(labels[check].title);
-      this.sections.section(el, check, n === undefined ? title : t("audit.style.group", { title, count: formatNumber(n) }), host => {
+      if ("path" in scope) this.sections.setOpen(check, scope.expanded(check));
+      const details = this.sections.section(el, check, n === undefined ? title : t("audit.style.group", { title, count: formatNumber(n) }), host => {
         if (check === "spelling") this.form(host, project, entries);
         const scan = host.createEl("button", { text: t(labels[check].scan) });
         scan.onclick = () => void this.scan(project, entries, [check]);
@@ -113,7 +121,14 @@ export class EditingPanel {
             this.redraw();
           };
         }
-      }, { detailsCls: "inkswell-audit__section", bodyCls: "inkswell-audit__body" });
+      }, "path" in scope
+        ? { detailsCls: "inkswell-companion__section", bodyCls: "inkswell-companion__sectionbody" }
+        : { detailsCls: "inkswell-audit__section", bodyCls: "inkswell-audit__body" });
+      if ("path" in scope && details.instanceOf(HTMLDetailsElement)) {
+        details.ontoggle = () => {
+          if (details.isConnected) scope.remember(check, details.open);
+        };
+      }
     }
     if (this.busy) {
       all.setText(t("audit.style.scanning"));
@@ -129,7 +144,7 @@ export class EditingPanel {
     const button = host.createEl("button", { text: t("search.replace.button") });
     button.onclick = () => new ReplaceConfirmModal(this.app, {
       find, replace, scenes: targets.length,
-      matches: targets.reduce((sum, g) => sum + g.hits.length, 0), scope: "draft", needsAck: false
+      matches: targets.reduce((sum, g) => sum + g.hits.length, 0), scope: "path" in this.scope ? "scene" : "draft", needsAck: false
     }, () => void this.replace(targets)).open();
   }
 
@@ -228,12 +243,17 @@ export class EditingPanel {
     const found: Record<Check, Group[]> = { spelling: [], punctuation: [], quotes: [] };
     try {
       const paths = new Map<string, string>();
-      for (const scene of project.scenes) if (scene.path) paths.set(scene.path, scene.title);
-      await this.saveOpen([...paths.keys()]);
+      const scope = this.scope;
+      for (const scene of project.scenes) {
+        if (scene.path && (!("path" in scope) || scene.path === scope.path)) paths.set(scene.path, scene.title);
+      }
+      if ("open" in scope) await this.saveOpen([...paths.keys()]);
       for (const [path, title] of paths) {
         const file = this.app.vault.getFileByPath(path);
         if (!file) throw new Error(path);
-        const { body } = splitFrontmatter(await this.app.vault.cachedRead(file));
+        const text = "path" in scope ? scope.editor()?.getValue() : await this.app.vault.cachedRead(file);
+        if (text === undefined) throw new Error(path);
+        const { body } = splitFrontmatter(text);
         const prose = maskEditingProse(body, maskMarkdown);
         const marks = selected.some(c => c !== "spelling") ? scanMarks(prose) : undefined;
         for (const check of selected) {
@@ -256,6 +276,36 @@ export class EditingPanel {
     // Confirmation may outlive a draft switch or rule change.
     const reviewed = new Set([...(this.results.spelling ?? []), ...(this.results.quotes ?? [])].flatMap(g => g.hits));
     if (this.busy || targets.some(g => g.hits.some(h => !reviewed.has(h)))) return;
+    if ("path" in this.scope) {
+      const editor = this.scope.editor();
+      const [target] = targets;
+      if (!editor || targets.length !== 1 || target.path !== this.scope.path) return;
+      const { frontmatter, body } = splitFrontmatter(editor.getValue());
+      const { applied, body: updated } = replaceReviewed(body, target.body, target.hits);
+      if (!applied.length) {
+        new Notice(t("editing.stale"));
+        return;
+      }
+      const pos = (offset: number) => editor.offsetToPos(frontmatter.length + offset);
+      editor.transaction({ changes: applied.map(h => ({ from: pos(h.from), to: pos(h.to), text: h.canonical! })) });
+      // Move surviving reviewed ranges without launching another scan.
+      for (const check of checks) {
+        const group = this.results[check]?.[0];
+        if (!group || group.body !== body) continue;
+        let index = 0, shift = 0;
+        group.hits = group.hits.flatMap(h => {
+          while (index < applied.length && applied[index].to <= h.from) {
+            const change = applied[index++];
+            shift += change.canonical!.length - change.verify.length;
+          }
+          if (index < applied.length && applied[index].from < h.to) return [];
+          return [{ ...h, from: h.from + shift, to: h.to + shift }];
+        });
+        group.body = updated;
+      }
+      this.redraw();
+      return;
+    }
     this.busy = true;
     const results = this.results;
     const draft = this.draft;

@@ -178,7 +178,7 @@ export class InkswellView extends ItemView {
       this.openSceneNote(path, hl)
     );
     this.editing = new EditingPanel(this.app, store, plugin.activeProject,
-      (path, hl) => this.openSceneNote(path, hl), (paths) => plugin.saveOpenScenes(paths));
+      (path, hl) => this.openSceneNote(path, hl), (paths) => plugin.saveOpenScenes(paths), { open: () => void plugin.openCompanion("editing") });
     this.audit = new AuditPanel(
       this.app,
       store,
@@ -592,6 +592,10 @@ export class InkswellView extends ItemView {
 
   /** "Open in sidebar" for a rail destination that has a companion. */
   private addCompanionItem(menu: Menu, dest: InkswellMode): boolean {
+    if (dest === "revise" && visibleCompanions(this.plugin.settings.disabledFeatures).some(c => c.id === "editing")) {
+      menu.addItem(i => i.setTitle(t("companion.command.open", { name: t("editing.tab") })).setIcon("highlighter")
+        .onClick(() => void this.plugin.openCompanion("editing")));
+    }
     const def = companionForDestination(dest, this.plugin.settings.disabledFeatures);
     if (!def) return false;
     menu.addItem((i) =>

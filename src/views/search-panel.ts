@@ -671,7 +671,7 @@ export class ReplaceConfirmModal extends FormModal {
       replace: string;
       matches: number;
       scenes: number;
-      scope: "series" | "vault" | "draft";
+      scope: "series" | "vault" | "draft" | "scene";
       needsAck: boolean;
     },
     private onConfirm: () => void
@@ -681,7 +681,7 @@ export class ReplaceConfirmModal extends FormModal {
   }
 
   protected renderForm(el: HTMLElement): void {
-    el.createEl("h3", { text: t("search.confirm.heading") });
+    el.createEl("h3", { text: t(this.opts.scope === "scene" ? "editing.replaceScene" : "search.confirm.heading") });
     el.createEl("p", {
       text: t("search.confirm.summary", {
         occurrences: tp("search.confirm.occurrences", this.opts.matches),
@@ -697,7 +697,7 @@ export class ReplaceConfirmModal extends FormModal {
     });
     el.createEl("p", {
       cls: "inkswell-stats__muted",
-      text: t("search.confirm.scopeNote"),
+      text: t(this.opts.scope === "scene" ? "editing.undo" : "search.confirm.scopeNote"),
     });
     if (this.opts.needsAck) {
       const label = el.createEl("label", { cls: "inkswell-search__ack" });

@@ -8,6 +8,7 @@
 import type { CustomizeSection } from "../section";
 import { beatTemplatesSection } from "./beat-templates";
 import { codexTypesSection } from "./codex-types";
+import { editingSection } from "./editing";
 import { featuresSection } from "./features";
 import { publishingChecklistSection } from "./publishing-checklist";
 import { revisionChecklistsSection } from "./revision-checklists";
@@ -23,5 +24,6 @@ export const SECTIONS: Record<string, CustomizeSection> = {
   [todoMarkersSection.id]: todoMarkersSection,
   [revisionChecklistsSection.id]: revisionChecklistsSection,
   [publishingChecklistSection.id]: publishingChecklistSection,
+  [editingSection.id]: editingSection,
   [featuresSection.id]: featuresSection,
 };

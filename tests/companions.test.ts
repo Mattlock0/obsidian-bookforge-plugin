@@ -150,13 +150,14 @@ describe("CurrentScene", () => {
 });
 
 describe("companion registry", () => {
-  it("has seven companions with unique ids and view types", () => {
-    expect(COMPANIONS).toHaveLength(7);
-    expect(new Set(COMPANIONS.map((c) => c.id)).size).toBe(7);
-    expect(new Set(COMPANIONS.map((c) => c.viewType)).size).toBe(7);
+  it("has eight companions with unique ids and view types", () => {
+    expect(COMPANIONS).toHaveLength(8);
+    expect(new Set(COMPANIONS.map((c) => c.id)).size).toBe(8);
+    expect(new Set(COMPANIONS.map((c) => c.viewType)).size).toBe(8);
   });
 
   it("hides a companion whose feature is off, everywhere", () => {
+    expect(visibleCompanions(["editing"]).map(c => c.id)).not.toContain("editing");
     expect(visibleCompanions(["continuity"]).map((c) => c.id)).not.toContain("continuity");
     expect(visibleCompanions(["tracking"]).map((c) => c.id)).not.toContain("track");
     expect(companionForDestination("track", ["tracking"])).toBeNull();

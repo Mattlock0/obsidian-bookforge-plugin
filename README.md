@@ -1,5 +1,7 @@
 # Inkswell
 
+This project is a fork of [Inkswell by leethobbit](https://github.com/leethobbit/obsidian-inkswell-plugin) and incorporates features from [WordSmith by Sadsnake1](https://github.com/Sadsnake1/word-smith).
+
 **A local-first writer's suite for longform fiction in [Obsidian](https://obsidian.md).** Plan, draft, track, revise, and prepare to publish with Inkswell. My goal is to build the best end-to-end plugin toolkit for writers, especially those working on large series longform projects.
 
 ![Inkswell — Plan · Draft · Track · Revise · Publish, all inside Obsidian](assets/hero.gif)
@@ -40,12 +42,13 @@ A three-step flow: *Overview* (novel-level fields and long-form prose), *Beats* 
 
 Create and organize scenes in **Plan → Structure**, then click a scene to open its Markdown note. Previous and next scene or chapter commands move through the draft in manuscript order. Assign shortcuts in Obsidian's Hotkeys settings. The commands reuse the current tab by default.
 
-Open **Scenes**, **Plan**, **Scene Info**, **Codex**, or **Revision log** beside the editor. These companions follow the focused scene. Plan shows chapter context and **Next up**. Insert to-do markers, log revisions, and look up Codex entries from the command palette.
+Open **Scenes**, **Plan**, **Scene Info**, **Codex**, **Editing**, or **Revision log** beside the editor. These companions follow the focused scene. Plan shows chapter context and **Next up**. Insert to-do markers, log revisions, and look up Codex entries from the command palette.
 
 ### Revise — from draft to book
 
 - **Audit** — revision checklists for the whole book, each chapter, each scene, and the prose, a scene-purpose lift-out test, scene-opening variety, and a side-character roster.
 - **Editing** — convert straight quotes and apostrophes to curly ones, scan for unmatched quotes and parentheses, or use Uniform Spelling to find and replace variants of your preferred spellings. Select an excerpt to jump to the passage. Right-click a spelling and choose Edit to load it into the form, replacing any unfinished input. Save updates the original entry. Replace all previews the affected counts for one spelling or the full quote conversion and skips changed scenes.
+- **Editing sidebar** — open it from Revise → Editing or the command palette. Scan scene checks only the focused scene, and Replace all there is a single undoable edit. Spelling rules belong to the draft. Syntax and prose highlights use local English heuristics. Use Customize → Editing for colors, styles, filler words and sentence thresholds. Highlights stay visible when the sidebar closes unless you turn this off in Settings. The live writing report shows counts, searchable word frequency and sentence lengths. Select a word or rhythm bar to jump to its passage.
 - **Revision log** — everything left to fix in one scene-grouped worklist: every draft marker left in the prose (to-dos, research questions, …), plus your **invisible-revision decisions** — capture *"from now on, assume X"* rulings (e.g. "the inn is now called the Gilded Wren") as typed, prioritized entries and **keep drafting forward** instead of breaking flow to backfill earlier chapters.
 - **Analysis** — readability, overused words, echoes, and composition mix.
 

@@ -51,6 +51,7 @@ export const CUSTOMIZE_CATALOG: CustomizeEntry[] = [
   { id: "writing-prompts", labelKey: "customize.entry.writingPrompts", icon: "lightbulb", group: "write", feature: "prompts" },
   { id: "todo-markers", labelKey: "customize.entry.todoMarkers", icon: "list-todo", group: "write" },
   { id: "revision-checklists", labelKey: "customize.entry.revisionChecklists", icon: "list-checks", group: "revise", feature: "audit" },
+  { id: "editing", labelKey: "editing.tab", icon: "highlighter", group: "revise", feature: "editing" },
   { id: "publishing-checklist", labelKey: "customize.entry.publishingChecklist", icon: "clipboard-check", group: "publish", feature: "checklist" },
   { id: "features", labelKey: "customize.entry.features", icon: "eye", group: "inkswell" },
 ];

@@ -94,6 +94,8 @@ import { WritingTracker } from "./src/tracking/writing-tracker";
 import { StatusBar } from "./src/views/status-bar";
 import { CodexLookupModal } from "./src/codex/lookup-modal";
 import { Peek, entitiesForScene } from "./src/codex/peek";
+import { EditingCompanion } from "./src/companions/editing-companion";
+import { SceneEditing } from "./src/revisions/scene-editing";
 import { ContinuityCompanionView } from "./src/companions/continuity-companion";
 import { SceneInfoCompanionView } from "./src/companions/scene-info-companion";
 import { CodexCompanionView } from "./src/companions/codex-companion";
@@ -157,6 +159,7 @@ export default class InkswellPlugin extends Plugin {
   activeProject: ActiveProject = new ActiveProject();
   /** The scene being written (Write, or a scene open in a normal tab); the
    *  sidebar companions follow it. */
+  sceneEditing = new SceneEditing(this);
   currentScene: CurrentScene = new CurrentScene();
   /** Codex cards opened from chips and the lookup command. */
   peek!: Peek;
@@ -283,6 +286,7 @@ export default class InkswellPlugin extends Plugin {
     this.peek = new Peek(this.app, this);
     this.register(() => this.peek.close());
     const companionViews: Record<CompanionId, (leaf: WorkspaceLeaf) => CompanionView> = {
+      editing: (leaf) => new EditingCompanion(leaf, this),
       continuity: (leaf) => new ContinuityCompanionView(leaf, this),
       "scene-info": (leaf) => new SceneInfoCompanionView(leaf, this),
       codex: (leaf) => new CodexCompanionView(leaf, this),
@@ -315,6 +319,7 @@ export default class InkswellPlugin extends Plugin {
     // Obsidian's own startup UI). The modal sets `welcomeSeen` on close.
     this.app.workspace.onLayoutReady(() => {
       this.trackCurrentScene();
+      this.sceneEditing.start();
       // The metadata cache is populated by now — safe to discover log notes.
       this.logSync.setEnabled(this.settings.syncWritingHistory);
 
@@ -1028,6 +1033,7 @@ export default class InkswellPlugin extends Plugin {
 
   /** Re-render every open companion (a feature toggle, a settings change). */
   refreshCompanions(): void {
+    this.sceneEditing.refresh();
     for (const def of COMPANIONS) {
       for (const leaf of this.app.workspace.getLeavesOfType(def.viewType)) {
         if (leaf.view instanceof CompanionView) leaf.view.requestRender();
@@ -1040,6 +1046,7 @@ export default class InkswellPlugin extends Plugin {
     let mainLeaf: WorkspaceLeaf | null = null;
     const refresh = () => {
       const path = mainLeaf?.view instanceof MarkdownView ? mainLeaf.view.file?.path : null;
+      this.sceneEditing.view = mainLeaf?.view instanceof MarkdownView ? mainLeaf.view : null;
       this.currentScene.set(path && this.store.findSceneByPath(path) ? path : null);
     };
     const follow = (leaf: WorkspaceLeaf | null) => {
@@ -1048,6 +1055,14 @@ export default class InkswellPlugin extends Plugin {
       refresh();
     };
     this.registerEvent(workspace.on("active-leaf-change", follow));
+    // Restoring a background tab or revealing an already selected tab can
+    // change the main editor without emitting active-leaf-change.
+    const syncMain = () => {
+      if (mainLeaf && mainLeaf.getRoot() !== workspace.rootSplit) return;
+      follow(workspace.getMostRecentLeaf(workspace.rootSplit));
+    };
+    this.registerEvent(workspace.on("layout-change", syncMain));
+    this.syncEditingScene = syncMain;
     this.registerEvent(workspace.on("file-open", refresh));
     this.register(this.store.subscribe(refresh));
     follow(workspace.getMostRecentLeaf(workspace.rootSplit));
@@ -1075,8 +1090,11 @@ export default class InkswellPlugin extends Plugin {
     });
   }
 
+  private syncEditingScene?: () => void;
+
   /** Show a sidebar companion (opening it in its default sidebar if needed). */
   openCompanion(id: CompanionId): Promise<void> {
+    if (id === "editing") this.syncEditingScene?.();
     return openCompanion(this, id);
   }
 

@@ -34,3 +34,6 @@ A revision-log entry about keeping details in agreement across a manuscript, suc
 **Uniform Spelling**:
 A draft’s collection of preferred spellings and the variants the writer wants to flag, such as “grey” for the preferred “gray”.
 _Avoid_: Style sheet
+
+**Current scene**:
+The manuscript scene the writer is working on. It stays current while the writer uses a sidebar and clears when the writer switches to an unrelated note.

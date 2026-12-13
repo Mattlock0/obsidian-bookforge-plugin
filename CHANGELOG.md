@@ -11,6 +11,7 @@ time the version bump renames that section to the new version and date.
 ## [Unreleased]
 
 ### Added
+- The Editing sidebar scans and replaces in the current scene, with optional syntax and prose highlighting and a live writing report. Customize colors, checks and sentence thresholds in Customize → Editing.
 - Revise → Editing can convert straight quotes and apostrophes to curly ones individually or across the draft.
 - Editing can be hidden in Customize → Features and includes a “How editing works” tip above the centered Scan manuscript button.
 - Revise → Editing brings the former style sheet to Uniform Spelling, with individual and bulk replacements, plus a scan for unmatched quotes and parentheses on desktop and mobile.
@@ -25,6 +26,7 @@ time the version bump renames that section to the new version and date.
 - Add entries of the same type and scope in succession from the Codex panel. The buttons show their shortcuts: Create (Enter) and Create another (Ctrl+Enter).
 
 ### Changed
+- Editing sidebar sections now collapse independently. Large buttons toggle each highlight, with Enable All and Disable All below each group.
 - Right-click a Uniform Spelling entry and choose Edit to load it into the form and save changes in place.
 - Renamed Continuity Streams to Continuity Maps across Plan, scene details, and the command palette.
 - Query continuity map shows clickable developments before and after the current scene.

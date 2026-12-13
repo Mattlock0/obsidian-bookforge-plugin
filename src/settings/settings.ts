@@ -104,6 +104,9 @@ export interface InkswellSettings {
   coLocateCodex: boolean;
   /** The one-time welcome modal has been shown (set after first launch). */
   welcomeSeen: boolean;
+  /** Vault-wide linguistic analysis and display preferences. */
+  editing?: import("../revisions/scene-analysis").EditingOptions;
+  persistHighlights: boolean;
   /** Show the dismissible "How this works" tips at the top of panels. */
   showHelpHints: boolean;
   /** Hint keys the user has dismissed (e.g. "plan/beats", "codex"). */
@@ -189,6 +192,7 @@ export const DEFAULT_SETTINGS: InkswellSettings = {
   codexFolder: "Codex",
   coLocateCodex: true,
   welcomeSeen: false,
+  persistHighlights: true,
   showHelpHints: true,
   dismissedHints: [],
   disabledFeatures: [],
@@ -391,6 +395,10 @@ export class InkswellSettingTab extends PluginSettingTab {
         ],
       },
     );
+    items.push({ type: "group", heading: t("editing.tab"), items: [{
+      name: t("editing.persist"), desc: t("editing.persistDesc"),
+      control: { type: "toggle", key: "persistHighlights", defaultValue: true },
+    }] });
     // The only platform-conditional row: offered ONLY where it can do anything
     // (Obsidian flagged this device as a phone). Desktop and correctly detected
     // tablets never see it — one fewer toggle for everyone it doesn't concern.
@@ -490,6 +498,10 @@ export class InkswellSettingTab extends PluginSettingTab {
         break;
       case "coLocateCodex":
         s.coLocateCodex = !!value;
+        break;
+      case "persistHighlights":
+        s.persistHighlights = !!value;
+        this.plugin.sceneEditing.refresh();
         break;
       case "showHelpHints":
         s.showHelpHints = !!value;
@@ -807,8 +819,14 @@ export class InkswellSettingTab extends PluginSettingTab {
         );
     }
 
+    new Setting(containerEl).setName(t("editing.tab")).setHeading();
+    new Setting(containerEl).setName(t("editing.persist")).setDesc(t("editing.persistDesc"))
+      .addToggle(toggle => toggle.setValue(this.plugin.settings.persistHighlights).onChange(async value => {
+        this.plugin.settings.persistHighlights = value;
+        this.plugin.sceneEditing.refresh();
+        await this.plugin.saveSettings();
+      }));
     new Setting(containerEl).setName(t("settings.help.heading")).setHeading();
-
     new Setting(containerEl)
       .setName(t("settings.showHints.name"))
       .setDesc(t("settings.showHints.desc"))
