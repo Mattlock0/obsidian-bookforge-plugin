@@ -117,7 +117,7 @@ export const DESTINATIONS: Destination[] = [
       { id: "overview", labelKey: "nav.tab.overview" },
       { id: "beats", labelKey: "nav.tab.beats", feature: "beats" },
       { id: "structure", labelKey: "nav.tab.structure" },
-      { id: "continuity", labelKey: "nav.tab.continuity" },
+      { id: "continuity", labelKey: "nav.tab.continuity", feature: "continuity" },
     ],
     phone: { slot: "more", order: 5, labelKey: "nav.tab.continuity", subtab: "continuity" },
   }),
@@ -217,10 +217,13 @@ export function restoredDestination(mode: unknown): InkswellMode {
 }
 
 /** More-sheet destinations in order: phone-usable rows first, then redirected ones. */
-export function phoneMoreDestinations(): { usable: Destination[]; redirected: Destination[] } {
-  const rows = DESTINATIONS.filter((d) => d.phone?.slot === "more").sort(
-    (a, b) => (a.phone?.order ?? 0) - (b.phone?.order ?? 0)
-  );
+export function phoneMoreDestinations(disabled: readonly string[] = []): {
+  usable: Destination[];
+  redirected: Destination[];
+} {
+  const rows = DESTINATIONS.filter(
+    (d) => d.phone?.slot === "more" && phoneDestinationEnabled(d, disabled)
+  ).sort((a, b) => (a.phone?.order ?? 0) - (b.phone?.order ?? 0));
   return {
     usable: rows.filter((d) => !d.phoneRedirect),
     redirected: rows.filter((d) => d.phoneRedirect),
@@ -236,6 +239,13 @@ export function phoneTabForMode(mode: InkswellMode): string {
 /** Whether a destination is shown at all (its gating feature, if any, is on). */
 export function destinationEnabled(dest: Destination, disabled: readonly string[]): boolean {
   return !dest.feature || featureEnabled(disabled, dest.feature);
+}
+
+/** Phone shortcuts into a sub-tab follow that tab's feature visibility. */
+export function phoneDestinationEnabled(dest: Destination, disabled: readonly string[]): boolean {
+  const subtab = dest.phone?.subtab;
+  return destinationEnabled(dest, disabled) &&
+    (!subtab || enabledSubtabs(dest, disabled).some((tab) => tab.id === subtab));
 }
 
 /** A destination's sub-tabs with feature-gated ones dropped when disabled. */

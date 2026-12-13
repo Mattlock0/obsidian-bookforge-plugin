@@ -11,6 +11,7 @@ time the version bump renames that section to the new version and date.
 ## [Unreleased]
 
 ### Added
+- Hide Continuity from Plan, scene details, and the command palette in Customize → Features → Plan. Turning it back on restores access to saved maps and markers.
 - Compare multiple Continuity maps on one graph. Hover a marker to see the developments above the scene name in a card that sizes to its content, or edit each marker from the grouped scene cards below the graph.
 - Choose a color and starting tension for each Continuity map. Right-click the map icon at the start of the graph to adjust tension with autosave.
 - Assign hotkeys to New scene and New chapter. New scene inserts after the current scene and opens the note with its title selected, replacing the command's title popup. New chapter starts a numbered chapter and opens its first scene with the title selected.

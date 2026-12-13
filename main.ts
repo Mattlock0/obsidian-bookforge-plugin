@@ -522,15 +522,16 @@ export default class InkswellPlugin extends Plugin {
       });
     }
     this.addManuscriptCommand("insert-todo", t("app.command.insertTodo"), (view) => new MarkerPicker(this, view).open());
-    // Keep the existing command IDs so assigned Continuity hotkeys survive the rename.
+    // Keep the command IDs stable so toggling Continuity preserves assigned hotkeys.
+    const continuityAvailable = () => featureEnabled(this.settings.disabledFeatures, "continuity");
     this.addManuscriptCommand("update-continuity-stream", t("continuity.update"), (_view, file) => {
       const context = this.store.findSceneByPath(file.path);
       if (context) updateContinuityFromScene(this.app, context.project, file.path);
-    });
+    }, continuityAvailable);
     this.addManuscriptCommand("query-continuity-stream", t("continuity.query"), (_view, file) => {
       const context = this.store.findSceneByPath(file.path);
       if (context) queryContinuityFromScene(this.app, context.project, file.path);
-    });
+    }, continuityAvailable);
     this.addManuscriptCommand("quick-codex", t("app.command.quickCodex"), (view) => quickCodexFromEditor(this, view));
     let prompt: PromptModalResult = { text: "", phase: "draft", category: null };
     this.addManuscriptCommand("writing-prompt", t("write.prompt.button"), (_view, file) => {
@@ -1016,9 +1017,9 @@ export default class InkswellPlugin extends Plugin {
 
   /** Force a full rebuild of the open view (bypasses the Write fast path). Used
    *  after a feature toggle so a change to the Write toolbar actually re-renders. */
-  refreshView(): void {
+  refreshView(opts: { preserveCustomize?: boolean } = {}): void {
     for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_INKSWELL)) {
-      if (leaf.view instanceof InkswellView) leaf.view.forceRefresh();
+      if (leaf.view instanceof InkswellView) leaf.view.forceRefresh(opts);
     }
     this.refreshCompanions();
   }
@@ -1113,7 +1114,7 @@ export default class InkswellPlugin extends Plugin {
     else set.add(id);
     this.settings.disabledFeatures = [...set];
     await this.saveSettings();
-    if (opts.rerender !== false) this.refreshView();
+    this.refreshView({ preserveCustomize: opts.rerender === false });
     this.refreshStatus(); // the status-bar counter is part of "tracking"
   }
 

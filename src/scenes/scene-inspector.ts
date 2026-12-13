@@ -39,11 +39,13 @@ export class SceneInspector {
     container.empty();
     container.addClass("inkswell-inspector");
 
+    const disabled = this.plugin.settings.disabledFeatures;
+    const showContinuity = featureEnabled(disabled, "continuity");
     const scene = draft?.scenes.find((entry) => entry.path === file?.path);
     const ctx = draft === undefined ? (file ? this.store.findSceneByPath(file.path) : null) :
       (draft && scene ? { project: draft, scene } : null);
     if (!file || !ctx) {
-      this.continuity.render(container, this.app, undefined, "");
+      if (showContinuity) this.continuity.render(container, this.app, undefined, "");
       container.createDiv({
         cls: "inkswell-inspector__empty",
         text: t("scene.inspector.empty"),
@@ -63,7 +65,6 @@ export class SceneInspector {
     });
     open.onclick = () => openScene(this.app, file);
 
-    const disabled = this.plugin.settings.disabledFeatures;
     const markWrite = (path: string) => this.plugin.selfWrites.mark(path);
     renderSceneMetaFields(
       container,
@@ -76,7 +77,9 @@ export class SceneInspector {
       sceneStatuses(this.plugin.settings.listOverrides["scene.status"]),
       inspectorFields(this.plugin.settings.listOverrides["scene.fields"]),
       {
-        beforeArchived: () => this.continuity.render(container, this.app, ctx.project, file.path),
+        beforeArchived: showContinuity
+          ? () => this.continuity.render(container, this.app, ctx.project, file.path)
+          : undefined,
         peekChip: (chip, entity, visible) =>
           attachChipPeek(chip, this.plugin, () => ({ entity, entities: visible })),
       }

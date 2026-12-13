@@ -68,6 +68,7 @@ import {
   RailLayout,
   RailSection,
   destinationEnabled,
+  phoneDestinationEnabled,
   restoredDestination,
   enabledSubtabs,
   isDefaultRailLayout,
@@ -649,7 +650,8 @@ export class InkswellView extends ItemView {
 
   /** Full rebuild that bypasses the Write fast path — used after a feature toggle
    *  so the Write toolbar (e.g. the prompts button) actually re-renders. */
-  forceRefresh(): void {
+  forceRefresh(opts: { preserveCustomize?: boolean } = {}): void {
+    if (opts.preserveCustomize && this.mode === "customize") return;
     this.renderedMode = null;
     this.renderActive();
   }
@@ -693,7 +695,8 @@ export class InkswellView extends ItemView {
     // fall back to Home rather than rendering a hidden surface.
     const disabled = this.plugin.settings.disabledFeatures;
     const current = DESTINATIONS.find((d) => d.id === this.mode);
-    if (current && !destinationEnabled(current, disabled)) this.mode = "home";
+    const modeEnabled = isPhone() ? phoneDestinationEnabled : destinationEnabled;
+    if (current && !modeEnabled(current, disabled)) this.mode = "home";
 
     // Rail highlight (desktop/tablet) + bottom-bar highlight (phone). The rail
     // is rebuilt only when its arrangement changed (e.g. synced from another

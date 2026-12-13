@@ -167,7 +167,7 @@ export const revise = {
   "revision.modal.decisionDesc": 'e.g. "From now on, the brother is dead."',
   "revision.modal.type": "Type",
   "revision.modal.typeDesc":
-    "Continuity decisions read 'from now on…'; others are issues to fix later. For research questions or missing scenes, drop a {research} or {scene} marker in the prose instead — it marks the exact spot.",
+    "Consistency decisions read 'from now on…'; others are issues to fix later. For research questions or missing scenes, drop a {research} or {scene} marker in the prose instead — it marks the exact spot.",
   "revision.modal.anchor": "Anchor",
   "revision.modal.anchorDesc": "Tie this decision to a scene, or make it project-wide.",
   "revision.modal.saveChanges": "Save changes",

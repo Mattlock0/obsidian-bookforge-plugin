@@ -166,7 +166,7 @@ export const revise: Catalog = {
   "revision.modal.decisionDesc": "ex.: “Daqui em diante, o irmão está morto.”",
   "revision.modal.type": "Tipo",
   "revision.modal.typeDesc":
-    "Decisões de continuidade valem “daqui em diante…”; as outras são problemas para corrigir depois. Para dúvidas de pesquisa ou cenas que faltam, deixe um marcador {research} ou {scene} na prosa — ele marca o ponto exato.",
+    "Decisões de consistência valem “daqui em diante…”; as outras são problemas para corrigir depois. Para dúvidas de pesquisa ou cenas que faltam, deixe um marcador {research} ou {scene} na prosa — ele marca o ponto exato.",
   "revision.modal.anchor": "Âncora",
   "revision.modal.anchorDesc": "Vincule esta decisão a uma cena, ou faça-a valer para o projeto inteiro.",
   "revision.modal.saveChanges": "Salvar alterações",

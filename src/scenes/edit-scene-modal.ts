@@ -14,6 +14,7 @@
 
 import { App, EventRef, Modal, Setting, TFile } from "obsidian";
 import { SceneContinuitySection } from "../continuity/ui";
+import { featureEnabled } from "../features";
 import { t } from "../i18n";
 import { commitFocusedField } from "../lib/focus-preserve";
 import { preserveUi, tagScroller } from "../lib/scroll-preserve";
@@ -83,7 +84,9 @@ export class EditSceneModal extends Modal {
     const project = this.plugin.store.getProject(original.vaultPath);
     preserveUi(parent, () => {
       parent.empty();
-      this.continuity.render(parent, this.app, project, this.file.path);
+      if (featureEnabled(this.plugin?.settings.disabledFeatures ?? [], "continuity")) {
+        this.continuity.render(parent, this.app, project, this.file.path);
+      }
     });
   }
 
@@ -91,21 +94,23 @@ export class EditSceneModal extends Modal {
     const form = this.form;
     if (!form) return;
     form.empty();
+    this.continuityEl = undefined;
+    const disabled = this.plugin?.settings.disabledFeatures ?? [];
     renderSceneMetaFields(
       form,
       this.app,
       this.file,
       this.project,
-      this.plugin?.settings.disabledFeatures ?? [],
+      disabled,
       (path) => this.plugin?.selfWrites.mark(path),
       this.plugin?.store.getProjects() ?? (this.project ? [this.project] : []),
       sceneStatuses(this.plugin?.settings.listOverrides["scene.status"]),
       inspectorFields(this.plugin?.settings.listOverrides["scene.fields"]),
       {
-        beforeArchived: () => {
+        beforeArchived: featureEnabled(disabled, "continuity") ? () => {
           this.continuityEl = form.createDiv();
           this.renderContinuity();
-        },
+        } : undefined,
       },
     );
   }

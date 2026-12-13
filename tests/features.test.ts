@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { OPTIONAL_FEATURES, featureEnabled, isOptionalFeature } from "../src/features";
-import { DESTINATIONS, enabledSubtabs, resolveSubtab } from "../src/views/nav-model";
+import { DESTINATIONS, enabledSubtabs, phoneMoreDestinations, resolveSubtab } from "../src/views/nav-model";
 
 const plan = DESTINATIONS.find((d) => d.id === "plan")!;
 const revise = DESTINATIONS.find((d) => d.id === "revise")!;
@@ -27,10 +27,18 @@ describe("featureEnabled", () => {
 describe("enabledSubtabs", () => {
   it("keeps core tabs and drops the disabled optional ones", () => {
     expect(enabledSubtabs(plan, []).map((s) => s.id)).toEqual(["overview", "beats", "structure", "continuity"]);
-    expect(enabledSubtabs(plan, ["beats"]).map((s) => s.id)).toEqual(["overview", "structure", "continuity"]);
+    expect(enabledSubtabs(plan, ["beats", "continuity"]).map((s) => s.id)).toEqual(["overview", "structure"]);
     // Core tabs (no feature) are never dropped.
     expect(enabledSubtabs(revise, ["audit", "analysis"]).map((s) => s.id)).toEqual(["todos"]);
     expect(enabledSubtabs(publish, ["checklist", "launch"]).map((s) => s.id)).toEqual(["compile"]);
+  });
+});
+
+describe("Continuity visibility", () => {
+  it("hides the phone shortcut and falls back to Plan Overview on desktop", () => {
+    expect(phoneMoreDestinations().usable).toContain(plan);
+    expect(phoneMoreDestinations(["continuity"]).usable).not.toContain(plan);
+    expect(resolveSubtab(plan, "continuity", ["continuity"])).toBe("overview");
   });
 });
 

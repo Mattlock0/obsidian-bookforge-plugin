@@ -19,6 +19,7 @@ import type { MessageKey } from "./i18n";
 
 export type FeatureId =
   | "beats"
+  | "continuity"
   | "board"
   | "plot-grid"
   | "audit"
@@ -33,7 +34,7 @@ export type FeatureGroup = "Planning" | "Revision" | "Publishing" | "Writing";
 
 /** Display label key per group (resolve with `t()` at render). */
 export const FEATURE_GROUP_LABEL: Record<FeatureGroup, MessageKey> = {
-  Planning: "feature.group.planning",
+  Planning: "nav.plan",
   Revision: "feature.group.revision",
   Publishing: "feature.group.publishing",
   Writing: "feature.group.writing",
@@ -60,6 +61,7 @@ export const OPTIONAL_FEATURES: FeatureDef[] = [
   { id: "beats", labelKey: "feature.beats.label", group: "Planning", descKey: "feature.beats.desc" },
   { id: "board", labelKey: "feature.board.label", group: "Planning", descKey: "feature.board.desc" },
   { id: "plot-grid", labelKey: "feature.plotGrid.label", group: "Planning", descKey: "feature.plotGrid.desc" },
+  { id: "continuity", labelKey: "nav.tab.continuity", group: "Planning", descKey: "feature.continuity.desc" },
   { id: "audit", labelKey: "feature.audit.label", group: "Revision", descKey: "feature.audit.desc" },
   { id: "analysis", labelKey: "feature.analysis.label", group: "Revision", descKey: "feature.analysis.desc" },
   { id: "checklist", labelKey: "feature.checklist.label", group: "Publishing", descKey: "feature.checklist.desc" },

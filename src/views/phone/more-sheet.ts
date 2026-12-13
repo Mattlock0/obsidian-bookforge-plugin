@@ -7,7 +7,7 @@
  */
 import { Menu } from "obsidian";
 import { t } from "../../i18n";
-import { Destination, InkswellMode, destinationEnabled, phoneMoreDestinations } from "../nav-model";
+import { Destination, InkswellMode, phoneMoreDestinations } from "../nav-model";
 
 export function openMoreSheet(
   e: MouseEvent,
@@ -18,9 +18,7 @@ export function openMoreSheet(
 ): void {
   const menu = new Menu();
   menu.addItem((i) => i.setTitle(t("phone.more.captureIdea")).setIcon("plus").onClick(() => onCapture()));
-  const all = phoneMoreDestinations();
-  const usable = all.usable.filter((d) => destinationEnabled(d, disabledFeatures));
-  const redirected = all.redirected.filter((d) => destinationEnabled(d, disabledFeatures));
+  const { usable, redirected } = phoneMoreDestinations(disabledFeatures);
   const addRow = (d: Destination) =>
     menu.addItem((i) =>
       i

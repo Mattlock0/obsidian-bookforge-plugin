@@ -166,7 +166,7 @@ export const revise: Catalog = {
   "revision.modal.decisionDesc": "p. ex. « À partir de maintenant, le frère est mort. »",
   "revision.modal.type": "Type",
   "revision.modal.typeDesc":
-    "Les décisions de continuité se lisent « à partir de maintenant… » ; les autres sont des problèmes à corriger plus tard. Pour une question de recherche ou une scène manquante, glissez plutôt un marqueur {research} ou {scene} dans le texte — il signale l’endroit exact.",
+    "Les décisions de cohérence se lisent « à partir de maintenant… » ; les autres sont des problèmes à corriger plus tard. Pour une question de recherche ou une scène manquante, glissez plutôt un marqueur {research} ou {scene} dans le texte — il signale l’endroit exact.",
   "revision.modal.anchor": "Ancrage",
   "revision.modal.anchorDesc": "Rattachez cette décision à une scène, ou appliquez-la à tout le projet.",
   "revision.modal.saveChanges": "Enregistrer les modifications",

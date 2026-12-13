@@ -166,7 +166,7 @@ export const revise: Catalog = {
   "revision.modal.decisionDesc": "z. B. „Ab jetzt ist der Bruder tot.“",
   "revision.modal.type": "Art",
   "revision.modal.typeDesc":
-    "Kontinuitätsentscheidungen lauten „ab jetzt …“; die übrigen sind Probleme, die später behoben werden. Für Rechercheprobleme oder fehlende Szenen setze stattdessen eine {research}- oder {scene}-Markierung in den Text – sie markiert die genaue Stelle.",
+    "Konsistenzentscheidungen lauten „ab jetzt …“; die übrigen sind Probleme, die später behoben werden. Für Rechercheprobleme oder fehlende Szenen setze stattdessen eine {research}- oder {scene}-Markierung in den Text – sie markiert die genaue Stelle.",
   "revision.modal.anchor": "Bezug",
   "revision.modal.anchorDesc": "Verknüpfe diese Entscheidung mit einer Szene oder lass sie für das ganze Projekt gelten.",
   "revision.modal.saveChanges": "Änderungen speichern",

@@ -111,6 +111,7 @@ export const settings = {
   "feature.beats.desc": "The beat-sheet planner (Plan → Beats) and its scene scaffolding.",
   "feature.board.label": "Board",
   "feature.board.desc": "The Kanban board view of your scenes (Plan → Structure → Board).",
+  "feature.continuity.desc": "Track developments with continuity maps in Plan and scene details.",
   "feature.plotGrid.label": "Plot grid",
   "feature.plotGrid.desc":
     "The plotline × chapter matrix (Plan → Structure → Grid) and the scene Plotlines field.",
