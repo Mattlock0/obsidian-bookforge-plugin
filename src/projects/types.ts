@@ -8,7 +8,7 @@
  */
 
 import type { CompileConfig } from "../compile/types";
-import type { ContinuityStream } from "../continuity/model";
+import type { ContinuityMap } from "../continuity/model";
 import type { BeatSheet } from "../outliner/beat-templates";
 import type { Plotline } from "../outliner/plotgrid";
 import type { StructureGroup } from "../outliner/structure";
@@ -114,7 +114,7 @@ export interface SeriesInfo {
 }
 
 export interface InkswellProjectData {
-  continuity?: ContinuityStream[];
+  continuity?: ContinuityMap[];
   compile?: CompileConfig;
   goals?: ProjectGoals;
   revisions?: RevisionDecision[];

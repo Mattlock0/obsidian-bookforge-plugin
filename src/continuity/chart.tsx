@@ -3,7 +3,7 @@ import { Line, LineChart, ReferenceLine, ResponsiveContainer, XAxis, YAxis } fro
 import { formatNumber, t } from "../i18n";
 
 type Datum = { number: number; value: number };
-export type ChartStream = { id: string; color: string; data: Datum[]; buttons: HTMLButtonElement[] };
+export type ChartMap = { id: string; color: string; data: Datum[]; buttons: HTMLButtonElement[] };
 
 function ticks(min: number, max: number, intervals: number): number[] {
   const step = Math.max(1, Math.ceil((max - min) / intervals));
@@ -23,12 +23,12 @@ const axis = {
 
 /** Recharts owns the scales, axes and line. Each dot hosts the same native
  * button across resizes so focus, menu handlers and card links survive. */
-export function mountChart(host: HTMLElement, streams: ChartStream[], sceneCount: number) {
-  const data = streams.flatMap((stream) => stream.data);
+export function mountChart(host: HTMLElement, maps: ChartMap[], sceneCount: number) {
+  const data = maps.flatMap((map) => map.data);
   const tensions = data.map((point) => point.value);
   const low = Math.min(0, ...tensions);
   const high = Math.max(0, ...tensions);
-  const left = Math.min(1, ...streams.map((stream) => stream.data[0].number));
+  const left = Math.min(1, ...maps.map((map) => map.data[0].number));
   const root = createRoot(host);
   const highlight = (scene?: number) => root.render(
     <ResponsiveContainer width="100%" height="100%">
@@ -40,7 +40,7 @@ export function mountChart(host: HTMLElement, streams: ChartStream[], sceneCount
           ticks={[...new Set([...ticks(low, high, 4), 0])].sort((a, b) => a - b)} padding={{ top: 22, bottom: 22 }}
           label={{ ...axis.tick, value: t("continuity.tension"), position: "top" }} />
         {scene !== undefined && <ReferenceLine x={scene} stroke="var(--text-muted)" strokeDasharray="4 4" />}
-        {streams.map(({ id, color, data, buttons }) => (
+        {maps.map(({ id, color, data, buttons }) => (
           <Line key={id} data={data} dataKey="value" type="linear" stroke={color} strokeWidth={2}
             isAnimationActive={false} activeDot={false}
             dot={({ cx, cy, index }) => (

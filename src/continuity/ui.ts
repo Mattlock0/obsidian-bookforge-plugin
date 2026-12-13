@@ -17,14 +17,14 @@ import {
   continuityGraphMinWidth,
   continuityHistory,
   continuitySceneRef,
-  continuityStreams,
+  continuityMaps,
   patchContinuityMarker,
   parseTension,
   startingTension,
-  streamColor,
+  mapColor,
   type ContinuityEdit,
   type ContinuityMarker,
-  type ContinuityStream,
+  type ContinuityMap,
   type Direction,
   type MarkerPatch,
   type MarkerValue,
@@ -120,14 +120,14 @@ class TensionModal extends Modal {
   private last: number;
   private pending = Promise.resolve();
 
-  constructor(app: App, private project: Project, private stream: ContinuityStream) {
+  constructor(app: App, private project: Project, private map: ContinuityMap) {
     super(app);
-    this.last = startingTension(stream);
+    this.last = startingTension(map);
   }
 
   onOpen(): void {
     this.titleEl.setText(t("continuity.changeTension"));
-    this.contentEl.createEl("strong", { text: this.stream.name });
+    this.contentEl.createEl("strong", { text: this.map.name });
     const input = tensionField(this.contentEl, this.last);
     this.input = input;
     input.oninput = () => {
@@ -156,7 +156,7 @@ class TensionModal extends Modal {
     if (value === undefined || value === this.last) return;
     this.last = value;
     this.pending = this.pending.then(async () => {
-      await save(this.app, this.project, { kind: "edit", id: this.stream.id, startingTension: value });
+      await save(this.app, this.project, { kind: "edit", id: this.map.id, startingTension: value });
     });
   }
 
@@ -166,20 +166,20 @@ class TensionModal extends Modal {
   }
 }
 
-class StreamModal extends FormModal {
+class MapModal extends FormModal {
   protected cta = t("common.save");
   private name: string;
   private color?: string;
   private tension!: HTMLInputElement;
 
-  constructor(app: App, private project: Project, private stream?: ContinuityStream) {
+  constructor(app: App, private project: Project, private map?: ContinuityMap) {
     super(app);
-    this.name = stream?.name ?? "";
-    this.color = stream && streamColor(stream);
+    this.name = map?.name ?? "";
+    this.color = map && mapColor(map);
   }
 
   protected renderForm(parent: HTMLElement): void {
-    this.titleEl.setText(this.stream ? t("continuity.edit") : t("continuity.new"));
+    this.titleEl.setText(this.map ? t("continuity.edit") : t("continuity.new"));
     const label = t("continuity.name");
     new Setting(parent).setName(label).addText((input) => {
       input.setValue(this.name).onChange((value) => { this.name = value; });
@@ -214,7 +214,7 @@ class StreamModal extends FormModal {
       selectColor(this.color);
     });
     colors.controlEl.querySelector("input")?.setAttribute("aria-label", t("continuity.customColor"));
-    this.tension = tensionField(parent, this.stream ? startingTension(this.stream) : 0);
+    this.tension = tensionField(parent, this.map ? startingTension(this.map) : 0);
   }
 
   protected async submit(): Promise<boolean> {
@@ -228,30 +228,30 @@ class StreamModal extends FormModal {
       new Notice(t("continuity.invalidTension"));
       return false;
     }
-    const stream = this.stream;
-    if (!stream) {
+    const map = this.map;
+    if (!map) {
       return save(this.app, this.project, {
-        kind: "create", id: newListItemId("stream"), name: this.name, color: this.color, startingTension: tension,
+        kind: "create", id: newListItemId("map"), name: this.name, color: this.color, startingTension: tension,
       });
     }
     const name = this.name.trim();
-    const edit: ContinuityEdit = { kind: "edit", id: stream.id };
-    if (name !== stream.name) edit.name = name;
-    if (this.color !== streamColor(stream)) edit.color = this.color ?? null;
-    if (tension !== startingTension(stream)) edit.startingTension = tension;
+    const edit: ContinuityEdit = { kind: "edit", id: map.id };
+    if (name !== map.name) edit.name = name;
+    if (this.color !== mapColor(map)) edit.color = this.color ?? null;
+    if (tension !== startingTension(map)) edit.startingTension = tension;
     if (edit.name === undefined && edit.color === undefined && edit.startingTension === undefined) return true;
     return save(this.app, this.project, edit);
   }
 }
 
-async function removeMarker(app: App, project: Project, stream: ContinuityStream, marker: ContinuityMarker, scene: string) {
-  if (!await confirmDelete(app, t("continuity.confirmMarkerRemoval", { stream: stream.name, scene }))) return false;
-  return save(app, project, { kind: "removeMarker", id: stream.id, scene: marker.scene, expected: marker });
+async function removeMarker(app: App, project: Project, map: ContinuityMap, marker: ContinuityMarker, scene: string) {
+  if (!await confirmDelete(app, t("continuity.confirmMarkerRemoval", { map: map.name, scene }))) return false;
+  return save(app, project, { kind: "removeMarker", id: map.id, scene: marker.scene, expected: marker });
 }
 
 type MarkerTarget =
-  | { scene: string; stream?: ContinuityStream; source?: undefined }
-  | { stream: ContinuityStream; source: ContinuityMarker; scene?: undefined };
+  | { scene: string; map?: ContinuityMap; source?: undefined }
+  | { map: ContinuityMap; source: ContinuityMarker; scene?: undefined };
 
 class MarkerModal extends FormModal {
   protected cta = null;
@@ -273,45 +273,45 @@ class MarkerModal extends FormModal {
 
   protected renderForm(parent: HTMLElement): void {
     const scenes = manuscript(this.project);
-    const streams = continuityStreams(this.project.inkswell?.continuity);
-    const { source, stream } = this.target;
+    const maps = continuityMaps(this.project.inkswell?.continuity);
+    const { source, map } = this.target;
     const title = source ? sceneTitle(source.cutFrom ?? source.scene) :
       scenes.find((scene) => scene.id === this.scene)?.title ?? sceneTitle(this.scene);
     parent.createEl("h3", { text: t(source ? "continuity.reattachHeading" : "scene.edit.heading", { name: title }) });
-    if (!streams.length) {
+    if (!maps.length) {
       parent.createEl("p", { text: t("continuity.none") });
       return;
     }
-    const labels = streamLabels(streams);
+    const labels = mapLabels(maps);
     const fields = parent.createDiv();
-    if (stream) {
-      parent.createEl("strong", { text: labels.get(stream.id) ?? stream.name });
+    if (map) {
+      parent.createEl("strong", { text: labels.get(map.id) ?? map.name });
       if (source) {
         select(parent, t("continuity.destination"), [
           { id: "", name: t("continuity.destination") },
           ...scenes.flatMap(({ id, title }, index) => id ? [{ id, name: sceneLabel(index + 1, title) }] : []),
         ], "", (id) => {
           this.scene = id;
-          this.renderMarker(fields, stream, title);
+          this.renderMarker(fields, map, title);
         });
-      } else this.renderMarker(fields, stream, title);
+      } else this.renderMarker(fields, map, title);
     } else {
-      select(parent, t("continuity.stream"), [
+      select(parent, t("continuity.map"), [
         { id: "", name: t("continuity.select") },
         ...Array.from(labels, ([id, name]) => ({ id, name })),
-      ], "", (id) => this.renderMarker(fields, streams.find((entry) => entry.id === id), title));
+      ], "", (id) => this.renderMarker(fields, maps.find((entry) => entry.id === id), title));
     }
     parent.appendChild(fields);
   }
 
-  private renderMarker(parent: HTMLElement, stream: ContinuityStream | undefined, title: string): void {
+  private renderMarker(parent: HTMLElement, map: ContinuityMap | undefined, title: string): void {
     parent.empty();
     this.value = undefined;
-    if (!stream || !this.scene) return;
+    if (!map || !this.scene) return;
     const source = this.target.source;
     const scene = this.scene;
-    const entry = this.session?.select(stream);
-    const destination = entry?.marker ?? stream.markers.find((marker) => marker.scene === scene);
+    const entry = this.session?.select(map);
+    const destination = entry?.marker ?? map.markers.find((marker) => marker.scene === scene);
     this.destination = destination;
     const value: MarkerValue = {
       direction: destination?.direction ?? source?.direction ?? "stable",
@@ -327,7 +327,7 @@ class MarkerModal extends FormModal {
 
     const change = (patch: MarkerPatch) => {
       Object.assign(value, patch);
-      void this.session?.patch(stream, patch).then(checkSaved);
+      void this.session?.patch(map, patch).then(checkSaved);
     };
     const directionInput = directionControl(new Setting(parent).setName(t("continuity.direction")).controlEl, value.direction,
       (direction) => change({ direction }));
@@ -348,7 +348,7 @@ class MarkerModal extends FormModal {
       void entry.pending.then(checkSaved);
       actions.addButton((b) => b.setButtonText(t("continuity.removeMarker")).onClick(() => {
         void this.trySubmit(async () => {
-          return await entry.pending && removeMarker(this.app, this.project, stream, entry.marker, title);
+          return await entry.pending && removeMarker(this.app, this.project, map, entry.marker, title);
         });
       })).addButton((b) => b.setButtonText(t("common.done")).setCta().onClick(() => this.close()));
     }
@@ -363,10 +363,10 @@ class MarkerModal extends FormModal {
   }
 
   protected submit(): Promise<boolean> | false {
-    const { source, stream } = this.target;
+    const { source, map } = this.target;
     if (!source || !this.value || !this.scene) return false;
     return save(this.app, this.project, {
-      kind: "reattach", id: stream.id, from: source, to: this.destination, scene: this.scene, value: this.value,
+      kind: "reattach", id: map.id, from: source, to: this.destination, scene: this.scene, value: this.value,
     });
   }
 }
@@ -379,18 +379,18 @@ export function queryContinuityFromScene(app: App, project: Project, path: strin
   const scenes = manuscript(project);
   const sceneNumber = scenes.findIndex((scene) => scene.path === path) + 1;
   if (!sceneNumber) return;
-  const streams = continuityStreams(project.inkswell?.continuity);
+  const maps = continuityMaps(project.inkswell?.continuity);
   const modal = new Modal(app);
   modal.modalEl.addClass("inkswell-continuity-query");
   modal.modalEl.setAttribute("aria-label", t("continuity.query"));
   const parent = modal.contentEl;
-  if (!streams.length) {
+  if (!maps.length) {
     parent.createEl("p", { text: t("continuity.none") });
   } else {
     const controls = parent.createDiv({ cls: "inkswell-continuity-query__controls" });
     const dropdown = new DropdownComponent(controls);
-    dropdown.selectEl.setAttribute("aria-label", t("continuity.stream"));
-    for (const [id, label] of streamLabels(streams)) dropdown.addOption(id, label);
+    dropdown.selectEl.setAttribute("aria-label", t("continuity.map"));
+    for (const [id, label] of mapLabels(maps)) dropdown.addOption(id, label);
     const result = parent.createDiv({ cls: "inkswell-continuity-query__results" });
     const renderSection = (heading: string, empty: string, points: Point[]) => {
       const section = result.createEl("section");
@@ -409,14 +409,14 @@ export function queryContinuityFromScene(app: App, project: Project, path: strin
     };
     const show = (id: string) => {
       result.empty();
-      const stream = streams.find((entry) => entry.id === id);
-      if (!stream) return;
-      const points = continuityHistory(stream, scenes).filter(({ marker }) => marker.development.trim());
-      renderSection(t("continuity.before"), t("continuity.startOfStream"), points.filter(({ number }) => number < sceneNumber));
-      renderSection(t("continuity.after"), t("continuity.endOfStream"), points.filter(({ number }) => number > sceneNumber));
+      const map = maps.find((entry) => entry.id === id);
+      if (!map) return;
+      const points = continuityHistory(map, scenes).filter(({ marker }) => marker.development.trim());
+      renderSection(t("continuity.before"), t("continuity.startOfMap"), points.filter(({ number }) => number < sceneNumber));
+      renderSection(t("continuity.after"), t("continuity.endOfMap"), points.filter(({ number }) => number > sceneNumber));
     };
-    dropdown.setValue(streams[0].id).onChange(show);
-    show(streams[0].id);
+    dropdown.setValue(maps[0].id).onChange(show);
+    show(maps[0].id);
   }
   modal.open();
 }
@@ -434,17 +434,17 @@ class ContinuityPicker extends FuzzySuggestModal<{ id: string; name: string }> {
   onChooseItem(item: { id: string }) { queueMicrotask(() => this.choose(item.id)); }
 }
 
-let streamListId = 0;
+let mapListId = 0;
 
-function streamLabels(streams: ContinuityStream[]): Map<string, string> {
+function mapLabels(maps: ContinuityMap[]): Map<string, string> {
   const counts = new Map<string, number>();
-  for (const stream of streams) counts.set(stream.name, (counts.get(stream.name) ?? 0) + 1);
+  for (const map of maps) counts.set(map.name, (counts.get(map.name) ?? 0) + 1);
   const used = new Set(counts.keys());
-  return new Map(streams.map(({ id, name }) => {
+  return new Map(maps.map(({ id, name }) => {
     if (counts.get(name) === 1) return [id, name];
     let number = 1;
-    let label = t("continuity.duplicateStream", { name, number: formatNumber(number) });
-    while (used.has(label)) label = t("continuity.duplicateStream", { name, number: formatNumber(++number) });
+    let label = t("continuity.duplicateMap", { name, number: formatNumber(number) });
+    while (used.has(label)) label = t("continuity.duplicateMap", { name, number: formatNumber(++number) });
     used.add(label);
     return [id, label];
   }));
@@ -464,7 +464,7 @@ export class SceneContinuitySection {
     const scenes = manuscript(project);
     const scene = scenes.find((entry) => entry.path === path);
     if (!scene) return;
-    const streams = continuityStreams(project.inkswell?.continuity);
+    const maps = continuityMaps(project.inkswell?.continuity);
     const field = parent.createDiv({ cls: "inkswell-inspector__field" });
     field.createDiv({ cls: "inkswell-inspector__label", text: t("nav.tab.continuity") });
     const host = field.createDiv({ cls: "inkswell-inspector__control" });
@@ -472,12 +472,12 @@ export class SceneContinuitySection {
     const add = host.createEl("button", { type: "button", cls: "inkswell-inspector__open", text: t("continuity.addMarker") });
     const renderRows = () => {
       rows.empty();
-      for (const stream of streams) {
-        const marker = stream.markers.find((entry) => entry.scene === scene.id);
+      for (const map of maps) {
+        const marker = map.markers.find((entry) => entry.scene === scene.id);
         if (!marker) continue;
-        this.renderRow(rows, app, project, streams, scene.id, renderRows, stream, marker);
+        this.renderRow(rows, app, project, maps, scene.id, renderRows, map, marker);
       }
-      if (this.draft) this.renderRow(rows, app, project, streams, scene.id, renderRows);
+      if (this.draft) this.renderRow(rows, app, project, maps, scene.id, renderRows);
       add.disabled = !!this.draft;
     };
     this.refreshRows = renderRows;
@@ -490,26 +490,26 @@ export class SceneContinuitySection {
   }
 
   private renderRow(
-    rows: HTMLElement, app: App, project: Project, streams: ContinuityStream[], scene: string, refresh: () => void,
-    stream?: ContinuityStream, marker?: ContinuityMarker,
+    rows: HTMLElement, app: App, project: Project, maps: ContinuityMap[], scene: string, refresh: () => void,
+    map?: ContinuityMap, marker?: ContinuityMarker,
   ): void {
-    const draft = stream ? undefined : this.draft;
+    const draft = map ? undefined : this.draft;
     const row = rows.createDiv({ cls: "inkswell-inspector__field inkswell-continuity-scene-row" });
-    const header = row.createDiv({ cls: "inkswell-inspector__pair inkswell-continuity-scene-stream" });
-    const picker = header.createDiv({ cls: "inkswell-continuity-stream-picker" });
+    const header = row.createDiv({ cls: "inkswell-inspector__pair inkswell-continuity-scene-map" });
+    const picker = header.createDiv({ cls: "inkswell-continuity-map-picker" });
     const input = picker.createEl("input", {
-      type: "text", attr: { "aria-label": t("continuity.stream"), placeholder: t("continuity.stream") },
+      type: "text", attr: { "aria-label": t("continuity.map"), placeholder: t("continuity.map") },
     });
-    const tag = (el: HTMLElement, field: string) => tagField(el, `scene:continuity:${stream?.id ?? ":new"}:${field}`);
-    tag(input, "stream");
+    const tag = (el: HTMLElement, field: string) => tagField(el, `scene:continuity:${map?.id ?? ":new"}:${field}`);
+    tag(input, "map");
     const list = row.createEl("datalist");
-    list.id = `inkswell-continuity-stream-${streamListId++}`;
+    list.id = `inkswell-continuity-map-${mapListId++}`;
     input.setAttribute("list", list.id);
-    const available = streams.filter((item) => item.id !== stream?.id &&
+    const available = maps.filter((item) => item.id !== map?.id &&
       !item.markers.some((entry) => entry.scene === scene));
-    const names = streamLabels(streams);
+    const names = mapLabels(maps);
     const options = new Map(available.map((item) => [names.get(item.id) ?? item.name, item]));
-    const originalName = stream && (names.get(stream.id) ?? stream.name);
+    const originalName = map && (names.get(map.id) ?? map.name);
     input.value = originalName ?? draft?.name ?? "";
     for (const name of options.keys()) list.createEl("option", { value: name });
     const create = row.createEl("button", { type: "button", cls: "inkswell-continuity-create" });
@@ -520,7 +520,7 @@ export class SceneContinuitySection {
       if (createName && input.value === createOption.value) return;
       const name = input.value.trim();
       create.hidden = !name || name === originalName || options.has(name) ||
-        streams.some((item) => item.name.toLowerCase() === name.toLowerCase());
+        maps.some((item) => item.name.toLowerCase() === name.toLowerCase());
       createName = create.hidden ? "" : name;
       createOption.disabled = create.hidden;
       createOption.value = createName ? t("continuity.createNamed", { name: createName }) : "";
@@ -535,9 +535,9 @@ export class SceneContinuitySection {
         const target = options.get(name);
         if (!target && !createNew) return;
         const value: MarkerValue = current ?? { direction: draft?.direction ?? "stable", development: draft?.development.trim() ?? "" };
-        const id = target?.id ?? newListItemId("stream");
-        const edit: ContinuityEdit = current && stream ?
-          { kind: "moveMarker", id: stream.id, to: id, marker: current, ...(target ? {} : { name }) } :
+        const id = target?.id ?? newListItemId("map");
+        const edit: ContinuityEdit = current && map ?
+          { kind: "moveMarker", id: map.id, to: id, marker: current, ...(target ? {} : { name }) } :
           target ? { kind: "saveMarker", id, scene, value, expected: null } :
             { kind: "create", id, name, marker: { ...value, scene } };
         if (await save(app, project, edit)) {
@@ -574,20 +574,20 @@ export class SceneContinuitySection {
     create.onclick = () => choose(createName, true);
     updateCreate();
     header.createEl("button", { type: "button", text: t("common.delete") }).onclick = () => {
-      if (!stream) {
+      if (!map) {
         this.draft = undefined;
         refresh();
         return;
       }
       queue(async () => {
-        if (current && await save(app, project, { kind: "removeMarker", id: stream.id, scene, expected: current })) row.remove();
+        if (current && await save(app, project, { kind: "removeMarker", id: map.id, scene, expected: current })) row.remove();
       });
     };
     const update = (patch: MarkerPatch) => {
-      if (!stream) return;
+      if (!map) return;
       queue(async () => {
         if (!current) return;
-        if (await save(app, project, { kind: "patchMarker", id: stream.id, scene, patch })) {
+        if (await save(app, project, { kind: "patchMarker", id: map.id, scene, patch })) {
           current = patchContinuityMarker(current, patch) ?? current;
         }
       });
@@ -616,16 +616,16 @@ function openPoint(app: App, point: Point): void {
   if (file instanceof TFile) openScene(app, file);
 }
 
-type StreamHistory = { stream: ContinuityStream; points: Point[]; color: string; label: string };
-type SceneMarker = { history: StreamHistory; point: Point };
+type MapHistory = { map: ContinuityMap; points: Point[]; color: string; label: string };
+type SceneMarker = { history: MapHistory; point: Point };
 
 function renderGraph(
-  parent: HTMLElement, app: App, histories: StreamHistory[], sceneCount: number,
+  parent: HTMLElement, app: App, histories: MapHistory[], sceneCount: number,
   markersByScene: Map<number, SceneMarker[]>,
-  changeTension: (stream: ContinuityStream) => void,
+  changeTension: (map: ContinuityMap) => void,
   selectScene: (scene?: number) => void,
-  editPoint: (stream: ContinuityStream, point: Point) => void,
-  markerMenu: (history: StreamHistory, point: Point) => Menu,
+  editPoint: (map: ContinuityMap, point: Point) => void,
+  markerMenu: (history: MapHistory, point: Point) => Menu,
 ) {
   const plotted = histories.filter(({ points }) => points.length);
   if (!plotted.length) return;
@@ -652,8 +652,8 @@ function renderGraph(
     if (event.pointerType !== "touch" && event.relatedTarget !== active) hide();
   };
 
-  const makeButton = (history: StreamHistory, point?: Point) => {
-    const { stream, color, label } = history;
+  const makeButton = (history: MapHistory, point?: Point) => {
+    const { map, color, label } = history;
     const markers = point ? markersByScene.get(point.number) ?? [] : [];
     const summary = point ? [label, point.scene.title, ...markers.map(({ point }) => point.marker.development)]
       .filter(Boolean).join(". ")
@@ -661,7 +661,7 @@ function renderGraph(
     const button = graph.doc.createElement("button");
     button.type = "button";
     button.addClass("clickable-icon", "inkswell-continuity-point");
-    button.setCssProps({ "--inkswell-stream-color": color });
+    button.setCssProps({ "--inkswell-map-color": color });
     if (point) {
       button.setAttribute("aria-keyshortcuts", "Shift+Enter");
       setIcon(button, "map-pin");
@@ -683,7 +683,7 @@ function renderGraph(
         hide();
         const menu = new Menu();
         menu.addItem((item) => item.setTitle(t("continuity.changeTension")).setIcon("sliders-horizontal")
-          .onClick(() => changeTension(stream)));
+          .onClick(() => changeTension(map)));
         menu.showAtMouseEvent(event);
       };
     }
@@ -700,7 +700,7 @@ function renderGraph(
           const development = preview.createDiv({ text: point.marker.development });
           if (histories.length > 1) {
             development.addClass("inkswell-continuity-preview__development");
-            development.setCssProps({ "--inkswell-stream-color": history.color });
+            development.setCssProps({ "--inkswell-map-color": history.color });
           }
         }
         preview.createDiv({ cls: "setting-item-description", text: point.scene.title });
@@ -738,15 +738,15 @@ function renderGraph(
       if (event.key === "Escape") hide();
       if (!point || event.key !== "Enter" || !event.shiftKey) return;
       event.preventDefault();
-      editPoint(stream, point);
+      editPoint(map, point);
     };
     button.onclick = () => { if (touch) { button.focus(); show(); } else if (point) openPoint(app, point); };
     return button;
   };
   const chart = mountChart(graph, plotted.map((history) => ({
-    id: history.stream.id,
+    id: history.map.id,
     color: history.color,
-    data: [{ number: history.points[0].number - 0.5, value: startingTension(history.stream) }, ...history.points],
+    data: [{ number: history.points[0].number - 0.5, value: startingTension(history.map) }, ...history.points],
     buttons: [makeButton(history), ...history.points.map((point) => makeButton(history, point))],
   })), sceneCount);
   return {
@@ -783,51 +783,51 @@ export class ContinuityPanel {
       parent.createEl("p", { text: t("continuity.noProject") });
       return;
     }
-    const streams = continuityStreams(project.inkswell?.continuity);
+    const maps = continuityMaps(project.inkswell?.continuity);
     const toolbar = parent.createDiv({ cls: "inkswell-continuity-toolbar" });
-    const controls = toolbar.createDiv({ cls: "inkswell-continuity-stream-controls" });
+    const controls = toolbar.createDiv({ cls: "inkswell-continuity-map-controls" });
     const add = toolbar.createEl("button", { type: "button", text: t("continuity.new"), cls: "mod-cta" });
-    add.onclick = () => new StreamModal(this.app, project).open();
-    if (!streams.length) {
+    add.onclick = () => new MapModal(this.app, project).open();
+    if (!maps.length) {
       parent.createEl("p", { text: t("continuity.none") });
       return;
     }
-    const streamLabelsById = streamLabels(streams);
-    const histories = streams.map((stream, index) => ({
-      stream,
-      label: streamLabelsById.get(stream.id) ?? stream.name,
-      color: streamColor(stream) ?? (index === 0 ? "var(--interactive-accent)" : COLORS[(index - 1) % COLORS.length]),
+    const mapLabelsById = mapLabels(maps);
+    const histories = maps.map((map, index) => ({
+      map,
+      label: mapLabelsById.get(map.id) ?? map.name,
+      color: mapColor(map) ?? (index === 0 ? "var(--interactive-accent)" : COLORS[(index - 1) % COLORS.length]),
     }));
     const picker = controls.createEl("details", { cls: "inkswell-continuity-picker" });
     const summary = picker.createEl("summary");
     const options = picker.createDiv({ cls: "inkswell-continuity-picker__options" });
     const actions = controls.createDiv({ cls: "inkswell-continuity-actions" });
     const content = parent.createDiv();
-    this.selected = new Set(streams.filter(({ id }) => this.selected.has(id)).map(({ id }) => id));
-    if (!this.selected.size) this.selected.add(streams[0].id);
+    this.selected = new Set(maps.filter(({ id }) => this.selected.has(id)).map(({ id }) => id));
+    if (!this.selected.size) this.selected.add(maps[0].id);
     const checks = new Map<string, HTMLInputElement>();
     const show = () => {
       this.unmountPlot?.();
       this.unmountPlot = undefined;
       content.empty();
       actions.empty();
-      const visible = histories.filter(({ stream }) => this.selected.has(stream.id));
+      const visible = histories.filter(({ map }) => this.selected.has(map.id));
       const single = visible.length === 1 ? visible[0] : undefined;
       summary.empty();
-      const caption = single?.label ?? tp("continuity.plottedStreamCount", visible.length);
-      summary.setAttribute("aria-label", t("continuity.plottedStreamsLabel", { streams: caption }));
+      const caption = single?.label ?? tp("continuity.plottedMapCount", visible.length);
+      summary.setAttribute("aria-label", t("continuity.plottedMapsLabel", { maps: caption }));
       const selection = summary.createSpan({ cls: "inkswell-continuity-picker__selection" });
       for (const { label, color } of visible) {
         const item = selection.createSpan({ cls: "inkswell-continuity-marker-title" });
         item.createSpan({ cls: "inkswell-continuity-color", attr: { "aria-hidden": "true" } })
-          .setCssProps({ "--inkswell-stream-color": color });
+          .setCssProps({ "--inkswell-map-color": color });
         item.createSpan({ text: label });
       }
       if (single) {
         actions.createEl("button", { type: "button", text: t("common.edit") }).onclick =
-          () => new StreamModal(this.app, project, single.stream).open();
+          () => new MapModal(this.app, project, single.map).open();
         actions.createEl("button", { type: "button", text: t("common.delete") }).onclick =
-          () => void this.deleteStream(project, single.stream);
+          () => void this.deleteMap(project, single.map);
       }
       for (const [id, check] of checks) {
         check.checked = this.selected.has(id);
@@ -835,19 +835,19 @@ export class ContinuityPanel {
       }
       const scenes = manuscript(project);
       this.renderHistories(content, project, scenes, visible.map((history) =>
-        ({ ...history, points: continuityHistory(history.stream, scenes) })));
-      if (single) this.renderStreamActions(content, project, scenes, single.stream);
+        ({ ...history, points: continuityHistory(history.map, scenes) })));
+      if (single) this.renderMapActions(content, project, scenes, single.map);
     };
-    for (const { stream, label, color } of histories) {
+    for (const { map, label, color } of histories) {
       const option = options.createEl("label", { cls: "inkswell-continuity-marker-title" });
       const check = option.createEl("input", { type: "checkbox" });
-      checks.set(stream.id, check);
+      checks.set(map.id, check);
       option.createSpan({ cls: "inkswell-continuity-color", attr: { "aria-hidden": "true" } })
-        .setCssProps({ "--inkswell-stream-color": color });
+        .setCssProps({ "--inkswell-map-color": color });
       option.createSpan({ text: label });
       check.onchange = () => {
-        if (check.checked) this.selected.add(stream.id);
-        else this.selected.delete(stream.id);
+        if (check.checked) this.selected.add(map.id);
+        else this.selected.delete(map.id);
         show();
       };
     }
@@ -870,7 +870,7 @@ export class ContinuityPanel {
     show();
   }
 
-  private renderHistories(parent: HTMLElement, project: Project, scenes: ReturnType<typeof manuscript>, histories: StreamHistory[]): void {
+  private renderHistories(parent: HTMLElement, project: Project, scenes: ReturnType<typeof manuscript>, histories: MapHistory[]): void {
     const markersByScene = new Map<number, SceneMarker[]>();
     for (const history of histories) {
       for (const point of history.points) {
@@ -892,11 +892,11 @@ export class ContinuityPanel {
       highlighted = scene;
       if (scene !== undefined) rows.get(scene)?.addClass("is-highlighted");
     };
-    const edit = (stream: ContinuityStream, point: Point) =>
-      new MarkerModal(this.app, project, { stream, scene: point.scene.id }).open();
-    const menu = (history: StreamHistory, point: Point) => this.markerMenu(project, [{ history, point }], edit);
+    const edit = (map: ContinuityMap, point: Point) =>
+      new MarkerModal(this.app, project, { map, scene: point.scene.id }).open();
+    const menu = (history: MapHistory, point: Point) => this.markerMenu(project, [{ history, point }], edit);
     const plot = renderGraph(graph, this.app, histories, scenes.length, markersByScene,
-      (stream) => new TensionModal(this.app, project, stream).open(), highlight, edit, menu);
+      (map) => new TensionModal(this.app, project, map).open(), highlight, edit, menu);
     this.unmountPlot = plot?.unmount;
     for (const [number, markers] of [...markersByScene].sort(([a], [b]) => a - b)) {
       const gap = previous === undefined ? 0 : number - previous - 1;
@@ -908,7 +908,7 @@ export class ContinuityPanel {
       }
       const card = cards.createDiv({ cls: "inkswell-continuity-card" });
       const first = markers[0];
-      if (histories.length === 1) card.setCssProps({ "--inkswell-stream-color": first.history.color });
+      if (histories.length === 1) card.setCssProps({ "--inkswell-map-color": first.history.color });
       rows.set(number, card);
       card.onpointerenter = () => highlight(number);
       card.onpointerleave = () => { if (highlighted === number) highlight(); };
@@ -926,47 +926,47 @@ export class ContinuityPanel {
       }
       for (const { history, point } of markers) {
         const section = card.createDiv({ cls: "inkswell-continuity-card__marker" });
-        section.setCssProps({ "--inkswell-stream-color": history.color });
+        section.setCssProps({ "--inkswell-map-color": history.color });
         const header = section.createDiv({ cls: "inkswell-beat__header inkswell-continuity-card__header" });
         const name = header.createDiv({ cls: "inkswell-continuity-marker-title" });
         showDirection(name, point.direction);
         name.createSpan({ text: history.label });
         const actions = header.createDiv({ cls: "inkswell-continuity-actions" });
         actions.createEl("button", { type: "button", text: t("continuity.editMarker") }).onclick =
-          () => edit(history.stream, point);
+          () => edit(history.map, point);
         attachRowMenu(markers.length === 1 ? card : section, actions, () => menu(history, point));
         if (point.marker.development) section.createDiv({ cls: "inkswell-beat__blurb", text: point.marker.development });
       }
     }
   }
 
-  private renderStreamActions(parent: HTMLElement, project: Project, scenes: ReturnType<typeof manuscript>, stream: ContinuityStream): void {
+  private renderMapActions(parent: HTMLElement, project: Project, scenes: ReturnType<typeof manuscript>, map: ContinuityMap): void {
     const active = new Set(scenes.map((scene) => scene.id));
-    const assigned = new Set(stream.markers.map((marker) => marker.scene));
+    const assigned = new Set(map.markers.map((marker) => marker.scene));
     const available = scenes.flatMap((scene, index) => scene.id && !assigned.has(scene.id) ?
       [{ id: scene.id, name: sceneLabel(index + 1, scene.title) }] : []);
-    const cut = stream.markers.filter((marker) => !active.has(marker.scene));
+    const cut = map.markers.filter((marker) => !active.has(marker.scene));
     if (cut.length) parent.createEl("h3", { text: t("continuity.cut") });
     for (const marker of cut) {
       const details = new Setting(parent).setName(sceneTitle(marker.cutFrom ?? marker.scene))
         .addButton((button) => button.setButtonText(t("continuity.reattach"))
           .setDisabled(!scenes.some((scene) => scene.id))
-          .onClick(() => new MarkerModal(this.app, project, { stream, source: marker }).open()))
+          .onClick(() => new MarkerModal(this.app, project, { map, source: marker }).open()))
         .addButton((button) => button.setButtonText(t("common.remove"))
-          .onClick(() => void removeMarker(this.app, project, stream, marker, sceneTitle(marker.cutFrom ?? marker.scene))));
+          .onClick(() => void removeMarker(this.app, project, map, marker, sceneTitle(marker.cutFrom ?? marker.scene))));
       renderMarkerSummary(details.descEl, marker);
     }
     const assignment = parent.createDiv({ cls: "inkswell-continuity-assignment" });
     const assign = assignment.createEl("button", { type: "button", cls: "mod-cta", text: t("continuity.assignScene") });
     assign.disabled = !available.length;
     assign.onclick = () => new ContinuityPicker(this.app, t("continuity.pickScene"), available, (id) => {
-      if (this.projectPath === project.vaultPath && this.selected.size === 1 && this.selected.has(stream.id)) {
-        new MarkerModal(this.app, project, { scene: id, stream }).open();
+      if (this.projectPath === project.vaultPath && this.selected.size === 1 && this.selected.has(map.id)) {
+        new MarkerModal(this.app, project, { scene: id, map }).open();
       }
     }).open();
   }
 
-  private markerMenu(project: Project, markers: SceneMarker[], edit: (stream: ContinuityStream, point: Point) => void): Menu {
+  private markerMenu(project: Project, markers: SceneMarker[], edit: (map: ContinuityMap, point: Point) => void): Menu {
     const menu = new Menu();
     const { scene } = markers[0].point;
     const file = scene.path && this.app.vault.getAbstractFileByPath(scene.path);
@@ -979,20 +979,20 @@ export class ContinuityPanel {
       menu.addSeparator();
     }
     for (const { history, point } of markers) {
-      const { stream, label } = history;
-      const editLabel = markers.length === 1 ? t("continuity.editMarker") : t("continuity.editStreamMarker", { stream: label });
-      const removeLabel = markers.length === 1 ? t("continuity.removeMarker") : t("continuity.removeStreamMarker", { stream: label });
-      menu.addItem((i) => i.setTitle(editLabel).setIcon("pencil").onClick(() => edit(stream, point)));
+      const { map, label } = history;
+      const editLabel = markers.length === 1 ? t("continuity.editMarker") : t("continuity.editMapMarker", { map: label });
+      const removeLabel = markers.length === 1 ? t("continuity.removeMarker") : t("continuity.removeMapMarker", { map: label });
+      menu.addItem((i) => i.setTitle(editLabel).setIcon("pencil").onClick(() => edit(map, point)));
       menu.addItem((i) => i.setTitle(removeLabel).setIcon("unlink").onClick(() =>
-        void removeMarker(this.app, project, stream, point.marker, scene.title)));
+        void removeMarker(this.app, project, map, point.marker, scene.title)));
     }
     return menu;
   }
 
-  private async deleteStream(project: Project, stream: ContinuityStream): Promise<void> {
-    const confirmed = await confirmDelete(this.app, tp("continuity.delete", stream.markers.length, { name: stream.name }));
+  private async deleteMap(project: Project, map: ContinuityMap): Promise<void> {
+    const confirmed = await confirmDelete(this.app, tp("continuity.delete", map.markers.length, { name: map.name }));
     if (confirmed) {
-      await save(this.app, project, { kind: "delete", id: stream.id, expectedCount: stream.markers.length });
+      await save(this.app, project, { kind: "delete", id: map.id, expectedCount: map.markers.length });
     }
   }
 }

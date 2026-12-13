@@ -1,18 +1,18 @@
-import type { ContinuityEdit, ContinuityMarker, ContinuityStream, MarkerPatch } from "./model";
+import type { ContinuityEdit, ContinuityMarker, ContinuityMap, MarkerPatch } from "./model";
 
-/** One fixed scene in an autosaving dialog. Each stream has its own write order.
+/** One fixed scene in an autosaving dialog. Each map has its own write order.
  * A rejected assignment must never patch the marker that won the race. */
 export class MarkerSession {
   private entries = new Map<string, { marker: ContinuityMarker; pending: Promise<boolean> }>();
 
   constructor(private scene: string, private save: (edit: ContinuityEdit) => Promise<boolean>) {}
 
-  select(stream: ContinuityStream) {
-    const { id } = stream;
+  select(map: ContinuityMap) {
+    const { id } = map;
     const previous = this.entries.get(id);
     if (previous) return previous;
     const scene = this.scene;
-    const existing = stream.markers.find((marker) => marker.scene === scene);
+    const existing = map.markers.find((marker) => marker.scene === scene);
     const value = { direction: "stable", development: "" } as const;
     const entry = {
       marker: existing ?? { scene, ...value },
@@ -22,11 +22,11 @@ export class MarkerSession {
     return entry;
   }
 
-  patch(stream: ContinuityStream, patch: MarkerPatch): Promise<boolean> {
-    const entry = this.select(stream);
+  patch(map: ContinuityMap, patch: MarkerPatch): Promise<boolean> {
+    const entry = this.select(map);
     entry.marker = { ...entry.marker, ...patch };
     entry.pending = entry.pending.then((ok) => ok && this.save({
-      kind: "patchMarker", id: stream.id, scene: this.scene, patch,
+      kind: "patchMarker", id: map.id, scene: this.scene, patch,
     }));
     return entry.pending;
   }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { continuityGraphMinWidth, continuityHistory, parseTension } from "../src/continuity/model";
 import { MarkerSession } from "../src/continuity/marker-session";
-import type { ContinuityEdit, ContinuityStream, MarkerValue } from "../src/continuity/model";
+import type { ContinuityEdit, ContinuityMap, MarkerValue } from "../src/continuity/model";
 import { createDraft } from "../src/projects/draft-actions";
 import { relinkSceneInIndex, removeSceneFromIndex, renameSceneInIndex, updateContinuity, updateDraftFields, updateScenes } from "../src/projects/index-writer";
 import type { InkswellProjectData, Project } from "../src/projects/types";
@@ -36,15 +36,15 @@ describe("continuity history", () => {
   });
 
   it("plots blank markers and recalculates tension when scenes move", () => {
-    const stream: ContinuityStream = {
+    const map: ContinuityMap = {
       id: "clue", name: "Clue", startingTension: 5, markers: [
         { scene: "gap", direction: "rising", development: "" },
         { scene: "discovery", direction: "falling", development: "Lost" },
       ],
     };
-    expect(continuityHistory(stream, scenes, 1)).toEqual([]);
-    expect(continuityHistory(stream, scenes).map(({ value }) => value)).toEqual([6, 5]);
-    expect(continuityHistory(stream, [scenes[2], scenes[1]]).map(({ value }) => value)).toEqual([4, 5]);
+    expect(continuityHistory(map, scenes, 1)).toEqual([]);
+    expect(continuityHistory(map, scenes).map(({ value }) => value)).toEqual([6, 5]);
+    expect(continuityHistory(map, [scenes[2], scenes[1]]).map(({ value }) => value)).toEqual([4, 5]);
   });
 
   it("accepts signed integers without treating incomplete input as zero", () => {
@@ -89,14 +89,14 @@ inkswell:
   const file = app.file(indexPath);
   const edit = (operation: ContinuityEdit) => updateContinuity(app.asApp(), file, operation);
   const read = (path = indexPath) => app.metadataCache.getFileCache(app.file(path))?.frontmatter?.["inkswell"] as InkswellProjectData;
-  const addStream = () => edit({ kind: "create", id: "map", name: "The map" });
+  const addMap = () => edit({ kind: "create", id: "map", name: "The map" });
   const mark = (scene: string, value: MarkerValue, id = "map") => edit({ kind: "saveMarker", id, scene, value });
   const history = () => read().continuity?.[0];
-  return { app, file, edit, read, addStream, mark, history };
+  return { app, file, edit, read, addMap, mark, history };
 }
 
-describe("persisted continuity streams", () => {
-  it("keeps independent name, color, tension and marker edits made from the same stream", async () => {
+describe("persisted continuity maps", () => {
+  it("keeps independent name, color, tension and marker edits made from the same map", async () => {
     const { edit, history, mark } = fixture();
     await edit({ kind: "create", id: "map", name: "Map", startingTension: -3, color: "#00aa55" });
     expect(history()).toMatchObject({ startingTension: -3, color: "#00aa55" });
@@ -115,9 +115,9 @@ describe("persisted continuity streams", () => {
     expect(history()?.startingTension).toBe(4);
   });
 
-  it("assigns once and keeps pending edits when switching streams before the cache refreshes", async () => {
-    const { edit, addStream, read } = fixture();
-    await addStream();
+  it("assigns once and keeps pending edits when switching maps before the cache refreshes", async () => {
+    const { edit, addMap, read } = fixture();
+    await addMap();
     await edit({ kind: "create", id: "clock", name: "Clock" });
     const [map, clock] = read().continuity!;
     const session = new MarkerSession(alpha, edit);
@@ -133,9 +133,9 @@ describe("persisted continuity streams", () => {
     ]);
   });
 
-  it("isolates a stale assignment without patching another writer's marker or blocking other streams", async () => {
-    const { edit, addStream, mark, read } = fixture();
-    await addStream();
+  it("isolates a stale assignment without patching another writer's marker or blocking other maps", async () => {
+    const { edit, addMap, mark, read } = fixture();
+    await addMap();
     await edit({ kind: "create", id: "clock", name: "Clock" });
     const [map, clock] = read().continuity!;
     await mark(alpha, original);
@@ -148,10 +148,10 @@ describe("persisted continuity streams", () => {
     ]);
   });
 
-  it("creates a stream with a blank marker and moves it without overwriting another marker", async () => {
-    const { edit, addStream, mark, read } = fixture();
+  it("creates a map with a blank marker and moves it without overwriting another marker", async () => {
+    const { edit, addMap, mark, read } = fixture();
     const marker = { scene: alpha, development: "", direction: "stable" } as const;
-    await addStream();
+    await addMap();
     expect(await edit({ kind: "create", id: "clock", name: "Clock", marker })).toBe(true);
     expect(read().continuity?.[1].markers).toEqual([marker]);
     await mark(alpha, original);
@@ -159,14 +159,14 @@ describe("persisted continuity streams", () => {
     expect(await edit(move)).toBe(false);
     await edit({ kind: "removeMarker", id: "map", scene: alpha });
     expect(await edit(move)).toBe(true);
-    expect(read().continuity?.map((stream) => stream.markers)).toEqual([[marker], []]);
+    expect(read().continuity?.map((map) => map.markers)).toEqual([[marker], []]);
     expect(await edit({ kind: "moveMarker", id: "map", to: "new", name: "New clue", marker })).toBe(true);
-    expect(read().continuity?.map((stream) => stream.markers)).toEqual([[], [], [marker]]);
+    expect(read().continuity?.map((map) => map.markers)).toEqual([[], [], [marker]]);
   });
 
   it("keeps independent autosaves from two open marker rows", async () => {
-    const { edit, addStream, mark, history } = fixture();
-    await addStream();
+    const { edit, addMap, mark, history } = fixture();
+    await addMap();
     await mark(alpha, original);
     const development = { development: "" } as const;
     const direction = { direction: "stable" } as const;
@@ -176,16 +176,16 @@ describe("persisted continuity streams", () => {
   });
 
   it("keeps a marker saved from another surface while an assignment is open", async () => {
-    const { edit, addStream, mark, history } = fixture();
-    await addStream();
+    const { edit, addMap, mark, history } = fixture();
+    await addMap();
     await mark(alpha, original);
     expect(await edit({ kind: "saveMarker", id: "map", scene: alpha, value: later, expected: null })).toBe(false);
     expect(history()?.markers).toEqual([{ scene: alpha, ...original }]);
   });
 
   it("keeps independent marker writes and a rename from the same draft", async () => {
-    const { app, addStream, edit, mark, read } = fixture();
-    await addStream();
+    const { app, addMap, edit, mark, read } = fixture();
+    await addMap();
     await edit({ kind: "create", id: "cash", name: "Cash" });
     await Promise.all([
       mark(alpha, original),
@@ -202,19 +202,19 @@ describe("persisted continuity streams", () => {
   });
 
   it("remaps a renamed scene and restores markers only at the original path", async () => {
-    const { app, file, addStream, mark, history } = fixture();
+    const { app, file, addMap, mark, history } = fixture();
     const vault = app.asApp();
-    await addStream();
+    await addMap();
     await mark(alpha, original);
     const renamedPath = `${root}/Scenes/Opening.md`;
     await app.vault.rename(app.file(alphaPath) as never, renamedPath);
     await renameSceneInIndex(vault, file, "Alpha", "Opening");
-    const stream = history()!;
-    expect(stream.markers).toEqual([{ scene: "Scenes/Opening.md", ...original }]);
+    const map = history()!;
+    expect(map.markers).toEqual([{ scene: "Scenes/Opening.md", ...original }]);
     await removeSceneFromIndex(vault, file, "Opening");
-    expect(history()?.markers).toEqual(stream.markers);
-    expect(continuityHistory(stream, [{ id: beta, title: "Beta" }])).toEqual([]);
-    expect(continuityHistory(stream, [{ id: "Replacement/Opening.md", title: "Opening" }])).toEqual([]);
+    expect(history()?.markers).toEqual(map.markers);
+    expect(continuityHistory(map, [{ id: beta, title: "Beta" }])).toEqual([]);
+    expect(continuityHistory(map, [{ id: "Replacement/Opening.md", title: "Opening" }])).toEqual([]);
     await updateScenes(vault, file, (scenes) => [...scenes, { title: "Opening", indent: 0 }]);
     expect(continuityHistory(history()!, [
       { id: beta, title: "Beta" }, { id: "Scenes/Opening.md", title: "Opening" },
@@ -223,8 +223,8 @@ describe("persisted continuity streams", () => {
   });
 
   it("combines both markers transactionally and rejects a stale confirmation", async () => {
-    const { app, file, addStream, mark, history, edit } = fixture();
-    await addStream();
+    const { app, file, addMap, mark, history, edit } = fixture();
+    await addMap();
     await mark(alpha, original);
     await mark(beta, later);
     await removeSceneFromIndex(app.asApp(), file, "Alpha");
@@ -238,8 +238,8 @@ describe("persisted continuity streams", () => {
   });
 
   it("leaves the missing file's marker cut when relinking to a replacement file", async () => {
-    const { app, file, addStream, mark, history, edit } = fixture();
-    await addStream();
+    const { app, file, addMap, mark, history, edit } = fixture();
+    await addMap();
     await mark(alpha, original);
     await mark(beta, later);
     await removeSceneFromIndex(app.asApp(), file, "Beta");
@@ -252,9 +252,9 @@ describe("persisted continuity streams", () => {
     expect(history()?.markers).toEqual([{ scene: beta, ...merged }]);
   });
 
-  it("counts a cut marker in stream deletion and removes only the requested marker", async () => {
-    const { app, file, addStream, mark, history, edit } = fixture();
-    await addStream();
+  it("counts a cut marker in map deletion and removes only the requested marker", async () => {
+    const { app, file, addMap, mark, history, edit } = fixture();
+    await addMap();
     await mark(alpha, original);
     await mark(beta, later);
     await removeSceneFromIndex(app.asApp(), file, "Alpha");
@@ -266,7 +266,7 @@ describe("persisted continuity streams", () => {
   });
 
   it("carries independent copies of active and cut history into a new draft", async () => {
-    const { app, file, addStream, mark, read, history } = fixture();
+    const { app, file, addMap, mark, read, history } = fixture();
     const sourceAlpha = "Chapters/Alpha.md";
     const sourceBeta = "Chapters/Beta.md";
     await app.vault.rename(app.file(alphaPath) as never, `${root}/${sourceAlpha}`);
@@ -274,7 +274,7 @@ describe("persisted continuity streams", () => {
     await updateDraftFields(app.asApp(), file, (draft) =>
       draft.format === "scenes" ? { ...draft, sceneFolder: "Chapters" } : draft
     );
-    await addStream();
+    await addMap();
     await mark(sourceAlpha, original);
     await mark(sourceBeta, later);
     await removeSceneFromIndex(app.asApp(), file, "Alpha");

@@ -522,6 +522,7 @@ export default class InkswellPlugin extends Plugin {
       });
     }
     this.addManuscriptCommand("insert-todo", t("app.command.insertTodo"), (view) => new MarkerPicker(this, view).open());
+    // Keep the existing command IDs so assigned Continuity hotkeys survive the rename.
     this.addManuscriptCommand("update-continuity-stream", t("continuity.update"), (_view, file) => {
       const context = this.store.findSceneByPath(file.path);
       if (context) updateContinuityFromScene(this.app, context.project, file.path);

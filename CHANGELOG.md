@@ -11,23 +11,24 @@ time the version bump renames that section to the new version and date.
 ## [Unreleased]
 
 ### Added
-- Compare multiple Continuity streams on one graph. Hover a marker to see the developments above the scene name in a card that sizes to its content, or edit each marker from the grouped scene cards below the graph.
-- Choose a color and starting tension for each Continuity stream. Right-click the map icon at the start of the graph to adjust tension with autosave.
+- Compare multiple Continuity maps on one graph. Hover a marker to see the developments above the scene name in a card that sizes to its content, or edit each marker from the grouped scene cards below the graph.
+- Choose a color and starting tension for each Continuity map. Right-click the map icon at the start of the graph to adjust tension with autosave.
 - Assign hotkeys to New scene and New chapter. New scene inserts after the current scene and opens the note with its title selected, replacing the command's title popup. New chapter starts a numbered chapter and opens its first scene with the title selected.
 - Track developments by draft in Plan → Continuity. Record markers with a direction and optional development from the manuscript editor, query what the draft has established through the current scene, and explore points in a scrollable chart. Reattach markers explicitly when a missing scene is relinked to a different file.
 - Add entries of the same type and scope in succession from the Codex panel. The buttons show their shortcuts: Create (Enter) and Create another (Ctrl+Enter).
 
 ### Changed
-- Query continuity stream shows clickable developments before and after the current scene.
-- Continuity graphs label the scene axis and highlight the active scene with a dashed guide and outlined markers across all plotted streams.
-- The Continuity graph now labels the vertical axis Tension, includes zero, and counts the first marker’s direction in every stream.
+- Renamed Continuity Streams to Continuity Maps across Plan, scene details, and the command palette.
+- Query continuity map shows clickable developments before and after the current scene.
+- Continuity graphs label the scene axis and highlight the active scene with a dashed guide and outlined markers across all plotted maps.
+- The Continuity graph now labels the vertical axis Tension, includes zero, and counts the first marker’s direction in every map.
 - Plan → Continuity now draws the graph with Recharts and uses the active Obsidian theme for the chart and marker previews.
-- Open scene and marker actions from Continuity points and cards. The three-dot menu button matches the height of Edit marker. Edit markers in an autosaving dialog shared with Update continuity stream. Assigning a scene now creates a blank Stable marker immediately.
+- Open scene and marker actions from Continuity points and cards. The three-dot menu button matches the height of Edit marker. Edit markers in an autosaving dialog shared with Update continuity map. Assigning a scene now creates a blank Stable marker immediately.
 - Edit a scene’s synopsis through Edit scene. The separate Edit synopsis menu item has been removed.
 - Preview a marker’s Development and scene name beside its graph point in Plan → Continuity. A single hover card replaces the selected scene area and the default tooltip. The matching card highlights while you hover, and the direction icon now precedes the scene name.
 - Continuity scene cards now match the Plan beat cards, with actions that wrap in narrow panes. The inset Assign a scene button follows the active theme accent.
-- Scene details use Obsidian dropdowns and a single editable Continuity stream picker. The Plan chart has clearer axis labels and ticks for scene numbers and relative levels.
-- Continuity uses the standard autosaving fields in scene details, supports inline stream creation and markers with blank Development, and shows numbered graph axes and matching card and point highlights.
+- Scene details use Obsidian dropdowns and a single editable Continuity map picker. The Plan chart has clearer axis labels and ticks for scene numbers and relative levels.
+- Continuity uses the standard autosaving fields in scene details, supports inline map creation and markers with blank Development, and shows numbered graph axes and matching card and point highlights.
 - Assign scenes and edit markers inline in Plan → Continuity and in the selected draft’s scene details. The Plan graph now has scene cards that show how many manuscript scenes pass between developments.
 - The default revision decision is now called Consistency. Existing decisions keep their category.
 - Draft scenes in Obsidian's Markdown editor. Plan opens scene notes directly, and the Scenes, Plan, Scene Info, Codex, and Revision log companions follow the focused manuscript. Next up is at the top of the Plan companion.
@@ -41,8 +42,8 @@ time the version bump renames that section to the new version and date.
 - Inkswell hides a page’s sub-tab bar when only one sub-tab is enabled, such as Compile in Publish or Revision log in Revise.
 
 ### Fixed
-- Right-click anywhere on a Continuity scene card to open its menu, including when comparing streams.
-- The Continuity stream selector closes when you click outside it.
+- Right-click anywhere on a Continuity scene card to open its menu, including when comparing maps.
+- The Continuity map selector closes when you click outside it.
 - Plain-clicking a scene in the Scenes sidebar reuses the current editor tab and its navigation history. Ctrl/Cmd-click and middle-click open a new tab.
 - Plan sidebar scene links reuse a tab the same way Obsidian's file explorer does. Ctrl/Cmd-click, middle-click, and the row menu open a new tab. Scene Info has its own book icon.
 - Revise and the Write revision sidebar now highlight the text inside each to-do marker, with surrounding prose in grey underneath when available.

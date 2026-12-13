@@ -4549,7 +4549,7 @@ body.inkswell-phone .inkswell-codex__toolbar input[type="search"] {
 button.inkswell-continuity-point {
   width: 100%;
   height: 100%;
-  color: var(--inkswell-stream-color);
+  color: var(--inkswell-map-color);
 }
 
 button.inkswell-continuity-point:is(:hover, :active, :focus, .is-highlighted) {
@@ -4575,7 +4575,7 @@ button.inkswell-continuity-point:is(.is-highlighted, :focus-visible) .svg-icon {
   width: var(--size-4-3);
   height: var(--size-4-3);
   border-radius: 50%;
-  background-color: var(--inkswell-stream-color);
+  background-color: var(--inkswell-map-color);
 }
 
 .inkswell-inspector__swatches button.inkswell-swatch {
@@ -4630,7 +4630,7 @@ button.inkswell-continuity-point:is(.is-highlighted, :focus-visible) .svg-icon {
 
 .inkswell-continuity-preview__development {
   padding-inline-start: var(--size-4-2);
-  border-inline-start: 2px solid var(--inkswell-stream-color);
+  border-inline-start: 2px solid var(--inkswell-map-color);
 }
 
 .inkswell-continuity-preview__development + .inkswell-continuity-preview__development {
@@ -4644,7 +4644,7 @@ button.inkswell-continuity-point:is(.is-highlighted, :focus-visible) .svg-icon {
 }
 
 .inkswell-continuity-card__marker .inkswell-continuity-direction-icon {
-  color: var(--inkswell-stream-color);
+  color: var(--inkswell-map-color);
 }
 
 .inkswell-continuity-query,
@@ -4700,7 +4700,7 @@ a.inkswell-continuity-query__link:is(:hover, :focus-visible) {
 }
 
 .inkswell-continuity-toolbar,
-.inkswell-continuity-stream-controls,
+.inkswell-continuity-map-controls,
 .inkswell-continuity-actions {
   display: flex;
   flex-wrap: wrap;
@@ -4791,7 +4791,7 @@ a.inkswell-continuity-query__link:is(:hover, :focus-visible) {
 }
 
 .inkswell-continuity-card.is-highlighted {
-  border-color: var(--inkswell-stream-color, var(--interactive-accent));
+  border-color: var(--inkswell-map-color, var(--interactive-accent));
 }
 
 .inkswell-continuity-card__header {
@@ -4818,7 +4818,7 @@ a.inkswell-continuity-query__link:is(:hover, :focus-visible) {
   border-block-start: 1px solid var(--background-modifier-border);
 }
 
-.inkswell-continuity-stream-picker {
+.inkswell-continuity-map-picker {
   flex: 1;
   min-width: 0;
 }

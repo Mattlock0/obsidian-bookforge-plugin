@@ -119,18 +119,18 @@ These arrays are the **authoritative structure** (edited in Plan → **Outline**
 ### `inkswell.plotlines` — the Plot Grid columns
 Ordered `[{id, title, color?}]` (edited in Plan → **Grid**). Array order = column order. Like acts/chapters, membership is by **title**: a scene joins a plotline via its `plotlines` string array, and the grid's cells derive entirely from scene data. `id` is a stable string minted at creation so `color` survives a rename (renaming a plotline rewrites every member scene's tag). Scene tags with no matching entry render as orphan "ghost" columns — adoptable, never silently dropped.
 
-### `inkswell.continuity` — draft-scoped continuity streams
+### `inkswell.continuity` — draft-scoped continuity maps
 
-Optional array of streams `{id, name, markers, color?, startingTension?}`. `id` is stable across a rename.
+Optional array of maps `{id, name, markers, color?, startingTension?}`. `id` is stable across a rename.
 
 - `color` is a quoted `#RRGGBB` string. Omit it to follow the current theme accent.
 - `startingTension` is an integer (default 0) before the first attached marker. Every attached marker in reading order adds 1 for rising, subtracts 1 for falling, or leaves tension unchanged for stable. The start indicator is derived, never stored as a marker.
 
 - Marker: `{scene, development, direction}`, where `development` can be blank and `direction` is `rising`, `falling`, or `stable`.
 - `scene` is a Markdown file path relative to the index note's folder. A single-note draft uses `.`. Renaming a manuscript scene rewrites its reference in the same index transaction as the Longform scene list.
-- A stream has at most one attached marker per scene. Graph and query positions derive from the current Longform manuscript order. A marker whose path is outside that order is retained for reattachment or removal. Returning a note at the recorded path restores the marker automatically. A same-path replacement is indistinguishable under this index-only contract.
+- A map has at most one attached marker per scene. Graph and query positions derive from the current Longform manuscript order. A marker whose path is outside that order is retained for reattachment or removal. Returning a note at the recorded path restores the marker automatically. A same-path replacement is indistinguishable under this index-only contract.
 - If a rename or a draft copy rebinds a marker to a path already carrying cut history, the incoming marker stays attached. The earlier marker keeps its former path in optional `cutFrom` and receives a distinct `|<number>|<former path>` reference until reattached or removed.
-- Draft copies inherit streams and markers, rebind paths for copied scene notes, and diverge independently. Continuity writes touch only the draft index frontmatter.
+- Draft copies inherit maps and markers, rebind paths for copied scene notes, and diverge independently. Continuity writes touch only the draft index frontmatter.
 
 ### `inkswell.revisions` — invisible-revision decision log
 Array of `{id, text, scene: string|null, status, created, type?, priority?, passage?}`.

@@ -8,8 +8,8 @@
  */
 
 import { App, TFile } from "obsidian";
-import { continuitySceneRef, continuityStreams, editContinuity, remapContinuityScenes } from "../continuity/model";
-import type { ContinuityEdit, ContinuityStream } from "../continuity/model";
+import { continuitySceneRef, continuityMaps, editContinuity, remapContinuityScenes } from "../continuity/model";
+import type { ContinuityEdit, ContinuityMap } from "../continuity/model";
 import { sceneFolderPath, sceneNotePath } from "./scene-paths";
 import { asRecord } from "../lib/frontmatter";
 import { resolveCompileValue } from "../compile/config";
@@ -191,7 +191,7 @@ async function replaceSceneTitle(
           continuitySceneRef(indexFile.path, continuityPath(indexFile, draft.sceneFolder, newTitle)),
         ],
       ]);
-      writeContinuity(fm, inkswell, remapContinuityScenes(continuityStreams(inkswell["continuity"]), paths));
+      writeContinuity(fm, inkswell, remapContinuityScenes(continuityMaps(inkswell["continuity"]), paths));
     } else if (next || anchors) fm["inkswell"] = inkswell;
   });
 }
@@ -208,7 +208,7 @@ export async function updateContinuity(app: App, indexFile: TFile, edit: Continu
       .filter((path) => app.vault.getAbstractFileByPath(path) instanceof TFile)
       .map((path) => continuitySceneRef(indexFile.path, path)));
     const inkswell = { ...asRecord(fm["inkswell"]) };
-    const next = editContinuity(continuityStreams(inkswell["continuity"]), edit, active);
+    const next = editContinuity(continuityMaps(inkswell["continuity"]), edit, active);
     if (!next) return;
     writeContinuity(fm, inkswell, next);
     changed = true;
@@ -222,7 +222,7 @@ export async function rebindCopiedContinuity(
 ): Promise<void> {
   if (![...paths].some(([from, to]) => from !== to)) return;
   await updateInkswellKey(app, indexFile, "continuity", (raw) =>
-    raw === undefined ? undefined : remapContinuityScenes(continuityStreams(raw), paths)
+    raw === undefined ? undefined : remapContinuityScenes(continuityMaps(raw), paths)
   );
 }
 
@@ -230,8 +230,8 @@ function continuityPath(indexFile: TFile, sceneFolder: string, title: string): s
   return sceneNotePath(sceneFolderPath(indexFile, sceneFolder), title);
 }
 
-function writeContinuity(fm: Record<string, unknown>, inkswell: Record<string, unknown>, streams: ContinuityStream[]): void {
-  if (streams.length) inkswell["continuity"] = streams;
+function writeContinuity(fm: Record<string, unknown>, inkswell: Record<string, unknown>, maps: ContinuityMap[]): void {
+  if (maps.length) inkswell["continuity"] = maps;
   else delete inkswell["continuity"];
   if (Object.keys(inkswell).length) fm["inkswell"] = inkswell;
   else delete fm["inkswell"];

@@ -2,7 +2,7 @@ export type Direction = "rising" | "falling" | "stable";
 export type MarkerValue = { direction: Direction; development: string };
 export type ContinuityMarker = MarkerValue & { scene: string; cutFrom?: string };
 export type MarkerPatch = Partial<MarkerValue>;
-export interface ContinuityStream {
+export interface ContinuityMap {
   id: string;
   name: string;
   color?: string;
@@ -10,12 +10,12 @@ export interface ContinuityStream {
   markers: ContinuityMarker[];
 }
 
-export function streamColor(stream: ContinuityStream): string | undefined {
-  return typeof stream.color === "string" && /^#[\da-f]{6}$/i.test(stream.color) ? stream.color : undefined;
+export function mapColor(map: ContinuityMap): string | undefined {
+  return typeof map.color === "string" && /^#[\da-f]{6}$/i.test(map.color) ? map.color : undefined;
 }
 
-export function startingTension(stream: ContinuityStream): number {
-  return Number.isSafeInteger(stream.startingTension) ? stream.startingTension! : 0;
+export function startingTension(map: ContinuityMap): number {
+  return Number.isSafeInteger(map.startingTension) ? map.startingTension! : 0;
 }
 
 export function parseTension(raw: string): number | undefined {
@@ -31,12 +31,12 @@ export interface ContinuityScene {
 const steps: Record<Direction, number> = { rising: 1, falling: -1, stable: 0 };
 
 export function continuityHistory<T extends ContinuityScene>(
-  stream: ContinuityStream,
+  map: ContinuityMap,
   scenes: readonly T[],
   cutoff = scenes.length
 ) {
-  const markers = new Map(stream.markers.map((marker) => [marker.scene, marker]));
-  let tension = startingTension(stream);
+  const markers = new Map(map.markers.map((marker) => [marker.scene, marker]));
+  let tension = startingTension(map);
   return scenes.slice(0, cutoff).flatMap((scene, position) => {
     const marker = markers.get(scene.id);
     if (!marker) return [];
@@ -64,17 +64,17 @@ export function continuitySceneRef(indexPath: string, scenePath: string): string
 }
 
 export function remapContinuityScenes(
-  streams: readonly ContinuityStream[],
+  maps: readonly ContinuityMap[],
   paths: ReadonlyMap<string, string>
-): ContinuityStream[] {
-  return streams.map((stream) => {
-    const moved = new Set(stream.markers.flatMap(({ scene }) => {
+): ContinuityMap[] {
+  return maps.map((map) => {
+    const moved = new Set(map.markers.flatMap(({ scene }) => {
       const destination = paths.get(scene);
       return destination && destination !== scene ? [destination] : [];
     }));
-    if (!moved.size) return stream;
-    const taken = new Set(stream.markers.map((marker) => marker.scene));
-    const markers = stream.markers.map((marker) => {
+    if (!moved.size) return map;
+    const taken = new Set(map.markers.map((marker) => marker.scene));
+    const markers = map.markers.map((marker) => {
       const destination = paths.get(marker.scene);
       if (destination && destination !== marker.scene) return { ...marker, scene: destination };
       if (!moved.has(marker.scene)) return marker;
@@ -86,17 +86,17 @@ export function remapContinuityScenes(
       taken.add(scene);
       return { ...marker, scene, cutFrom: marker.scene };
     });
-    return { ...stream, markers };
+    return { ...map, markers };
   });
 }
 
-export function continuityStreams(raw: unknown): ContinuityStream[] {
-  return Array.isArray(raw) ? (raw as ContinuityStream[]) : [];
+export function continuityMaps(raw: unknown): ContinuityMap[] {
+  return Array.isArray(raw) ? (raw as ContinuityMap[]) : [];
 }
-type StreamOptions = { color?: string | null; startingTension?: number };
+type MapOptions = { color?: string | null; startingTension?: number };
 export type ContinuityEdit =
-  | ({ kind: "create"; id: string; name: string; marker?: ContinuityMarker } & StreamOptions)
-  | ({ kind: "edit"; id: string; name?: string } & StreamOptions)
+  | ({ kind: "create"; id: string; name: string; marker?: ContinuityMarker } & MapOptions)
+  | ({ kind: "edit"; id: string; name?: string } & MapOptions)
   | { kind: "delete"; id: string; expectedCount: number }
   | { kind: "saveMarker"; id: string; scene: string; value: MarkerValue; expected?: ContinuityMarker | null }
   | { kind: "patchMarker"; id: string; scene: string; patch: MarkerPatch }
@@ -118,13 +118,13 @@ export function patchContinuityMarker(current: ContinuityMarker, patch: MarkerPa
   return validValue(marker) ? marker : null;
 }
 
-function configure(stream: ContinuityStream, edit: StreamOptions & { name?: string }): ContinuityStream | null {
-  const next = { ...stream, name: edit.name?.trim() ?? stream.name };
+function configure(map: ContinuityMap, edit: MapOptions & { name?: string }): ContinuityMap | null {
+  const next = { ...map, name: edit.name?.trim() ?? map.name };
   if (!next.name) return null;
   if (edit.color === null) delete next.color;
   else if (edit.color !== undefined) {
     next.color = edit.color;
-    if (!streamColor(next)) return null;
+    if (!mapColor(next)) return null;
   }
   if (edit.startingTension !== undefined) {
     if (!Number.isSafeInteger(edit.startingTension)) return null;
@@ -135,68 +135,68 @@ function configure(stream: ContinuityStream, edit: StreamOptions & { name?: stri
 
 /** Return null if the operation became invalid while its UI was open. */
 export function editContinuity(
-  streams: ContinuityStream[],
+  maps: ContinuityMap[],
   edit: ContinuityEdit,
   activeScenes: ReadonlySet<string>
-): ContinuityStream[] | null {
-  const stream = streams.find((entry) => entry.id === edit.id);
+): ContinuityMap[] | null {
+  const map = maps.find((entry) => entry.id === edit.id);
   if (edit.kind === "create") {
-    if (stream || !edit.name.trim()) return null;
+    if (map || !edit.name.trim()) return null;
     const { id, name, marker } = edit;
     if (marker && (!activeScenes.has(marker.scene) || !validValue(marker) ||
-      streams.some((entry) => entry.name.toLowerCase() === name.trim().toLowerCase()))) return null;
+      maps.some((entry) => entry.name.toLowerCase() === name.trim().toLowerCase()))) return null;
     const created = configure({ id, name, markers: marker ? [marker] : [] }, edit);
-    return created ? [...streams, created] : null;
+    return created ? [...maps, created] : null;
   }
-  if (!stream) return null;
+  if (!map) return null;
   if (edit.kind === "moveMarker") {
     const { marker } = edit;
-    let target = streams.find((entry) => entry.id === edit.to);
-    let destination = streams;
-    const source = stream.markers.find((entry) => entry.scene === marker.scene);
+    let target = maps.find((entry) => entry.id === edit.to);
+    let destination = maps;
+    const source = map.markers.find((entry) => entry.scene === marker.scene);
     const name = edit.name?.trim();
     if (!target && name && source &&
-      !streams.some((entry) => entry.name.toLowerCase() === name.toLowerCase())) {
+      !maps.some((entry) => entry.name.toLowerCase() === name.toLowerCase())) {
       target = { id: edit.to, name, markers: [] };
-      destination = [...streams, target];
+      destination = [...maps, target];
     }
     if (!source || !target || !activeScenes.has(source.scene) ||
       !sameMarker(source, marker) || target.markers.some((entry) => entry.scene === source.scene)) return null;
-    return destination.map((entry) => entry === stream ? { ...entry, markers: entry.markers.filter((item) => item !== source) } :
+    return destination.map((entry) => entry === map ? { ...entry, markers: entry.markers.filter((item) => item !== source) } :
       entry === target ? { ...entry, markers: [...entry.markers, source] } : entry);
   }
   if (edit.kind === "delete") {
-    if (edit.expectedCount !== stream.markers.length) return null;
-    return streams.filter((entry) => entry.id !== stream.id);
+    if (edit.expectedCount !== map.markers.length) return null;
+    return maps.filter((entry) => entry.id !== map.id);
   }
 
-  let next: ContinuityStream;
+  let next: ContinuityMap;
   if (edit.kind === "edit") {
-    const configured = configure(stream, edit);
+    const configured = configure(map, edit);
     if (!configured) return null;
     next = configured;
   } else if (edit.kind === "patchMarker") {
-    const current = stream.markers.find((marker) => marker.scene === edit.scene);
+    const current = map.markers.find((marker) => marker.scene === edit.scene);
     if (!current || !activeScenes.has(edit.scene)) return null;
     const marker = patchContinuityMarker(current, edit.patch);
     if (!marker) return null;
-    next = { ...stream, markers: stream.markers.map((entry) => entry === current ? marker : entry) };
+    next = { ...map, markers: map.markers.map((entry) => entry === current ? marker : entry) };
   } else {
     if (edit.kind !== "reattach" && edit.expected !== undefined &&
-      !sameMarker(stream.markers.find((marker) => marker.scene === edit.scene), edit.expected ?? undefined)) return null;
-    let markers = stream.markers.filter((marker) => marker.scene !== edit.scene);
+      !sameMarker(map.markers.find((marker) => marker.scene === edit.scene), edit.expected ?? undefined)) return null;
+    let markers = map.markers.filter((marker) => marker.scene !== edit.scene);
     if (edit.kind !== "removeMarker") {
       if (!activeScenes.has(edit.scene) || !validValue(edit.value)) return null;
       if (edit.kind === "reattach") {
-        const source = stream.markers.find((marker) => marker.scene === edit.from.scene);
-        const destination = stream.markers.find((marker) => marker.scene === edit.scene);
+        const source = map.markers.find((marker) => marker.scene === edit.from.scene);
+        const destination = map.markers.find((marker) => marker.scene === edit.scene);
         if (activeScenes.has(edit.from.scene) || !sameMarker(source, edit.from) || !sameMarker(destination, edit.to)) return null;
         markers = markers.filter((marker) => marker.scene !== edit.from.scene);
       }
       markers.push({ ...edit.value, scene: edit.scene });
     }
-    next = { ...stream, markers };
+    next = { ...map, markers };
   }
 
-  return streams.map((entry) => entry.id === next.id ? next : entry);
+  return maps.map((entry) => entry.id === next.id ? next : entry);
 }
