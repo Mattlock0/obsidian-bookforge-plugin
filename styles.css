@@ -4657,39 +4657,14 @@ button.inkswell-continuity-point:is(.is-highlighted, :focus-visible) .svg-icon {
   justify-content: center;
 }
 
-.workspace-leaf-content .view-content.inkswell-companion--continuity {
-  padding: 0;
-}
-
-.inkswell-companion--continuity .inkswell-companion__body {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  padding: var(--size-4-2) 0 0;
-}
-
-.inkswell-companion--continuity .inkswell-continuity-query__results {
-  flex: 1;
-  overflow-y: auto;
-  padding-inline: var(--size-4-3);
-}
-
 .inkswell-companion--continuity .inkswell-continuity-query__results h3 {
   text-align: center;
 }
 
 .inkswell-continuity-query__footer {
   display: flex;
-  flex-shrink: 0;
   justify-content: center;
-  padding: var(--size-4-2) var(--size-4-3);
-  border-top: var(--border-width) solid var(--background-modifier-border);
-}
-
-.inkswell-companion--continuity .inkswell-continuity-query__controls,
-.inkswell-companion--continuity .inkswell-companion__empty,
-.inkswell-companion--continuity .inkswell-companion__body > p {
-  padding-inline: var(--size-4-3);
+  margin-block-start: var(--size-4-2);
 }
 
 .inkswell-continuity-query__controls select {

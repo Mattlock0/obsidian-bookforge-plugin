@@ -12,7 +12,7 @@ time the version bump renames that section to the new version and date.
 
 ### Added
 - Follow the current scene’s Continuity developments in a sidebar companion and open the selected map’s graph in Plan.
-- Continuity sidebar scene links use the same tab shortcuts as the Scenes sidebar, and the Open Map button stays at the bottom of the pane.
+- Continuity sidebar scene links use the same tab shortcuts as the Scenes sidebar, and the Open Map button appears after the query results.
 - Plan → Continuity includes a dismissible tip explaining the tension graph and how to update or query maps from a scene. The same guidance is available in Help.
 - Hide Continuity from Plan, scene details, and the command palette in Customize → Features → Plan. Turning it back on restores access to saved maps and markers.
 - Compare multiple Continuity maps on one graph. Hover a marker to see the developments above the scene name in a card that sizes to its content, or edit each marker from the grouped scene cards below the graph.
