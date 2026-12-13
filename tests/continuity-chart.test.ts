@@ -15,7 +15,9 @@ it.each([
   vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(280);
   const host = document.body.appendChild(document.createElement("div"));
   const buttons = numbers.map(() => document.createElement("button"));
-  const unmount = mountChart(host, numbers.map((number) => ({ number, value: 5 })), count, buttons);
+  const { unmount } = mountChart(host, [
+    { id: "stream", color: "red", data: numbers.map((number) => ({ number, value: 5 })), buttons },
+  ], count);
   try {
     await vi.waitFor(() => expect(buttons.every((button) => host.contains(button))).toBe(true));
     const x = buttons.map((button) => Number(button.parentElement?.getAttribute("x")));

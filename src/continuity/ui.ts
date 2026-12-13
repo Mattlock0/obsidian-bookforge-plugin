@@ -376,39 +376,46 @@ export function updateContinuityFromScene(app: App, project: Project, path: stri
 }
 
 export function queryContinuityFromScene(app: App, project: Project, path: string): void {
-  const modal = new Modal(app);
   const scenes = manuscript(project);
-  const cutoff = scenes.findIndex((scene) => scene.path === path) + 1;
-  if (!cutoff) return;
+  const sceneNumber = scenes.findIndex((scene) => scene.path === path) + 1;
+  if (!sceneNumber) return;
   const streams = continuityStreams(project.inkswell?.continuity);
-  modal.titleEl.setText(t("continuity.query"));
+  const modal = new Modal(app);
+  modal.modalEl.addClass("inkswell-continuity-query");
+  modal.modalEl.setAttribute("aria-label", t("continuity.query"));
   const parent = modal.contentEl;
-  parent.createEl("p", { text: t("continuity.through", { number: formatNumber(cutoff), title: scenes[cutoff - 1].title }) });
   if (!streams.length) {
     parent.createEl("p", { text: t("continuity.none") });
   } else {
-    const result = parent.createDiv();
+    const controls = parent.createDiv({ cls: "inkswell-continuity-query__controls" });
+    const dropdown = new DropdownComponent(controls);
+    dropdown.selectEl.setAttribute("aria-label", t("continuity.stream"));
+    for (const [id, label] of streamLabels(streams)) dropdown.addOption(id, label);
+    const result = parent.createDiv({ cls: "inkswell-continuity-query__results" });
+    const renderSection = (heading: string, empty: string, points: Point[]) => {
+      const section = result.createEl("section");
+      section.createEl("h3", { text: points.length ? heading : empty });
+      if (!points.length) return;
+      const list = section.createEl("ul", { cls: "inkswell-continuity-query__developments" });
+      for (const { scene, marker } of points) {
+        const row = list.createEl("li");
+        if (scene.path) {
+          const link = sceneNoteLink(row, app, scene.path, marker.development, "inkswell-continuity-query__link");
+          link.addEventListener("click", () => modal.close());
+        } else {
+          row.setText(marker.development);
+        }
+      }
+    };
     const show = (id: string) => {
       result.empty();
       const stream = streams.find((entry) => entry.id === id);
       if (!stream) return;
-      const points = continuityHistory(stream, scenes, cutoff);
-      if (!points.length) {
-        result.createEl("p", { text: t("continuity.emptyQuery") });
-        return;
-      }
-      const list = result.createEl("ol", { cls: "inkswell-continuity-history" });
-      for (const { scene, number, marker } of points) {
-        const row = list.createEl("li");
-        if (scene.path) {
-          const link = sceneNoteLink(row, app, scene.path, sceneLabel(number, scene.title), "inkswell-continuity-link");
-          link.addEventListener("click", () => modal.close());
-        }
-        renderMarkerSummary(row.createEl("p"), marker);
-      }
+      const points = continuityHistory(stream, scenes).filter(({ marker }) => marker.development.trim());
+      renderSection(t("continuity.before"), t("continuity.startOfStream"), points.filter(({ number }) => number < sceneNumber));
+      renderSection(t("continuity.after"), t("continuity.endOfStream"), points.filter(({ number }) => number > sceneNumber));
     };
-    select(parent, t("continuity.stream"), streams, streams[0].id, show);
-    parent.appendChild(result);
+    dropdown.setValue(streams[0].id).onChange(show);
     show(streams[0].id);
   }
   modal.open();
@@ -609,18 +616,26 @@ function openPoint(app: App, point: Point): void {
   if (file instanceof TFile) openScene(app, file);
 }
 
+type StreamHistory = { stream: ContinuityStream; points: Point[]; color: string; label: string };
+type SceneMarker = { history: StreamHistory; point: Point };
+
 function renderGraph(
-  parent: HTMLElement, app: App, points: Point[], sceneCount: number, stream: ContinuityStream,
-  changeTension: () => void,
-  selectPoint: (point?: Point) => void, editPoint: (point: Point) => void,
+  parent: HTMLElement, app: App, histories: StreamHistory[], sceneCount: number,
+  markersByScene: Map<number, SceneMarker[]>,
+  changeTension: (stream: ContinuityStream) => void,
+  selectScene: (scene?: number) => void,
+  editPoint: (stream: ContinuityStream, point: Point) => void,
+  markerMenu: (history: StreamHistory, point: Point) => Menu,
 ) {
-  const nodes = new Map<string, HTMLButtonElement>();
-  if (!points.length) return { nodes, unmount: undefined };
+  const plotted = histories.filter(({ points }) => points.length);
+  if (!plotted.length) return;
+  const nodes = new Map<number, HTMLButtonElement[]>();
   const scroll = parent.createDiv({ cls: "inkswell-continuity-scroll" });
   const graph = scroll.createDiv({ cls: "inkswell-continuity-graph" });
-  const start = { number: points[0].number - 0.5, value: startingTension(stream) };
-  const data = [start, ...points];
-  graph.setCssProps({ "--inkswell-continuity-min-width": `${continuityGraphMinWidth(data, sceneCount)}rem` });
+  const firstScene = Math.min(...markersByScene.keys());
+  const positions = [firstScene - 0.5, ...[...markersByScene.keys()].sort((a, b) => a - b)];
+  const width = continuityGraphMinWidth(positions.map((number) => ({ number })), sceneCount);
+  graph.setCssProps({ "--inkswell-continuity-min-width": `${width}rem` });
   parent.addClass("inkswell-continuity-plot");
   const preview = parent.createDiv({ cls: "popover inkswell-continuity-preview", attr: { "aria-hidden": "true" } });
   preview.hidden = true;
@@ -630,33 +645,45 @@ function renderGraph(
     active = undefined;
     preview.hidden = true;
     preview.oncontextmenu = null;
-    selectPoint();
+    selectScene();
   };
   scroll.onscroll = hide;
   preview.onpointerleave = (event) => {
     if (event.pointerType !== "touch" && event.relatedTarget !== active) hide();
   };
 
-  const buttons = [undefined, ...points].map((point) => {
-    const summary = point ? [sceneLabel(point.number, point.scene.title), t(directions[point.direction]),
-      point.marker.development].filter(Boolean).join(". ") : t("continuity.begins");
+  const makeButton = (history: StreamHistory, point?: Point) => {
+    const { stream, color, label } = history;
+    const markers = point ? markersByScene.get(point.number) ?? [] : [];
+    const summary = point ? [label, point.scene.title, ...markers.map(({ point }) => point.marker.development)]
+      .filter(Boolean).join(". ")
+      : [label, t("continuity.begins")].join(". ");
     const button = graph.doc.createElement("button");
     button.type = "button";
     button.addClass("clickable-icon", "inkswell-continuity-point");
+    button.setCssProps({ "--inkswell-stream-color": color });
     if (point) {
       button.setAttribute("aria-keyshortcuts", "Shift+Enter");
-      setIcon(button, "circle");
-      nodes.set(point.scene.id, button);
+      setIcon(button, "map-pin");
+      const buttons = nodes.get(point.number) ?? [];
+      buttons.push(button);
+      nodes.set(point.number, buttons);
+      button.oncontextmenu = (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        markerMenu(history, point).showAtMouseEvent(event);
+      };
     } else {
       button.addClass("inkswell-continuity-start");
-      setIcon(button, "astroid");
+      setIcon(button, "map");
       button.setAttribute("aria-haspopup", "menu");
       button.oncontextmenu = (event) => {
         event.preventDefault();
         event.stopPropagation();
         hide();
         const menu = new Menu();
-        menu.addItem((item) => item.setTitle(t("continuity.changeTension")).setIcon("sliders-horizontal").onClick(changeTension));
+        menu.addItem((item) => item.setTitle(t("continuity.changeTension")).setIcon("sliders-horizontal")
+          .onClick(() => changeTension(stream)));
         menu.showAtMouseEvent(event);
       };
     }
@@ -665,12 +692,22 @@ function renderGraph(
     const show = () => {
       active = button;
       preview.oncontextmenu = point ? null : button.oncontextmenu;
-      selectPoint(point);
+      selectScene(point?.number);
       preview.empty();
       if (point) {
-        if (point.marker.development) preview.createDiv({ text: point.marker.development });
+        for (const { history, point } of markers) {
+          if (!point.marker.development) continue;
+          const development = preview.createDiv({ text: point.marker.development });
+          if (histories.length > 1) {
+            development.addClass("inkswell-continuity-preview__development");
+            development.setCssProps({ "--inkswell-stream-color": history.color });
+          }
+        }
         preview.createDiv({ cls: "setting-item-description", text: point.scene.title });
-      } else preview.createDiv({ text: t("continuity.begins") });
+      } else {
+        preview.createEl("strong", { text: label });
+        preview.createDiv({ text: t("continuity.begins") });
+      }
       preview.hidden = false;
       preview.scrollTop = 0;
 
@@ -701,30 +738,46 @@ function renderGraph(
       if (event.key === "Escape") hide();
       if (!point || event.key !== "Enter" || !event.shiftKey) return;
       event.preventDefault();
-      editPoint(point);
+      editPoint(stream, point);
     };
     button.onclick = () => { if (touch) { button.focus(); show(); } else if (point) openPoint(app, point); };
     return button;
-  });
-  return { nodes, unmount: mountChart(graph, data, sceneCount, buttons) };
+  };
+  const chart = mountChart(graph, plotted.map((history) => ({
+    id: history.stream.id,
+    color: history.color,
+    data: [{ number: history.points[0].number - 0.5, value: startingTension(history.stream) }, ...history.points],
+    buttons: [makeButton(history), ...history.points.map((point) => makeButton(history, point))],
+  })), sceneCount);
+  return {
+    unmount: chart.unmount,
+    highlight(scene?: number, previous?: number) {
+      if (previous !== undefined) nodes.get(previous)?.forEach((button) => button.removeClass("is-highlighted"));
+      if (scene !== undefined) nodes.get(scene)?.forEach((button) => button.addClass("is-highlighted"));
+      chart.highlight(scene);
+    },
+  };
 }
 
 export class ContinuityPanel {
-  private unmount?: () => void;
+  private unmountPlot?: () => void;
+  private removePickerListener?: () => void;
 
-  unmountChart(): void {
-    this.unmount?.();
-    this.unmount = undefined;
+  disposeRender(): void {
+    this.unmountPlot?.();
+    this.unmountPlot = undefined;
+    this.removePickerListener?.();
+    this.removePickerListener = undefined;
   }
 
   private projectPath?: string;
-  private selected?: string;
+  private selected = new Set<string>();
   constructor(private app: App, private plugin: InkswellPlugin) {}
 
   render(parent: HTMLElement, project: Project | null): void {
     if (this.projectPath !== project?.vaultPath) {
       this.projectPath = project?.vaultPath;
-      this.selected = undefined;
+      this.selected.clear();
     }
     if (!project) {
       parent.createEl("p", { text: t("continuity.noProject") });
@@ -739,93 +792,159 @@ export class ContinuityPanel {
       parent.createEl("p", { text: t("continuity.none") });
       return;
     }
-    const dot = controls.createSpan({ cls: "inkswell-continuity-color", attr: { "aria-hidden": "true" } });
-    const content = parent.createDiv();
+    const streamLabelsById = streamLabels(streams);
+    const histories = streams.map((stream, index) => ({
+      stream,
+      label: streamLabelsById.get(stream.id) ?? stream.name,
+      color: streamColor(stream) ?? (index === 0 ? "var(--interactive-accent)" : COLORS[(index - 1) % COLORS.length]),
+    }));
+    const picker = controls.createEl("details", { cls: "inkswell-continuity-picker" });
+    const summary = picker.createEl("summary");
+    const options = picker.createDiv({ cls: "inkswell-continuity-picker__options" });
     const actions = controls.createDiv({ cls: "inkswell-continuity-actions" });
-    const show = (id: string) => {
-      this.selected = id;
-      this.unmountChart();
+    const content = parent.createDiv();
+    this.selected = new Set(streams.filter(({ id }) => this.selected.has(id)).map(({ id }) => id));
+    if (!this.selected.size) this.selected.add(streams[0].id);
+    const checks = new Map<string, HTMLInputElement>();
+    const show = () => {
+      this.unmountPlot?.();
+      this.unmountPlot = undefined;
       content.empty();
       actions.empty();
-      const stream = streams.find((entry) => entry.id === id);
-      if (!stream) return;
-      const color = streamColor(stream) ?? "var(--interactive-accent)";
-      dot.setCssProps({ "--inkswell-stream-color": color });
-      content.setCssProps({ "--inkswell-stream-color": color });
-      actions.createEl("button", { type: "button", text: t("common.edit") }).onclick =
-        () => new StreamModal(this.app, project, stream).open();
-      actions.createEl("button", { type: "button", text: t("common.delete") }).onclick =
-        () => void this.deleteStream(project, stream);
-      this.renderStream(content, project, stream);
+      const visible = histories.filter(({ stream }) => this.selected.has(stream.id));
+      const single = visible.length === 1 ? visible[0] : undefined;
+      summary.empty();
+      const caption = single?.label ?? tp("continuity.plottedStreamCount", visible.length);
+      summary.setAttribute("aria-label", t("continuity.plottedStreamsLabel", { streams: caption }));
+      const selection = summary.createSpan({ cls: "inkswell-continuity-picker__selection" });
+      for (const { label, color } of visible) {
+        const item = selection.createSpan({ cls: "inkswell-continuity-marker-title" });
+        item.createSpan({ cls: "inkswell-continuity-color", attr: { "aria-hidden": "true" } })
+          .setCssProps({ "--inkswell-stream-color": color });
+        item.createSpan({ text: label });
+      }
+      if (single) {
+        actions.createEl("button", { type: "button", text: t("common.edit") }).onclick =
+          () => new StreamModal(this.app, project, single.stream).open();
+        actions.createEl("button", { type: "button", text: t("common.delete") }).onclick =
+          () => void this.deleteStream(project, single.stream);
+      }
+      for (const [id, check] of checks) {
+        check.checked = this.selected.has(id);
+        check.disabled = check.checked && visible.length === 1;
+      }
+      const scenes = manuscript(project);
+      this.renderHistories(content, project, scenes, visible.map((history) =>
+        ({ ...history, points: continuityHistory(history.stream, scenes) })));
+      if (single) this.renderStreamActions(content, project, scenes, single.stream);
     };
-    const current = streams.find((entry) => entry.id === this.selected) ?? streams[0];
-    const selector = controls.createEl("select", { cls: "dropdown", attr: { "aria-label": t("continuity.stream") } });
-    for (const stream of streams) selector.createEl("option", { value: stream.id, text: stream.name });
-    selector.value = current.id;
-    selector.onchange = () => show(selector.value);
-    controls.appendChild(actions);
-    show(current.id);
+    for (const { stream, label, color } of histories) {
+      const option = options.createEl("label", { cls: "inkswell-continuity-marker-title" });
+      const check = option.createEl("input", { type: "checkbox" });
+      checks.set(stream.id, check);
+      option.createSpan({ cls: "inkswell-continuity-color", attr: { "aria-hidden": "true" } })
+        .setCssProps({ "--inkswell-stream-color": color });
+      option.createSpan({ text: label });
+      check.onchange = () => {
+        if (check.checked) this.selected.add(stream.id);
+        else this.selected.delete(stream.id);
+        show();
+      };
+    }
+    picker.onkeydown = (event) => {
+      if (event.key !== "Escape" || !picker.open) return;
+      event.stopPropagation();
+      picker.open = false;
+      summary.focus();
+    };
+    picker.addEventListener("focusout", (event) => {
+      const next = event.relatedTarget;
+      if (next && "nodeType" in next && !picker.contains(next as Node)) picker.open = false;
+    });
+    const dismissOutside = (event: PointerEvent) => {
+      if (picker.open && !event.composedPath().includes(picker)) picker.open = false;
+    };
+    const doc = picker.ownerDocument;
+    doc.addEventListener("pointerdown", dismissOutside, true);
+    this.removePickerListener = () => doc.removeEventListener("pointerdown", dismissOutside, true);
+    show();
   }
 
-  private renderStream(parent: HTMLElement, project: Project, stream: ContinuityStream): void {
-    const scenes = manuscript(project);
-    const active = new Set(scenes.map((scene) => scene.id));
-    const points = continuityHistory(stream, scenes);
-    const assigned = new Set(stream.markers.map((marker) => marker.scene));
-    const available = scenes.flatMap((scene, index) => scene.id && !assigned.has(scene.id) ?
-      [{ id: scene.id, name: sceneLabel(index + 1, scene.title) }] : []);
+  private renderHistories(parent: HTMLElement, project: Project, scenes: ReturnType<typeof manuscript>, histories: StreamHistory[]): void {
+    const markersByScene = new Map<number, SceneMarker[]>();
+    for (const history of histories) {
+      for (const point of history.points) {
+        const markers = markersByScene.get(point.number) ?? [];
+        markers.push({ history, point });
+        markersByScene.set(point.number, markers);
+      }
+    }
+    if (!markersByScene.size) return;
     const graph = parent.createDiv();
     const cards = parent.createDiv({ cls: "inkswell-continuity-cards" });
-    const rows = new Map<string, { card: HTMLElement; edit: () => void }>();
-    let previous: Point | undefined;
-    let highlighted: string | undefined;
-    const highlight = (id?: string) => {
-      if (highlighted) {
-        rows.get(highlighted)?.card.removeClass("is-highlighted");
-        nodes.get(highlighted)?.removeClass("is-highlighted");
-      }
-      highlighted = id;
-      if (!id) return;
-      rows.get(id)?.card.addClass("is-highlighted");
-      nodes.get(id)?.addClass("is-highlighted");
+    const rows = new Map<number, HTMLElement>();
+    let previous: number | undefined;
+    let highlighted: number | undefined;
+    const highlight = (scene?: number) => {
+      if (scene === highlighted) return;
+      if (highlighted !== undefined) rows.get(highlighted)?.removeClass("is-highlighted");
+      plot?.highlight(scene, highlighted);
+      highlighted = scene;
+      if (scene !== undefined) rows.get(scene)?.addClass("is-highlighted");
     };
-    const { nodes, unmount } = renderGraph(graph, this.app, points, scenes.length, stream,
-      () => new TensionModal(this.app, project, stream).open(),
-      (point) => highlight(point?.scene.id), (point) => rows.get(point.scene.id)?.edit());
-    this.unmount = unmount;
-    for (const point of points) {
-      const gap = previous ? point.number - previous.number - 1 : 0;
-      previous = point;
+    const edit = (stream: ContinuityStream, point: Point) =>
+      new MarkerModal(this.app, project, { stream, scene: point.scene.id }).open();
+    const menu = (history: StreamHistory, point: Point) => this.markerMenu(project, [{ history, point }], edit);
+    const plot = renderGraph(graph, this.app, histories, scenes.length, markersByScene,
+      (stream) => new TensionModal(this.app, project, stream).open(), highlight, edit, menu);
+    this.unmountPlot = plot?.unmount;
+    for (const [number, markers] of [...markersByScene].sort(([a], [b]) => a - b)) {
+      const gap = previous === undefined ? 0 : number - previous - 1;
+      previous = number;
       if (gap > 0) {
         const connector = cards.createDiv({ cls: "inkswell-continuity-gap" });
         connector.setCssProps({ "--inkswell-continuity-gap-height": `${1.75 + Math.min(gap, 8) * 0.25}rem` });
         connector.createSpan({ text: tp("continuity.gap", gap) });
       }
       const card = cards.createDiv({ cls: "inkswell-continuity-card" });
-      const edit = () => new MarkerModal(this.app, project, { stream, scene: point.scene.id }).open();
-      rows.set(point.scene.id, { card, edit });
-      card.onpointerenter = () => highlight(point.scene.id);
-      card.onpointerleave = () => { if (highlighted === point.scene.id) highlight(); };
-      card.addEventListener("focusout", () => { if (highlighted === point.scene.id) highlight(); });
-      card.addEventListener("focusin", () => highlight(point.scene.id));
-      const header = card.createDiv({ cls: "inkswell-beat__header inkswell-continuity-card__header" });
-      const title = header.createDiv({ cls: "inkswell-beat__header inkswell-continuity-card__title" });
-      showDirection(title, point.direction);
-      if (point.scene.path) sceneNoteLink(title, this.app, point.scene.path, point.scene.title, "inkswell-beat__name");
-      else title.createSpan({ cls: "inkswell-beat__name", text: point.scene.title });
-      const actions = header.createDiv({ cls: "inkswell-continuity-actions" });
-      actions.createEl("button", { type: "button", text: t("continuity.editMarker") }).onclick = edit;
-      const menu = () => this.markerMenu(project, stream, point, edit);
-      attachRowMenu(card, actions, menu);
-      const node = nodes.get(point.scene.id);
-      if (node) node.oncontextmenu = (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        menu().showAtMouseEvent(event);
-      };
-      const marker = point.marker;
-      if (marker.development) card.createDiv({ cls: "inkswell-beat__blurb", text: marker.development });
+      const first = markers[0];
+      if (histories.length === 1) card.setCssProps({ "--inkswell-stream-color": first.history.color });
+      rows.set(number, card);
+      card.onpointerenter = () => highlight(number);
+      card.onpointerleave = () => { if (highlighted === number) highlight(); };
+      card.addEventListener("focusout", (event) => {
+        if (highlighted === number && !card.contains(event.relatedTarget as Node | null)) highlight();
+      });
+      card.addEventListener("focusin", () => highlight(number));
+      const scene = first.point.scene;
+      const title = card.createDiv({ cls: "inkswell-beat__header inkswell-continuity-card__header inkswell-continuity-card__title" });
+      if (scene.path) sceneNoteLink(title, this.app, scene.path, scene.title, "inkswell-beat__name");
+      else title.createSpan({ cls: "inkswell-beat__name", text: scene.title });
+      if (markers.length > 1) {
+        const actions = title.createDiv({ cls: "inkswell-continuity-actions" });
+        attachRowMenu(card, actions, () => this.markerMenu(project, markers, edit));
+      }
+      for (const { history, point } of markers) {
+        const section = card.createDiv({ cls: "inkswell-continuity-card__marker" });
+        section.setCssProps({ "--inkswell-stream-color": history.color });
+        const header = section.createDiv({ cls: "inkswell-beat__header inkswell-continuity-card__header" });
+        const name = header.createDiv({ cls: "inkswell-continuity-marker-title" });
+        showDirection(name, point.direction);
+        name.createSpan({ text: history.label });
+        const actions = header.createDiv({ cls: "inkswell-continuity-actions" });
+        actions.createEl("button", { type: "button", text: t("continuity.editMarker") }).onclick =
+          () => edit(history.stream, point);
+        attachRowMenu(markers.length === 1 ? card : section, actions, () => menu(history, point));
+        if (point.marker.development) section.createDiv({ cls: "inkswell-beat__blurb", text: point.marker.development });
+      }
     }
+  }
+
+  private renderStreamActions(parent: HTMLElement, project: Project, scenes: ReturnType<typeof manuscript>, stream: ContinuityStream): void {
+    const active = new Set(scenes.map((scene) => scene.id));
+    const assigned = new Set(stream.markers.map((marker) => marker.scene));
+    const available = scenes.flatMap((scene, index) => scene.id && !assigned.has(scene.id) ?
+      [{ id: scene.id, name: sceneLabel(index + 1, scene.title) }] : []);
     const cut = stream.markers.filter((marker) => !active.has(marker.scene));
     if (cut.length) parent.createEl("h3", { text: t("continuity.cut") });
     for (const marker of cut) {
@@ -841,15 +960,15 @@ export class ContinuityPanel {
     const assign = assignment.createEl("button", { type: "button", cls: "mod-cta", text: t("continuity.assignScene") });
     assign.disabled = !available.length;
     assign.onclick = () => new ContinuityPicker(this.app, t("continuity.pickScene"), available, (id) => {
-      if (this.projectPath === project.vaultPath && this.selected === stream.id) {
+      if (this.projectPath === project.vaultPath && this.selected.size === 1 && this.selected.has(stream.id)) {
         new MarkerModal(this.app, project, { scene: id, stream }).open();
       }
     }).open();
   }
 
-  private markerMenu(project: Project, stream: ContinuityStream, point: Point, edit: () => void): Menu {
+  private markerMenu(project: Project, markers: SceneMarker[], edit: (stream: ContinuityStream, point: Point) => void): Menu {
     const menu = new Menu();
-    const { scene, marker } = point;
+    const { scene } = markers[0].point;
     const file = scene.path && this.app.vault.getAbstractFileByPath(scene.path);
     if (file instanceof TFile) {
       if (project.draft.format === "scenes" && file.path !== project.vaultPath) {
@@ -859,9 +978,14 @@ export class ContinuityPanel {
       }
       menu.addSeparator();
     }
-    menu.addItem((i) => i.setTitle(t("continuity.editMarker")).setIcon("pencil").onClick(edit));
-    menu.addItem((i) => i.setTitle(t("continuity.removeMarker")).setIcon("unlink").onClick(() =>
-      void removeMarker(this.app, project, stream, marker, scene.title)));
+    for (const { history, point } of markers) {
+      const { stream, label } = history;
+      const editLabel = markers.length === 1 ? t("continuity.editMarker") : t("continuity.editStreamMarker", { stream: label });
+      const removeLabel = markers.length === 1 ? t("continuity.removeMarker") : t("continuity.removeStreamMarker", { stream: label });
+      menu.addItem((i) => i.setTitle(editLabel).setIcon("pencil").onClick(() => edit(stream, point)));
+      menu.addItem((i) => i.setTitle(removeLabel).setIcon("unlink").onClick(() =>
+        void removeMarker(this.app, project, stream, point.marker, scene.title)));
+    }
     return menu;
   }
 

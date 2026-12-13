@@ -22,8 +22,11 @@ A record that a **continuity stream** is tracked in a scene, with at most one ma
 **Continuity marker content**:
 The optional description of the development recorded by a **continuity marker**.
 
-**Continuity level**:
-The vertical position of a plotted **continuity marker** on its stream’s graph. The first marker sits at zero. Each later marker rises one level, falls one level, or stays at the same level according to its direction.
+**Continuity tension**:
+A stream’s level after a **continuity marker** applies its direction: rising adds one, falling subtracts one, and stable leaves it unchanged. The first marker applies its direction to the stream’s **starting tension**.
+
+**Starting tension**:
+The **continuity stream**’s level before its first marker in the draft, zero by default.
 
 **Consistency decision**:
 A revision-log entry about keeping details in agreement across a manuscript, such as correcting conflicting dates in two chapters.

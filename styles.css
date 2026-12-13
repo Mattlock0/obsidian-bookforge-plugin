@@ -4552,6 +4552,25 @@ button.inkswell-continuity-point {
   color: var(--inkswell-stream-color);
 }
 
+button.inkswell-continuity-point:is(:hover, :active, :focus, .is-highlighted) {
+  background: transparent;
+  box-shadow: none;
+}
+
+button.inkswell-continuity-point:focus-visible {
+  outline: none;
+}
+
+.inkswell-continuity-point .svg-icon {
+  border-radius: var(--radius-s);
+  background: var(--background-primary);
+  box-shadow: 0 0 0 2px var(--background-primary);
+}
+
+button.inkswell-continuity-point:is(.is-highlighted, :focus-visible) .svg-icon {
+  stroke: var(--text-normal);
+}
+
 .inkswell-continuity-color {
   width: var(--size-4-3);
   height: var(--size-4-3);
@@ -4563,14 +4582,6 @@ button.inkswell-continuity-point {
   padding: 0;
   box-shadow: none;
   background-color: var(--inkswell-swatch-color, var(--background-modifier-border));
-}
-
-.inkswell-continuity-point:not(.inkswell-continuity-start) .svg-icon {
-  fill: currentcolor;
-}
-
-button.inkswell-continuity-point.is-highlighted {
-  background: var(--background-modifier-hover);
 }
 
 .inkswell-continuity-point__label {
@@ -4593,18 +4604,99 @@ button.inkswell-continuity-point.is-highlighted {
 
 .inkswell-continuity-preview {
   flex-direction: column;
-  width: min(20rem, 100%);
+  width: max-content;
+  max-width: min(20rem, 100%);
   max-height: 35vh;
   overflow: auto;
   overscroll-behavior: contain;
   padding: var(--size-4-3);
-  text-align: center;
+  text-align: start;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.inkswell-continuity-history p {
-  margin-block: 0.25rem 0.75rem;
+.inkswell-continuity-marker-title {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.inkswell-continuity-marker-title > .inkswell-continuity-color,
+.inkswell-continuity-marker-title > .inkswell-continuity-direction-icon {
+  flex-shrink: 0;
+}
+
+.inkswell-continuity-preview__development {
+  padding-inline-start: var(--size-4-2);
+  border-inline-start: 2px solid var(--inkswell-stream-color);
+}
+
+.inkswell-continuity-preview__development + .inkswell-continuity-preview__development {
+  margin-block-start: var(--size-4-2);
+}
+
+.inkswell-continuity-card__marker {
+  margin-block-start: var(--size-4-2);
+  padding-block-start: var(--size-4-2);
+  border-block-start: 1px solid var(--background-modifier-border);
+}
+
+.inkswell-continuity-card__marker .inkswell-continuity-direction-icon {
+  color: var(--inkswell-stream-color);
+}
+
+.inkswell-continuity-query,
+.inkswell-continuity-query__controls select {
+  text-align: center;
+}
+
+.inkswell-continuity-query__controls {
+  display: flex;
+  justify-content: center;
+}
+
+.inkswell-continuity-query__controls select {
+  max-width: 100%;
+}
+
+.inkswell-continuity-query__results > section {
+  padding-block: var(--size-4-3);
+}
+
+.inkswell-continuity-query__results > section + section {
+  border-block-start: 1px solid var(--background-modifier-border);
+}
+
+.inkswell-continuity-query__results h3 {
+  margin-block: 0 var(--size-4-2);
+}
+
+.inkswell-continuity-query__developments {
+  display: grid;
+  gap: var(--size-4-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a.inkswell-continuity-query__link {
+  display: block;
+  padding: var(--size-4-2);
+  border-radius: var(--radius-s);
+  color: var(--text-normal);
+  text-align: center;
+  text-decoration: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+a.inkswell-continuity-query__link:is(:hover, :focus-visible) {
+  background-color: var(--background-modifier-hover);
+  color: var(--text-normal);
+  text-decoration: none;
+  transform: scale(1.02);
 }
 
 .inkswell-continuity-toolbar,
@@ -4624,8 +4716,60 @@ button.inkswell-continuity-point.is-highlighted {
   border-radius: var(--radius-m);
 }
 
-.inkswell-continuity-stream-controls select {
+.inkswell-continuity-picker {
+  position: relative;
   max-width: 100%;
+}
+
+.inkswell-continuity-picker summary {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+  min-height: var(--input-height);
+  padding-inline: var(--size-4-3);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--input-radius);
+  background: var(--background-secondary);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.inkswell-continuity-picker summary::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 0.4em;
+  height: 0.4em;
+  border-inline-end: 1px solid currentcolor;
+  border-block-end: 1px solid currentcolor;
+  transform: translateY(-0.1em) rotate(45deg);
+}
+
+.inkswell-continuity-picker__selection {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-1) var(--size-4-3);
+  padding-block: var(--size-4-1);
+}
+
+.inkswell-continuity-picker__options {
+  position: absolute;
+  z-index: var(--layer-popover);
+  inset-inline-start: 0;
+  width: max-content;
+  min-width: 100%;
+  max-width: min(18rem, 65vw);
+  max-height: 50vh;
+  overflow: auto;
+  padding: var(--size-4-2);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  background: var(--background-primary);
+  box-shadow: var(--shadow-s);
+}
+
+.inkswell-continuity-picker__options label {
+  padding: var(--size-4-1) var(--size-4-2);
+  cursor: pointer;
 }
 
 .inkswell-continuity-cards {
@@ -4647,7 +4791,7 @@ button.inkswell-continuity-point.is-highlighted {
 }
 
 .inkswell-continuity-card.is-highlighted {
-  border-color: var(--inkswell-stream-color);
+  border-color: var(--inkswell-stream-color, var(--interactive-accent));
 }
 
 .inkswell-continuity-card__header {
@@ -4662,10 +4806,6 @@ button.inkswell-continuity-point.is-highlighted {
 .inkswell-continuity-card__title {
   min-width: 0;
   overflow-wrap: anywhere;
-}
-
-.inkswell-continuity-card__title > .inkswell-continuity-direction-icon {
-  flex-shrink: 0;
 }
 
 .inkswell-continuity-scene-row {

@@ -11,12 +11,15 @@ time the version bump renames that section to the new version and date.
 ## [Unreleased]
 
 ### Added
-- Choose a color and starting tension for each Continuity stream. Right-click the astroid icon at the start of the graph to adjust tension with autosave.
+- Compare multiple Continuity streams on one graph. Hover a marker to see the developments above the scene name in a card that sizes to its content, or edit each marker from the grouped scene cards below the graph.
+- Choose a color and starting tension for each Continuity stream. Right-click the map icon at the start of the graph to adjust tension with autosave.
 - Assign hotkeys to New scene and New chapter. New scene inserts after the current scene and opens the note with its title selected, replacing the command's title popup. New chapter starts a numbered chapter and opens its first scene with the title selected.
 - Track developments by draft in Plan → Continuity. Record markers with a direction and optional development from the manuscript editor, query what the draft has established through the current scene, and explore points in a scrollable chart. Reattach markers explicitly when a missing scene is relinked to a different file.
 - Add entries of the same type and scope in succession from the Codex panel. The buttons show their shortcuts: Create (Enter) and Create another (Ctrl+Enter).
 
 ### Changed
+- Query continuity stream shows clickable developments before and after the current scene.
+- Continuity graphs label the scene axis and highlight the active scene with a dashed guide and outlined markers across all plotted streams.
 - The Continuity graph now labels the vertical axis Tension, includes zero, and counts the first marker’s direction in every stream.
 - Plan → Continuity now draws the graph with Recharts and uses the active Obsidian theme for the chart and marker previews.
 - Open scene and marker actions from Continuity points and cards. The three-dot menu button matches the height of Edit marker. Edit markers in an autosaving dialog shared with Update continuity stream. Assigning a scene now creates a blank Stable marker immediately.
@@ -38,6 +41,8 @@ time the version bump renames that section to the new version and date.
 - Inkswell hides a page’s sub-tab bar when only one sub-tab is enabled, such as Compile in Publish or Revision log in Revise.
 
 ### Fixed
+- Right-click anywhere on a Continuity scene card to open its menu, including when comparing streams.
+- The Continuity stream selector closes when you click outside it.
 - Plain-clicking a scene in the Scenes sidebar reuses the current editor tab and its navigation history. Ctrl/Cmd-click and middle-click open a new tab.
 - Plan sidebar scene links reuse a tab the same way Obsidian's file explorer does. Ctrl/Cmd-click, middle-click, and the row menu open a new tab. Scene Info has its own book icon.
 - Revise and the Write revision sidebar now highlight the text inside each to-do marker, with surrounding prose in grey underneath when available.
