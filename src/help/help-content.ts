@@ -125,6 +125,14 @@ export const HINTS: Record<string, HintEntry> = {
       steps(el, ["help.grid.tip.plotlines", "help.grid.tip.compact", "help.grid.tip.untracked"]);
     },
   },
+  "plan/continuity": {
+    titleKey: "help.continuity.title",
+    body: (el) => {
+      p(el, "help.continuity.assign");
+      p(el, "help.continuity.graph");
+      p(el, "help.continuity.commands");
+    },
+  },
   "plan/outline": {
     titleKey: "help.outline.title",
     body: (el) => {
@@ -237,6 +245,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       hintSection(el, "plan/outline");
       hintSection(el, "plan/board");
       hintSection(el, "plan/grid");
+      hintSection(el, "plan/continuity");
     },
   },
   {

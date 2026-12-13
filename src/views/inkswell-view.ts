@@ -639,6 +639,12 @@ export class InkswellView extends ItemView {
     this.setMode("plan", "structure");
   }
 
+  openContinuityMap(projectPath: string, mapId: string): void {
+    this.plugin.activeProject.set(projectPath);
+    this.continuity.focusMap(projectPath, mapId);
+    this.setMode("plan", "continuity");
+  }
+
   getRevisionPanel(): RevisionWorkPanel {
     return this.todos;
   }
@@ -1128,7 +1134,7 @@ export class InkswellView extends ItemView {
       const entryName = this.fileAt(codexDetail)?.basename ?? t("nav.codex");
       this.renderPhoneBack(content, entryName, () => this.popDetail("codex"));
     } else {
-      renderHint(content, this.plugin, hintKey(this.mode, this.subtab[this.mode]));
+      renderHint(content, this.plugin, hintKey(this.mode, this.effectiveSubtab(this.mode)));
     }
 
     const panel = content.createDiv({ cls: "inkswell-panelhost" });

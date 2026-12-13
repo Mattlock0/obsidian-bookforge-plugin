@@ -11,7 +11,7 @@ import { FeatureId, featureEnabled } from "../features";
 import type { MessageKey } from "../i18n/locales/en";
 import type { InkswellMode } from "../views/nav-model";
 
-export type CompanionId = "codex" | "plan" | "scenes" | "track" | "todos" | "scene-info";
+export type CompanionId = "codex" | "plan" | "scenes" | "track" | "todos" | "scene-info" | "continuity";
 
 export interface CompanionDef {
   id: CompanionId;
@@ -71,6 +71,15 @@ export const COMPANIONS: readonly CompanionDef[] = [
     icon: "book-type",
     side: "right",
     destination: "plan",
+  },
+  {
+    id: "continuity",
+    viewType: "inkswell-companion-continuity",
+    labelKey: "companion.continuity.name",
+    icon: "chart-no-axes-combined",
+    side: "right",
+    destination: "plan",
+    feature: "continuity",
   },
   {
     id: "todos",

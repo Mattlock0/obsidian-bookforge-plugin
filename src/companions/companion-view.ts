@@ -58,10 +58,12 @@ export abstract class CompanionView extends ItemView {
     this.contentEl.addClass("inkswell-companion", `inkswell-companion--${this.def.id}`);
     const head = this.contentEl.createDiv({ cls: "inkswell-companion__head" });
     head.createSpan({ cls: "inkswell-companion__title", text: t(this.def.labelKey) });
-    const open = head.createEl("button", { cls: "clickable-icon inkswell-companion__open" });
-    setIcon(open, "arrow-up-right");
-    open.setAttribute("aria-label", t("companion.openInInkswell"));
-    open.onclick = () => this.openInInkswell();
+    if (this.openInInkswell) {
+      const open = head.createEl("button", { cls: "clickable-icon inkswell-companion__open" });
+      setIcon(open, "arrow-up-right");
+      open.setAttribute("aria-label", t("companion.openInInkswell"));
+      open.onclick = () => this.openInInkswell?.();
+    }
     this.body = this.contentEl.createDiv({ cls: "inkswell-companion__body" });
 
     this.register(this.plugin.store.subscribe(() => this.requestRender()));
@@ -123,7 +125,7 @@ export abstract class CompanionView extends ItemView {
   protected abstract renderBody(body: HTMLElement, project: Project): void;
 
   /** "Open in Inkswell": the companion's own destination in the main view. */
-  protected abstract openInInkswell(): void;
+  protected openInInkswell?(): void;
 
   /** The current scene's book, else the active project (multi-scene only). */
   protected project(): Project | null {

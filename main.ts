@@ -94,6 +94,7 @@ import { WritingTracker } from "./src/tracking/writing-tracker";
 import { StatusBar } from "./src/views/status-bar";
 import { CodexLookupModal } from "./src/codex/lookup-modal";
 import { Peek, entitiesForScene } from "./src/codex/peek";
+import { ContinuityCompanionView } from "./src/companions/continuity-companion";
 import { SceneInfoCompanionView } from "./src/companions/scene-info-companion";
 import { CodexCompanionView } from "./src/companions/codex-companion";
 import { CompanionView } from "./src/companions/companion-view";
@@ -282,6 +283,7 @@ export default class InkswellPlugin extends Plugin {
     this.peek = new Peek(this.app, this);
     this.register(() => this.peek.close());
     const companionViews: Record<CompanionId, (leaf: WorkspaceLeaf) => CompanionView> = {
+      continuity: (leaf) => new ContinuityCompanionView(leaf, this),
       "scene-info": (leaf) => new SceneInfoCompanionView(leaf, this),
       codex: (leaf) => new CodexCompanionView(leaf, this),
       plan: (leaf) => new PlanCompanionView(leaf, this),

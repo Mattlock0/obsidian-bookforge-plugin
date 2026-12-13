@@ -2,6 +2,9 @@
 export const companions = {
   "companion.sceneInfo.name": "Scene Info",
   // --- Sidebar companions ---------------------------------------------------------
+  "companion.continuity.name": "Continuity",
+  "companion.continuity.noScene": "Open a scene to see what happens before and after it.",
+  "companion.continuity.openMap": "Open Map",
   "companion.codex.name": "Codex",
   "companion.plan.name": "Plan",
   "companion.scenes.name": "Scenes",

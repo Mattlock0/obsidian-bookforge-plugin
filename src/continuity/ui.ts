@@ -376,49 +376,76 @@ export function updateContinuityFromScene(app: App, project: Project, path: stri
 }
 
 export function queryContinuityFromScene(app: App, project: Project, path: string): void {
+  const modal = new Modal(app);
+  modal.modalEl.addClass("inkswell-continuity-query");
+  modal.modalEl.setAttribute("aria-label", t("continuity.query"));
+  renderContinuityQuery(modal.contentEl, app, project, path, { onSceneLink: () => modal.close() });
+  modal.open();
+}
+
+export function renderContinuityQuery(
+  parent: HTMLElement,
+  app: App,
+  project: Project,
+  path: string,
+  options: {
+    selectedMap?: string;
+    onMapChange?: (id: string) => void;
+    onSceneLink?: () => void;
+    openMap?: (id: string) => void;
+    reuseCurrentTab?: boolean;
+  }
+): void {
   const scenes = manuscript(project);
   const sceneNumber = scenes.findIndex((scene) => scene.path === path) + 1;
   if (!sceneNumber) return;
   const maps = continuityMaps(project.inkswell?.continuity);
-  const modal = new Modal(app);
-  modal.modalEl.addClass("inkswell-continuity-query");
-  modal.modalEl.setAttribute("aria-label", t("continuity.query"));
-  const parent = modal.contentEl;
   if (!maps.length) {
     parent.createEl("p", { text: t("continuity.none") });
-  } else {
-    const controls = parent.createDiv({ cls: "inkswell-continuity-query__controls" });
-    const dropdown = new DropdownComponent(controls);
-    dropdown.selectEl.setAttribute("aria-label", t("continuity.map"));
-    for (const [id, label] of mapLabels(maps)) dropdown.addOption(id, label);
-    const result = parent.createDiv({ cls: "inkswell-continuity-query__results" });
-    const renderSection = (heading: string, empty: string, points: Point[]) => {
-      const section = result.createEl("section");
-      section.createEl("h3", { text: points.length ? heading : empty });
-      if (!points.length) return;
-      const list = section.createEl("ul", { cls: "inkswell-continuity-query__developments" });
-      for (const { scene, marker } of points) {
-        const row = list.createEl("li");
-        if (scene.path) {
-          const link = sceneNoteLink(row, app, scene.path, marker.development, "inkswell-continuity-query__link");
-          link.addEventListener("click", () => modal.close());
-        } else {
-          row.setText(marker.development);
-        }
-      }
-    };
-    const show = (id: string) => {
-      result.empty();
-      const map = maps.find((entry) => entry.id === id);
-      if (!map) return;
-      const points = continuityHistory(map, scenes).filter(({ marker }) => marker.development.trim());
-      renderSection(t("continuity.before"), t("continuity.startOfMap"), points.filter(({ number }) => number < sceneNumber));
-      renderSection(t("continuity.after"), t("continuity.endOfMap"), points.filter(({ number }) => number > sceneNumber));
-    };
-    dropdown.setValue(maps[0].id).onChange(show);
-    show(maps[0].id);
+    return;
   }
-  modal.open();
+
+  const controls = parent.createDiv({ cls: "inkswell-continuity-query__controls" });
+  const dropdown = new DropdownComponent(controls);
+  dropdown.selectEl.setAttribute("aria-label", t("continuity.map"));
+  tagField(dropdown.selectEl, "continuity-query-map");
+  for (const [id, label] of mapLabels(maps)) dropdown.addOption(id, label);
+  const result = parent.createDiv({ cls: "inkswell-continuity-query__results" });
+  const openMap = options.openMap;
+  if (openMap) {
+    const footer = parent.createDiv({ cls: "inkswell-continuity-query__footer" });
+    const button = footer.createEl("button", { type: "button", text: t("companion.continuity.openMap") });
+    button.onclick = () => openMap(dropdown.getValue());
+  }
+  const renderSection = (heading: string, empty: string, points: Point[]) => {
+    const section = result.createEl("section");
+    section.createEl("h3", { text: points.length ? heading : empty });
+    if (!points.length) return;
+    const list = section.createEl("ul", { cls: "inkswell-continuity-query__developments" });
+    for (const { scene, marker } of points) {
+      const row = list.createEl("li");
+      if (scene.path) {
+        const link = sceneNoteLink(
+          row, app, scene.path, marker.development, "inkswell-continuity-query__link", options.reuseCurrentTab
+        );
+        if (options.onSceneLink) link.addEventListener("click", options.onSceneLink);
+      } else {
+        row.setText(marker.development);
+      }
+    }
+  };
+  const show = (id: string) => {
+    result.empty();
+    const map = maps.find((entry) => entry.id === id);
+    if (!map) return;
+    options.onMapChange?.(id);
+    const points = continuityHistory(map, scenes).filter(({ marker }) => marker.development.trim());
+    renderSection(t("continuity.before"), t("continuity.startOfMap"), points.filter(({ number }) => number < sceneNumber));
+    renderSection(t("continuity.after"), t("continuity.endOfMap"), points.filter(({ number }) => number > sceneNumber));
+  };
+  const initialMap = maps.find(({ id }) => id === options.selectedMap) ?? maps[0];
+  dropdown.setValue(initialMap.id).onChange(show);
+  show(initialMap.id);
 }
 
 type Point = ReturnType<typeof continuityHistory<ReturnType<typeof manuscript>[number]>>[number];
@@ -773,6 +800,11 @@ export class ContinuityPanel {
   private projectPath?: string;
   private selected = new Set<string>();
   constructor(private app: App, private plugin: InkswellPlugin) {}
+
+  focusMap(projectPath: string, mapId: string): void {
+    this.projectPath = projectPath;
+    this.selected = new Set([mapId]);
+  }
 
   render(parent: HTMLElement, project: Project | null): void {
     if (this.projectPath !== project?.vaultPath) {

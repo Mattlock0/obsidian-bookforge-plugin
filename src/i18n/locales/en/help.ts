@@ -49,6 +49,12 @@ export const help = {
   "help.grid.tip.compact": "Big book? Compact mode shows cells as colored dots (automatic on large grids), and act rows collapse to per-column counts.",
   "help.grid.tip.untracked": "Tags that match no plotline appear as “untracked” columns — adopt them into your list or clear them from all scenes.",
 
+  // --- Topic: plan/continuity ---
+  "help.continuity.title": "How continuity works",
+  "help.continuity.assign": "Create a map for a subplot, relationship, or mystery. With one map selected, choose Assign a scene to record what changes in that scene.",
+  "help.continuity.graph": "The graph plots scene order from left to right and tension from bottom to top. Each map starts at the tension you set. In manuscript order, a Rising marker adds one point, a Falling marker subtracts one, and a Stable marker leaves tension unchanged. Dots mark scenes with entries. Select multiple maps to compare them on the same graph.",
+  "help.continuity.commands": "While drafting, run Update continuity map from the command palette to add or edit a marker for the open scene. Run Query continuity map to see what happened before that scene and what’s planned after it.",
+
   // --- Topic: plan/outline ---
   "help.outline.title": "How the outline works",
   "help.outline.tree": "The Tree view of Structure: organise your book as acts holding chapters holding scenes. Drag a scene into a chapter (or a chapter into an act), and drop above or below a row to reorder. This tree is the source of truth — arranging it also sets the manuscript's reading order, so each chapter's scenes stay together. Right-click a scene (or tap ⋯) to rename it, edit its details or synopsis, or move it to another chapter. The Board and Grid views (top of the tab) show the same scenes a different way.",
