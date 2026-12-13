@@ -168,6 +168,10 @@ export const HINTS: Record<string, HintEntry> = {
       p(el, "help.audit.opening");
     },
   },
+  "revise/editing": {
+    titleKey: "help.editing.title",
+    body: (el) => p(el, "editing.help"),
+  },
   "revise/todos": {
     titleKey: "help.todos.title",
     body: (el) => {
@@ -284,6 +288,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     body: (el) => {
       hintSection(el, "revise/audit");
       hintSection(el, "revise/todos");
+      hintSection(el, "revise/editing");
       h4(el, "help.revise.analysisHeading");
       p(el, "help.revise.analysis");
     },

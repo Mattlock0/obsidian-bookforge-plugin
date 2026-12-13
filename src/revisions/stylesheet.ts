@@ -9,18 +9,7 @@
  * canonical "Regime") are caught.
  */
 
-import type { MessageKey } from "../i18n";
-
 export type StyleKind = "spelling" | "name" | "term" | "number" | "format";
-
-/** Display labels are catalog keys, resolved with `t()` at render. */
-export const STYLE_KINDS: { id: StyleKind; labelKey: MessageKey }[] = [
-  { id: "spelling", labelKey: "audit.styleKind.spelling" },
-  { id: "name", labelKey: "audit.styleKind.name" },
-  { id: "term", labelKey: "audit.styleKind.term" },
-  { id: "number", labelKey: "audit.styleKind.number" },
-  { id: "format", labelKey: "audit.styleKind.format" },
-];
 
 export interface StyleEntry {
   id: string;
@@ -28,8 +17,14 @@ export interface StyleEntry {
   canonical: string;
   /** Forms to flag when they appear. */
   variants: string[];
+  /** Legacy categories round-trip unchanged. New entries always use spelling. */
   kind: StyleKind;
   note?: string;
+}
+
+/** Update the current entry in place in the list, preserving legacy metadata. */
+export function editSpelling(entries: StyleEntry[], id: string, canonical: string, variants: string[]): StyleEntry[] {
+  return entries.map(entry => entry.id === id ? { ...entry, canonical, variants } : entry);
 }
 
 export interface StyleSheetData {

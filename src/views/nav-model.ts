@@ -131,10 +131,10 @@ export const DESTINATIONS: Destination[] = [
       // The merged worklist: inline prose markers + logged decisions in one
       // scene-grouped view (the old separate Log subtab folded into it).
       { id: "todos", labelKey: "nav.tab.revisionLog" },
+      { id: "editing", labelKey: "editing.tab", feature: "editing" },
       { id: "analysis", labelKey: "nav.tab.analysis", feature: "analysis" },
     ],
-    // Only the revision-log slice is phone-usable; the sheet row jumps straight to it.
-    phone: { slot: "more", order: 2, labelKey: "nav.tab.revisionLog", subtab: "todos" },
+    phone: { slot: "more", order: 2, labelKey: "nav.revise", subtab: "todos" },
   }),
   destination({
     id: "publish",

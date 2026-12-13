@@ -19,7 +19,7 @@ Four destinations — **Home · Plan · Revise · Publish** — plus two cross-c
 |---------|---------------|
 | **Home** | Your books as cover cards on shelves (one per series), a cover-art hero card (logline / theme / word-target progress), a nestable scene tree, multiple drafts per story, ideas inbox + quick capture, and a series dialog for multi-book worlds. |
 | **Plan** | Overview fields, beat sheets (7 templates incl. Save the Cat!), and **Structure** — the outline tree, a Kanban board, and a plotline × chapter grid, behind one Tree / Board / Grid switcher. |
-| **Revise** | An Audit toolkit, a unified Revision log (draft markers left in prose + logged revision decisions), and manuscript Analysis. |
+| **Revise** | An Audit toolkit, a unified Revision log (draft markers left in prose + logged revision decisions), Editing for spelling and punctuation, and manuscript Analysis. |
 | **Publish** | A configurable compile/export pipeline plus a self-publishing checklist and launch planner. |
 | **Codex** | A story bible — characters, locations, worlds, factions, items, events, and concepts — with scene linking and mention auto-detect. |
 | **Track** | Word goals, streaks, a GitHub-style heatmap, lifetime records, a deadline pace calculator, and milestone zones. |
@@ -44,7 +44,8 @@ Open **Scenes**, **Plan**, **Scene Info**, **Codex**, or **Revision log** beside
 
 ### Revise — from draft to book
 
-- **Audit** — revision checklists for the whole book, each chapter, each scene, and the prose, a scene-purpose lift-out test, scene-opening variety, a side-character roster, and a style-sheet consistency scan.
+- **Audit** — revision checklists for the whole book, each chapter, each scene, and the prose, a scene-purpose lift-out test, scene-opening variety, and a side-character roster.
+- **Editing** — convert straight quotes and apostrophes to curly ones, scan for unmatched quotes and parentheses, or use Uniform Spelling to find and replace variants of your preferred spellings. Select an excerpt to jump to the passage. Right-click a spelling and choose Edit to load it into the form, replacing any unfinished input. Save updates the original entry. Replace all previews the affected counts for one spelling or the full quote conversion and skips changed scenes.
 - **Revision log** — everything left to fix in one scene-grouped worklist: every draft marker left in the prose (to-dos, research questions, …), plus your **invisible-revision decisions** — capture *"from now on, assume X"* rulings (e.g. "the inn is now called the Gilded Wren") as typed, prioritized entries and **keep drafting forward** instead of breaking flow to backfill earlier chapters.
 - **Analysis** — readability, overused words, echoes, and composition mix.
 

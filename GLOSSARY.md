@@ -30,3 +30,7 @@ The **continuity map**’s level before its first marker in the draft, zero by d
 
 **Consistency decision**:
 A revision-log entry about keeping details in agreement across a manuscript, such as correcting conflicting dates in two chapters.
+
+**Uniform Spelling**:
+A draft’s collection of preferred spellings and the variants the writer wants to flag, such as “grey” for the preferred “gray”.
+_Avoid_: Style sheet

@@ -1149,6 +1149,42 @@ body.is-mobile .inkswell-idea .inkswell-rowmenu {
   padding: 0 var(--size-4-1);
 }
 /* Style sheet */
+.inkswell-editing .inkswell-editing__scan {
+  display: flex;
+  margin-inline: auto;
+}
+.inkswell-editing__row,
+.inkswell-editing .inkswell-audit__stylerow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-2);
+  padding-block: var(--size-4-2);
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.inkswell-editing .inkswell-audit__styleadd input {
+  flex: 1 1 12em;
+  min-width: 0;
+}
+.inkswell-editing button.inkswell-editing__excerpt {
+  display: block;
+  flex: 1 1 22em;
+  min-width: 0;
+  height: auto;
+  padding: var(--size-4-1);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+  background: transparent;
+  box-shadow: none;
+}
+.inkswell-editing button.inkswell-editing__excerpt:hover {
+  background: var(--background-modifier-hover);
+}
+body.inkswell-phone .inkswell-editing button.inkswell-editing__excerpt {
+  flex-basis: 100%;
+}
 .inkswell-audit__stylerow {
   display: flex;
   align-items: center;

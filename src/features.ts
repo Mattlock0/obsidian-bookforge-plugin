@@ -23,6 +23,7 @@ export type FeatureId =
   | "board"
   | "plot-grid"
   | "audit"
+  | "editing"
   | "analysis"
   | "checklist"
   | "launch"
@@ -63,6 +64,7 @@ export const OPTIONAL_FEATURES: FeatureDef[] = [
   { id: "plot-grid", labelKey: "feature.plotGrid.label", group: "Planning", descKey: "feature.plotGrid.desc" },
   { id: "continuity", labelKey: "nav.tab.continuity", group: "Planning", descKey: "feature.continuity.desc" },
   { id: "audit", labelKey: "feature.audit.label", group: "Revision", descKey: "feature.audit.desc" },
+  { id: "editing", labelKey: "editing.tab", group: "Revision", descKey: "feature.editing.desc" },
   { id: "analysis", labelKey: "feature.analysis.label", group: "Revision", descKey: "feature.analysis.desc" },
   { id: "checklist", labelKey: "feature.checklist.label", group: "Publishing", descKey: "feature.checklist.desc" },
   { id: "launch", labelKey: "feature.launch.label", group: "Publishing", descKey: "feature.launch.desc" },

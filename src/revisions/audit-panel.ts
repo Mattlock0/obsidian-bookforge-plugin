@@ -20,9 +20,7 @@
 import { App, TFile } from "obsidian";
 import { MessageKey, t, tp } from "../i18n";
 import { preserveFocus, tagField } from "../lib/focus-preserve";
-import { stripFrontmatter } from "../lib/frontmatter";
 import { tryFileOp } from "../lib/notify";
-import type { SceneHighlight } from "../scenes/native-editor";
 import { SectionState } from "../views/panel-kit";
 import { linkTarget } from "../codex/codex";
 import { getCodexEntities } from "../codex/codex-store";
@@ -31,7 +29,6 @@ import { ActiveProject, resolveActive } from "../projects/active-project";
 import {
   persistChapterChecklistItem,
   persistChecklistItem,
-  updateStyleEntries,
 } from "../projects/index-writer";
 import { ProjectStore } from "../projects/project-store";
 import { Project } from "../projects/types";
@@ -40,13 +37,6 @@ import { openScene } from "../scenes/scene-actions";
 import { readSceneMeta } from "../scenes/scene-meta";
 import { renderSceneAuditFields } from "../scenes/scene-meta-form";
 import { RosterEntry, rosterGaps } from "./roster";
-import {
-  STYLE_KINDS,
-  StyleEntry,
-  StyleKind,
-  newStyleId,
-  scanDeviations,
-} from "./stylesheet";
 import {
   Checkpoint,
   auditProgress,
@@ -91,9 +81,6 @@ export class AuditPanel {
     store: ProjectStore,
     active: ActiveProject,
     private markWrite?: (path: string) => void,
-    /** Open a scene note (optionally selecting a passage). Falls
-     *  back to a plain markdown tab when the host doesn't wire it. */
-    private onOpenSceneNote?: (path: string, highlight?: SceneHighlight) => void,
     /** The writer's Customize overrides (read at render time, never cached);
      *  a thunk so the panel stays plugin-free for tests. */
     private getListOverrides: () => ListOverrides = () => ({})
@@ -103,17 +90,8 @@ export class AuditPanel {
     this.active = active;
   }
 
-  private jump(path: string, highlight?: SceneHighlight): void {
-    if (this.onOpenSceneNote) {
-      this.onOpenSceneNote(path, highlight);
-      return;
-    }
-    const file = this.app.vault.getAbstractFileByPath(path);
-    if (file instanceof TFile) openScene(this.app, file);
-  }
-
   /** Re-render in place after a notify caused by our own writes (checklist
-   *  ticks and style entries — all marked via markWrite), so the
+   *  ticks — all marked via markWrite), so the
    *  progress counters update without a full body teardown. */
   softRefresh(): void {
     if (this.container?.isConnected) {
@@ -197,9 +175,6 @@ export class AuditPanel {
     );
     this.section(container, "audit-roster", t("audit.section.roster"), (host) =>
       this.renderRoster(host, project)
-    );
-    this.section(container, "audit-style", t("audit.section.style"), (host) =>
-      this.renderStyleSheet(host, project)
     );
   }
 
@@ -588,124 +563,6 @@ export class AuditPanel {
           flags.createSpan({ cls: "inkswell-audit__flag", text: t("audit.roster.walkOn") });
         }
       }
-    }
-  }
-
-  /**
-   * Style sheet: manage preferred spelling/name/term/number/format entries and
-   * scan the manuscript for the variant forms to avoid.
-   */
-  private renderStyleSheet(host: HTMLElement, project: Project): void {
-    const entries = project.inkswell?.styleSheet?.entries ?? [];
-
-    // Existing entries.
-    for (const e of entries) {
-      const row = host.createDiv({ cls: "inkswell-audit__stylerow" });
-      row.createSpan({ cls: "inkswell-audit__stylecanon", text: e.canonical });
-      row.createSpan({ cls: "inkswell-stats__muted", text: `(${e.kind})` });
-      if (e.variants.length) {
-        row.createSpan({ cls: "inkswell-stats__muted", text: t("audit.style.not", { list: e.variants.join(", ") }) });
-      }
-      const del = row.createSpan({ cls: "inkswell-chip__x", text: "×" });
-      del.setAttribute("aria-label", t("audit.style.remove", { name: e.canonical }));
-      del.onclick = () => this.saveStyle(project, (cur) => cur.filter((x) => x.id !== e.id));
-    }
-
-    // Add form.
-    const form = host.createDiv({ cls: "inkswell-audit__styleadd" });
-    const canon = form.createEl("input", { type: "text" });
-    tagField(canon, "audit:style-canon");
-    canon.placeholder = t("audit.style.preferred");
-    const variants = form.createEl("input", { type: "text" });
-    tagField(variants, "audit:style-variants");
-    variants.placeholder = t("audit.style.avoid");
-    const kind = form.createEl("select", { cls: "dropdown" });
-    tagField(kind, "audit:style-kind");
-    for (const k of STYLE_KINDS) kind.createEl("option", { text: t(k.labelKey), value: k.id });
-    const add = form.createEl("button", { text: t("audit.style.add") });
-    add.onclick = () => {
-      const canonical = canon.value.trim();
-      if (!canonical) return;
-      const next: StyleEntry = {
-        id: newStyleId(),
-        canonical,
-        variants: variants.value.split(",").map((v) => v.trim()).filter(Boolean),
-        kind: kind.value as StyleKind,
-      };
-      this.saveStyle(project, (cur) => [...cur, next]);
-    };
-
-    // Scan.
-    const scanBtn = host.createEl("button", { text: t("audit.style.scan") });
-    const results = host.createDiv({ cls: "inkswell-audit__styleresults" });
-    scanBtn.onclick = () => {
-      if (entries.length === 0) {
-        results.setText(t("audit.style.needEntry"));
-        results.addClass("inkswell-stats__muted");
-        return;
-      }
-      void this.scanStyle(results, project, entries);
-    };
-  }
-
-  private async scanStyle(
-    results: HTMLElement,
-    project: Project,
-    entries: StyleEntry[]
-  ): Promise<void> {
-    results.empty();
-    results.removeClass("inkswell-stats__muted");
-    results.createDiv({ cls: "inkswell-stats__muted", text: t("audit.style.scanning") });
-
-    let total = 0;
-    const groups: { title: string; file: TFile; hits: ReturnType<typeof scanDeviations> }[] = [];
-    for (const scene of project.scenes) {
-      if (!scene.path) continue;
-      const file = this.app.vault.getAbstractFileByPath(scene.path);
-      if (!(file instanceof TFile)) continue;
-      // Body offsets (frontmatter stripped) for passage selection in the scene note.
-      const hits = scanDeviations(stripFrontmatter(await this.app.vault.cachedRead(file)), entries);
-      if (hits.length) {
-        groups.push({ title: scene.title, file, hits });
-        total += hits.length;
-      }
-    }
-
-    results.empty();
-    if (total === 0) {
-      results.addClass("inkswell-stats__muted");
-      results.setText(t("audit.style.none"));
-      return;
-    }
-    for (const g of groups) {
-      const header = results.createDiv({ cls: "inkswell-todos__scene" });
-      header.setText(t("audit.style.group", { title: g.title, count: g.hits.length }));
-      header.setAttribute("aria-label", t("audit.style.open", { title: g.title }));
-      header.onclick = () => this.jump(g.file.path);
-      for (const h of g.hits) {
-        const r = results.createDiv({ cls: "inkswell-todos__row" });
-        r.setAttribute("aria-label", t("audit.style.goLine", { line: h.line }));
-        // `verify` lets the editor adapter relocate the word if the body shifted
-        // since the scan (same contract as Search hits).
-        r.onclick = () =>
-          this.jump(g.file.path, { from: h.from, to: h.to, verify: h.variant });
-        r.createSpan({ cls: "inkswell-todos__line", text: `L${h.line}` });
-        r.createSpan({ cls: "inkswell-stats__muted", text: `“${h.variant}” → ${h.canonical}` });
-        r.createSpan({ cls: "inkswell-todos__text", text: h.excerpt });
-      }
-    }
-  }
-
-  private saveStyle(project: Project, op: (current: StyleEntry[]) => StyleEntry[]): void {
-    const file = this.app.vault.getAbstractFileByPath(project.vaultPath);
-    // List op against the CURRENT stored entries (by stable id), so an add and
-    // a remove issued from the same rendered list both land.
-    if (file instanceof TFile) {
-      this.markWrite?.(file.path);
-      void tryFileOp(
-        () => updateStyleEntries(this.app, file, op),
-        t("audit.style.saveFailed")
-      );
     }
   }
 }

@@ -148,7 +148,9 @@ Array of `{id, text, scene: string|null, status, created, type?, priority?, pass
 ### `inkswell.arcTracked` — retired tracked characters
 `string[]` of character wikilinks or legacy plain names. Existing values are preserved as stored.
 
-### `inkswell.styleSheet` — consistency style sheet
+### `inkswell.styleSheet` — Uniform Spelling
+
+Revise → Editing treats all existing kinds alike and preserves them. New entries use `spelling`.
 `entries`: array of `{id, canonical, variants: string[], kind, note?}`.
 - `kind`: `spelling` · `name` · `term` · `number` · `format`
 

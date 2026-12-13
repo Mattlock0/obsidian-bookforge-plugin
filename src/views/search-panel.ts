@@ -661,7 +661,7 @@ export class SearchPanel {
 }
 
 /** Preview → confirm dialog for a cross-scene replace (wide scopes need an extra tick). */
-class ReplaceConfirmModal extends FormModal {
+export class ReplaceConfirmModal extends FormModal {
   private ack = false;
 
   constructor(
@@ -671,7 +671,7 @@ class ReplaceConfirmModal extends FormModal {
       replace: string;
       matches: number;
       scenes: number;
-      scope: "series" | "vault";
+      scope: "series" | "vault" | "draft";
       needsAck: boolean;
     },
     private onConfirm: () => void

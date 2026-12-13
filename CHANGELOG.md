@@ -11,6 +11,9 @@ time the version bump renames that section to the new version and date.
 ## [Unreleased]
 
 ### Added
+- Revise → Editing can convert straight quotes and apostrophes to curly ones individually or across the draft.
+- Editing can be hidden in Customize → Features and includes a “How editing works” tip above the centered Scan manuscript button.
+- Revise → Editing brings the former style sheet to Uniform Spelling, with individual and bulk replacements, plus a scan for unmatched quotes and parentheses on desktop and mobile.
 - Follow the current scene’s Continuity developments in a sidebar companion and open the selected map’s graph in Plan.
 - Continuity sidebar scene links use the same tab shortcuts as the Scenes sidebar, and the Open Map button appears after the query results.
 - Plan → Continuity includes a dismissible tip explaining the tension graph and how to update or query maps from a scene. The same guidance is available in Help.
@@ -22,6 +25,7 @@ time the version bump renames that section to the new version and date.
 - Add entries of the same type and scope in succession from the Codex panel. The buttons show their shortcuts: Create (Enter) and Create another (Ctrl+Enter).
 
 ### Changed
+- Right-click a Uniform Spelling entry and choose Edit to load it into the form and save changes in place.
 - Renamed Continuity Streams to Continuity Maps across Plan, scene details, and the command palette.
 - Query continuity map shows clickable developments before and after the current scene.
 - Continuity graphs label the scene axis and highlight the active scene with a dashed guide and outlined markers across all plotted maps.
@@ -40,6 +44,8 @@ time the version bump renames that section to the new version and date.
 - Use rebindable commands in the native editor to insert markers, capture revisions, and look up Codex entries. Revision entries can jump back to the selected passage.
 
 ### Removed
+- Removed Ignore from all three Editing checks.
+- Removed the optional note field from Uniform Spelling. Existing notes remain in the project index.
 - Retired per-character arc snapshots in scene details and Audit. Existing snapshots and tracked characters stay in your vault.
 - Removed the retired editor’s command aliases, formatting commands, and stored preference definitions. Previous chapter and Next chapter have new command IDs.
 - Removed Write and Stream, including their editor-specific preferences. Old Write workspaces open Plan. Scene creation no longer applies Inkswell templates, and existing notes are preserved.

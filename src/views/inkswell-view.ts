@@ -40,6 +40,7 @@ import { ProjectStats } from "../projects/project-stats";
 import { ProjectStore } from "../projects/project-store";
 import { ChecklistPanel } from "./publish/checklist-panel";
 import { LaunchPanel } from "./publish/launch-panel";
+import { EditingPanel } from "../revisions/editing-panel";
 import { AuditPanel } from "../revisions/audit-panel";
 import { RevisionWorkPanel } from "../revisions/work-panel";
 import { StatsPanel } from "../stats/stats-view";
@@ -95,6 +96,7 @@ export class InkswellView extends ItemView {
   private codex: CodexPanel;
   private stats: StatsPanel;
   private todos: RevisionWorkPanel;
+  private editing: EditingPanel;
   private audit: AuditPanel;
   private analysis: AnalysisPanel;
   private compile: CompilePanel;
@@ -175,12 +177,13 @@ export class InkswellView extends ItemView {
     this.todos = new RevisionWorkPanel(this.app, plugin, store, (path, hl) =>
       this.openSceneNote(path, hl)
     );
+    this.editing = new EditingPanel(this.app, store, plugin.activeProject,
+      (path, hl) => this.openSceneNote(path, hl), (paths) => plugin.saveOpenScenes(paths));
     this.audit = new AuditPanel(
       this.app,
       store,
       plugin.activeProject,
       (path) => plugin.selfWrites.mark(path),
-      (path, hl) => this.openSceneNote(path, hl),
       () => plugin.settings.listOverrides
     );
     this.analysis = new AnalysisPanel(this.app, store, plugin.activeProject);
@@ -521,7 +524,9 @@ export class InkswellView extends ItemView {
   private effectiveSubtab(mode: InkswellMode): string | undefined {
     const dest = DESTINATIONS.find((d) => d.id === mode);
     if (!dest) return undefined;
-    return resolveSubtab(dest, this.subtab[mode], this.plugin.settings.disabledFeatures);
+    const sub = resolveSubtab(dest, this.subtab[mode], this.plugin.settings.disabledFeatures);
+    if (mode === "revise" && isPhone() && this.subtab[mode] === "editing" && sub !== "editing") return "todos";
+    return sub;
   }
 
   /** Deep-link into Customize: select a section (and optional sub-target), then show it. */
@@ -553,7 +558,7 @@ export class InkswellView extends ItemView {
     if (PHONE_REDIRECTED.has(mode)) return true;
     // effectiveSubtab (not the raw remembered value) so a remembered subtab
     // that's been disabled or removed can't strand the phone on a redirect.
-    if (mode === "revise") return this.effectiveSubtab("revise") !== "todos";
+    if (mode === "revise") return !["todos", "editing"].includes(this.effectiveSubtab("revise") ?? "");
     if (mode === "plan") return this.effectiveSubtab("plan") !== "continuity";
     return false;
   }
@@ -731,10 +736,9 @@ export class InkswellView extends ItemView {
       this.inspectorEl = null;
       const dest = DESTINATIONS.find((d) => d.id === this.mode);
 
-      // Optional sub-tab bar — suppressed entirely on phones (the bottom bar / More
-      // sheet drive navigation; sub-tabs would offer tabs that just redirect).
-      const subtabs = dest ? enabledSubtabs(dest, this.plugin.settings.disabledFeatures) : [];
-      if (subtabs.length > 1 && !isPhone()) {
+      const subtabs = (dest ? enabledSubtabs(dest, this.plugin.settings.disabledFeatures) : [])
+        .filter(st => !isPhone() || (this.mode === "revise" && ["todos", "editing"].includes(st.id)));
+      if (subtabs.length > 1) {
         const active = this.effectiveSubtab(this.mode);
         const bar = this.body.createDiv({ cls: "inkswell-subtabs" });
         for (const st of subtabs) {
@@ -1037,7 +1041,7 @@ export class InkswellView extends ItemView {
       }
       case "revise": {
         // Revision log: a decision write from the merged panel — refresh its rows in
-        // place (cached marker scan + fresh decisions). Audit: checklist/style/
+        // place (cached marker scan + fresh decisions). Audit: checklist/
         // arc writes re-render the panel in place so progress counters update.
         // Anything else (Analysis) has no self-writes of its own — return
         // false so a covered notify still gets a real rebuild instead of being
@@ -1170,6 +1174,7 @@ export class InkswellView extends ItemView {
         const sub = this.effectiveSubtab("revise") ?? "audit";
         if (sub === "analysis") this.analysis.render(panel);
         else if (sub === "todos") this.todos.render(panel);
+        else if (sub === "editing") this.editing.render(panel);
         else this.audit.render(panel);
         break;
       }

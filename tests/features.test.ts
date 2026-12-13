@@ -29,7 +29,7 @@ describe("enabledSubtabs", () => {
     expect(enabledSubtabs(plan, []).map((s) => s.id)).toEqual(["overview", "beats", "structure", "continuity"]);
     expect(enabledSubtabs(plan, ["beats", "continuity"]).map((s) => s.id)).toEqual(["overview", "structure"]);
     // Core tabs (no feature) are never dropped.
-    expect(enabledSubtabs(revise, ["audit", "analysis"]).map((s) => s.id)).toEqual(["todos"]);
+    expect(enabledSubtabs(revise, ["audit", "analysis"]).map((s) => s.id)).toEqual(["todos", "editing"]);
     expect(enabledSubtabs(publish, ["checklist", "launch"]).map((s) => s.id)).toEqual(["compile"]);
   });
 });
@@ -45,6 +45,8 @@ describe("Continuity visibility", () => {
 describe("resolveSubtab", () => {
   it("keeps the remembered tab when it is still enabled", () => {
     expect(resolveSubtab(plan, "beats", [])).toBe("beats");
+    expect(resolveSubtab(revise, "editing", ["editing"])).toBe("audit");
+    expect(enabledSubtabs(revise, ["audit", "editing", "analysis"]).map(s => s.id)).toEqual(["todos"]);
     expect(resolveSubtab(revise, "analysis", [])).toBe("analysis");
   });
 
